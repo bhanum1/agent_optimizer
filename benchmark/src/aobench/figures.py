@@ -36,12 +36,26 @@ METHODS = {
     "sobol": ("Sobol", "#999999", "-"),
     "lbfgsb": ("L-BFGS-B", "#E69F00", "-"),
     "cobyla": ("COBYLA", "#56B4E9", "-"),
+    "bobyqa": ("BOBYQA", "#999933", "-"),
     "cma_es": ("CMA-ES", "#009E73", "-"),
     "smac": ("SMAC", "#CC79A7", "-"),
     "gpbo": ("GP-BO", "#D55E00", "-"),
     "shiwa": ("Shiwa", "#0072B2", "--"),
+    "ngopt": ("NGOpt", "#CC79A7", "-"),  # Nevergrad's default rule-based selector
     "bandit": ("Bandit", "#000000", "--"),
+    "rldas": ("RL-DAS", "#0072B2", "-"),  # aobench.baselines.rldas, PPO policy on held-out BBOB
     "agent": ("Agent", "#7B2D8E", "-"),
+    "hcma": ("HCMA (lq)", "#0072B2", "-"),
+    "hcma_orig": ("HCMA (authors', no box)", "#9ED3F0", "-"),  # aobench.hcma_orig, as on BBOB
+    "hcma_box": ("HCMA (authors')", "#0072B2", "-"),  # aobench.hcma_orig --box, kept in the box
+    "trego": ("TREGO", "#CC79A7", "-"),
+    # AgenticBBO-Bench's baselines on our tasks (benchmark/agentic_bbo); their sobol and cma_es
+    # share our keys. Never drawn beside ours, so colours are reused.
+    "gp_ei": ("GP-EI", "#D55E00", "-"),
+    "turbo": ("TuRBO", "#E69F00", "-"),
+    "tpe": ("TPE", "#CC79A7", "-"),
+    "local_perturbation": ("Local search", "#56B4E9", "-"),
+    "random": ("Random", "#0072B2", "-"),
 }
 TITLES = {
     "ill_conditioned": "Ill-conditioned",

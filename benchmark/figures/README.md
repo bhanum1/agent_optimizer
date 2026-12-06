@@ -38,14 +38,17 @@ the bottom, named at each end and carrying no numbers, because only panel b's co
 a fixed scale while panel a's landscapes are stretched to each task's own range (row b gives
 up the strip it stands in, so the key's words end where every other row does; `--cbar` moves
 it: `right_b`, `below_b`, `below_a`, `wide`, `right_a`, `corner`) -- its
-worst task labelled and a task it was best on, on every seed, drawn as a stub in the
-optimum's colour and marked "best"; (c) with the agent (Opus high), the final ratio
-averaged over tasks (mean ± s.e. over seeds); (d) the ratio against the fraction of the
-budget spent, averaged over tasks and seeds. SMAC and Shiwa are left out: CMA-ES beats
-SMAC on every task. To redraw:
+the baselines on the left and the planners (the agent, NGOpt, the UCB bandit and RL-DAS)
+on the right, split by a dashed rule, and a task a method was best on drawn as a short stub
+in the optimum's colour; (c) with the agent (Opus 5.5, effort xhigh), the final ratio
+averaged over tasks, ± one standard error over the six tasks (each task's ratio is its mean
+over seeds, so the error holds the task-to-task variance plus the seed-to-seed variance over
+the number of seeds); (d) the ratio against the fraction of the budget spent, averaged over
+tasks and seeds, with the same standard-error band on the agent (`--bands all` puts one on
+every method). SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. To redraw:
 
 ```bash
-.venv/bin/python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_high --seeds 5 --out benchmark/figures/fig2
+.venv/bin/python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh --seeds 5 --out benchmark/figures/fig2
 ```
 
 `fig3/` is Figure 3 of the paper: one campaign, Opus high on `few_evals_10d` seed 1 (a

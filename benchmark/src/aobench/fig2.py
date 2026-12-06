@@ -1,7 +1,7 @@
 """Figure 2 of the paper: tasks built on common optimizers' failure modes, and how much
 each method loses on them.
 
-  python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_high \
+  python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh \
       --seeds 5 --out benchmark/figures/fig2
 
 Loss: on each instance (task, seed), how many orders of magnitude a method's final
@@ -14,12 +14,15 @@ log10 regret of all methods, the agent included).
     show on a log scale; the insets on the noisy tasks zoom into a step of 1e-7
     along one line, where it swamps the change a finite difference would measure.
 (b) Each method's loss on each task, mean over seeds, coloured by loss (lower is
-    better); a "best" stub marks a task the method was best on, on every seed, and the number is its
-    worst task.
-(c) Each method's loss averaged over tasks, mean +/- one standard error over seeds.
+    better), in two blocks two rows high split by a dashed rule: the baselines on the left,
+    the planners (the agent, NGOpt, the UCB bandit and RL-DAS) on the right; a short stub
+    marks a task the method was best on (loss under 0.15).
+(c) Each method's loss averaged over tasks, +/- one standard error over the six tasks:
+    each task's loss is its mean over seeds, so the error holds the task-to-task variance
+    plus the seed-to-seed variance divided by the number of seeds.
 (d) Each method's loss against the fraction of the budget spent: at each fraction, its
     log10 regret minus the lowest of all methods' at that fraction, averaged over tasks
-    and seeds (the agent with a band of one standard error over seeds).
+    and seeds (the agent with a band of one standard error over tasks, as in c).
 
 SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. Every method uses seeds
 0..N-1 (--seeds). Scores are floored at 1e-8, as in the report.
@@ -59,9 +62,12 @@ LANDSCAPE = {  # function, and its condition number or noise; kappa = condition 
     "few_evals_10d": r"Sphere, 1% noise",
     "unstructured_2d": r"Gallagher, 101 peaks",
 }
-OPTIMIZERS = ["lbfgsb", "cobyla", "cma_es", "gpbo", "bandit"]  # panel b, before the agent
-METHODS_C = OPTIMIZERS + ["sobol", "agent"]
+OPTIMIZERS = ["lbfgsb", "cobyla", "cma_es", "gpbo"]  # panel b, left block: the baselines
+PLANNERS = ["agent", "ngopt", "bandit", "rldas"]  # panel b, right block: methods that switch optimizers during a run
+ONLY_CD: list[str] = []  # in panels c and d, not b
+METHODS_C = OPTIMIZERS + ONLY_CD + [m for m in PLANNERS if m != "agent"] + ["sobol", "agent"]
 AGENT = METHODS["agent"][1]
+EXTRA: list[str] = []  # other agent runs, drawn in panels c and d beside the agent (--extra)
 AGENT_TINT = "#F4EDF7"
 BAR = "#9AA3AD"
 BAR_WORST = "#4A525A"
@@ -75,7 +81,7 @@ LOSS_NORM = Normalize(0, 10)
 # Panel b: this method was the best on this task. The bottom of the scale, so a win is drawn
 # in the colour panel a gives the optimum.
 BEST = SCALE(0.0)
-YMAX = 12.0
+YMAX = 14.0
 
 
 def landscape(task_key: str, n: int = 161):
@@ -149,56 +155,71 @@ def losses(data):
     return {m: loss[:, i, :] for i, m in enumerate(ms)}
 
 
+def blocks():
+    """Panel b's columns: (baseline columns, planner columns), each block two rows high."""
+    return -(-len(OPTIMIZERS) // 2), -(-len(PLANNERS) // 2)
+
+
 def panel_b(fig, gs, loss):
+    """Two 2 x 2 blocks: baselines on the left, planners on the right, blank cells kept.
+    Returns the axes row by row: the top row's four cells, then the bottom row's."""
+    lc, rc = blocks()
+    left = OPTIMIZERS + [None] * (2 * lc - len(OPTIMIZERS))
+    right = PLANNERS + [None] * (2 * rc - len(PLANNERS))
+    cols = list(range(lc)) + list(range(lc + 1, lc + 1 + rc))  # grid column lc is the gap
+    # Cell k of a block is row k // (its columns), column k % (its columns).
+    cells = [left[:lc] + right[:rc], left[lc:] + right[rc:]]
     axes = []
-    cells = OPTIMIZERS + ["agent"]
     x = np.arange(1, len(TASKS) + 1)
-    for k, m in enumerate(cells):
-        ax = fig.add_subplot(gs[k // 3, k % 3])
-        v = loss[m].mean(1)
-        worst = int(np.argmax(v))
-        agent = m == "agent"
-        dark = v >= v[worst] - 0.05  # ties for the worst task are all labelled
-        colours = LOSS_CMAP(LOSS_NORM(v))
-        if agent:
-            ax.set_facecolor(AGENT_TINT)
-        ax.bar(x, v, width=0.72, color=colours, zorder=2)
-        best = v < 0.15  # best, or within a rounding of it: a win, drawn as a stub so it is visible
-        ax.bar(x[best], np.full(best.sum(), 0.45), width=0.72, color=BEST, zorder=3)
-        for i in np.flatnonzero(best):  # say what the stub means, so the figure needs no key
-            ax.text(x[i], 0.8, "best", ha="center", va="bottom", fontsize=6, color="black")
-        for i in np.flatnonzero(dark):
-            ax.text(x[i], v[i] + 0.35, f"{v[i]:.1f}", ha="center", va="bottom", fontsize=6.5,
-                    color=AGENT if agent else "0.25", fontweight="bold" if agent else "normal")
-        ax.set_ylim(0, YMAX)
-        ax.set_xlim(0.4, len(TASKS) + 0.6)
-        ax.set_yticks([0, 5, 10])
-        ax.set_xticks(x)
-        ax.tick_params(length=0, pad=1.5, labelsize=6)
-        if k % 3:
-            ax.set_yticklabels([])
-        ax.grid(axis="y", lw=0.3, color="0.85", zorder=0)
-        ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_linewidth(0.5)
-        ax.set_title(METHODS[m][0], fontsize=7.5, pad=5, color=AGENT if agent else "black",
-                     fontweight="bold" if agent else "normal")
-        axes.append(ax)
+    for r, row in enumerate(cells):
+        for c, m in enumerate(row):
+            ax = fig.add_subplot(gs[r, cols[c]])
+            axes.append(ax)
+            if m is None:
+                ax.axis("off")
+                continue
+            v = loss[m].mean(1)
+            agent = m == "agent"
+            colours = LOSS_CMAP(LOSS_NORM(v))
+            if agent:
+                ax.set_facecolor(AGENT_TINT)
+            ax.bar(x, v, width=0.72, color=colours, zorder=2)
+            best = v < 0.15  # best, or within a rounding of it: a stub, so the win is visible
+            ax.bar(x[best], np.full(best.sum(), 0.45), width=0.72, color=BEST, zorder=3)
+            ax.set_ylim(0, YMAX)
+            ax.set_xlim(0.4, len(TASKS) + 0.6)
+            ax.set_yticks([0, 5, 10])
+            ax.set_xticks(x)
+            ax.tick_params(length=0, pad=1.5, labelsize=6)
+            if c not in (0, lc):  # y tick labels on each block's first column only
+                ax.set_yticklabels([])
+            ax.grid(axis="y", lw=0.3, color="0.85", zorder=0)
+            ax.spines["left"].set_visible(False)
+            ax.spines["bottom"].set_linewidth(0.5)
+            ax.set_title(METHODS[m][0], fontsize=7.5, pad=5, color=AGENT if agent else "black",
+                         fontweight="bold" if agent else "normal")
     return axes
 
 
 def panel_c(ax, loss):
-    n = loss["agent"].shape[1]
-    per_seed = {m: loss[m].mean(0) for m in METHODS_C}  # average over tasks, per seed
-    mean = {m: v.mean() for m, v in per_seed.items()}
-    se = {m: v.std(ddof=1) / np.sqrt(n) for m, v in per_seed.items()}
+    """Each method's loss averaged over tasks, +/- one standard error over tasks (of the per-task
+    means over seeds, so it holds both the task-to-task and the seed-to-seed variance)."""
+    # Tasks are the sample: each task's loss is its mean over seeds, so its seed-to-seed noise is
+    # already shrunk by the number of seeds, and the spread of the task means carries both sources:
+    # Var(task mean) = var across tasks + var across seeds / seeds.
+    per_task = {m: loss[m].mean(1) for m in METHODS_C}
+    T = len(TASKS)
+    mean = {m: v.mean() for m, v in per_task.items()}
+    se = {m: v.std(ddof=1) / np.sqrt(T) for m, v in per_task.items()}
     order = sorted(METHODS_C, key=mean.get)
     for y, m in enumerate(order):
         agent = m == "agent"
-        colour = AGENT if agent else ("#D5D9DD" if m == "sobol" else BAR)
+        colour = AGENT if agent else (METHODS[m][1] if m in EXTRA else ("#D5D9DD" if m == "sobol" else BAR))
         ax.barh(y, mean[m], height=0.66, color=colour, zorder=2)
         ax.errorbar(mean[m], y, xerr=se[m], fmt="none", ecolor="0.25", elinewidth=0.7, capsize=1.6,
                     capthick=0.6, zorder=3)
-        ax.text(mean[m] + se[m] + 0.2, y, f"{mean[m]:.1f}", va="center", fontsize=6.5,
+        end = mean[m] + se[m]
+        ax.text(end + 0.2, y, f"{mean[m]:.1f}", va="center", fontsize=6.5,
                 color=AGENT if agent else "0.25", fontweight="bold" if agent else "normal")
     labels = [METHODS[m][0] for m in order]
     ax.set_yticks(range(len(order)), labels)
@@ -206,9 +227,11 @@ def panel_c(ax, loss):
         if m == "agent":
             lab.set_color(AGENT)
             lab.set_fontweight("bold")
+        elif m in EXTRA:
+            lab.set_color(METHODS[m][1])
     ax.invert_yaxis()
-    ax.set_xlim(0, 9.5)
-    ax.set_xticks([0, 2, 4, 6, 8])
+    ax.set_xlim(0, 11)
+    ax.set_xticks([0, 2, 4, 6, 8, 10])
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", lw=0.3, color="0.85", zorder=0)
     ax.spines["left"].set_visible(False)
@@ -217,10 +240,11 @@ def panel_c(ax, loss):
 
 
 FRACS = np.linspace(0.01, 1, 100)  # panel d: fractions of each task's budget
+BANDS_ALL = False  # panel d: a standard-error band on every method's curve, not just the agent's (--bands all)
 
 
 def anytime_losses(data):
-    """method -> (fraction, seed) log10 regret ratio after that fraction of the budget, mean over tasks.
+    """method -> (fraction, task) log10 regret ratio after that fraction of the budget, mean over seeds.
 
     At each fraction, each method's log10 regret on an instance minus the lowest of all methods' at
     the same fraction: the ratio of regrets at equal spend, as panel c's is at the end."""
@@ -231,8 +255,8 @@ def anytime_losses(data):
         L = np.array([data[t][m][:, idx] for m in METHODS_C])  # method, seed, fraction
         loss = L - L.min(0, keepdims=True)
         for i, m in enumerate(METHODS_C):
-            out[m].append(loss[i].T)  # fraction, seed
-    return {m: np.mean(v, axis=0) for m, v in out.items()}
+            out[m].append(loss[i].mean(0))  # fraction, mean over seeds
+    return {m: np.stack(v, axis=1) for m, v in out.items()}  # fraction, task
 
 
 def panel_d(ax, anytime):
@@ -243,9 +267,10 @@ def panel_d(ax, anytime):
     for m in reversed(order):  # agent drawn last, on top
         name, colour, _ = METHODS[m]
         agent = m == "agent"
-        mean, se = anytime[m].mean(1), anytime[m].std(1, ddof=1) / np.sqrt(n)
-        if agent:
-            ax.fill_between(FRACS, mean - se, mean + se, color=colour, alpha=0.15, lw=0, zorder=3)
+        mean, se = anytime[m].mean(1), anytime[m].std(1, ddof=1) / np.sqrt(n)  # s.e. over tasks, as in c
+        if agent or BANDS_ALL:
+            ax.fill_between(FRACS, mean - se, mean + se, color=colour, alpha=0.15 if agent else 0.10, lw=0,
+                            zorder=3 if agent else 1)
         ax.plot(FRACS, mean, color=colour, lw=2.0 if agent else 1.0, ls=":" if m == "sobol" else "-",
                 zorder=4 if agent else 2)
         ends.append([mean[-1], name, colour, agent])
@@ -321,7 +346,9 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
                      left=0.02,
                      right=0.98, top=0.96, bottom=0.06)
     top = outer[0].subgridspec(1, len(TASKS), wspace=0.22)
-    grid_b = outer[1].subgridspec(2, 3, wspace=0.11, hspace=0.45)
+    lc, rc = blocks()
+    nc = lc + rc
+    grid_b = outer[1].subgridspec(2, nc + 1, wspace=0.11, hspace=0.45, width_ratios=[1] * lc + [0.28] + [1] * rc)
     bottom = outer[2].subgridspec(1, 2, wspace=0.3)
     axa = panel_a(fig, top)
     narrow = cbar == "right_a"  # the vertical bar takes its room out of row a
@@ -339,15 +366,15 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     if narrow:
         fit_row(axa, left, right - 0.075, box)
         fig.canvas.draw()
-    # One y-axis label for panel b's six subplots, at a's left edge; the row makes room for it.
-    b0, b3 = axb[0].get_position(), axb[3].get_position()
+    # One y-axis label for panel b's subplots, at a's left edge; the row makes room for it.
+    b0, b3 = axb[0].get_position(), axb[nc].get_position()
     ylab = fig.text(left, (b0.y1 + b3.y0) / 2, r"Log$_{10}$ Regret Ratio $\downarrow$", rotation=90,
                     va="center", ha="left", fontsize=7)
     fig.canvas.draw()
     b_left = inv.transform(ylab.get_window_extent(r).get_points())[1, 0] + 0.012
     b_left += axb[0].get_position().x0 - box(axb[0])[0, 0]  # room for the y tick labels too
     key = 0.046 if cbar == "right_b" else 0.0  # the strip row b gives up to a standing key
-    for row in (axb[:3], axb[3:]):
+    for row in (axb[:nc], axb[nc:]):
         fit_row(row, b_left, right - key, box)
     fig.canvas.draw()
     # c and d share the bottom row: tight boxes from a's left edge to its right, one gap between.
@@ -361,10 +388,18 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     axd.set_position([left + pad_c[0] + wc + pad_c[1] + gap + pad_d[0], pd.y0, wd, pd.height])
 
     fig.canvas.draw()
-    # One "Task" label for panel b's six subplots, centred under its bottom row.
-    bx0, bx1 = axb[3].get_position().x0, axb[5].get_position().x1
-    fig.text((bx0 + bx1) / 2, min(box(ax)[0, 1] for ax in axb[3:]) - 0.010, "Task",
-             ha="center", va="top", fontsize=7)
+    # A "Task" label centred under each block's bottom row, and the block's name over its top row.
+    high = max(box(ax)[1, 1] for ax in axb[:nc])
+    for name, a, b in (("Baselines", 0, lc), ("Planners", lc, nc)):
+        top = axb[a:b]
+        bot = [ax for ax in axb[nc + a:nc + b] if ax.axison] or top
+        cx = (top[0].get_position().x0 + top[-1].get_position().x1) / 2
+        fig.text(cx, min(box(ax)[0, 1] for ax in bot) - 0.010, "Task", ha="center", va="top", fontsize=7)
+        fig.text(cx, high + 0.004, name, ha="center", va="bottom", fontsize=8, fontweight="bold")
+    # A dashed rule between the baselines and the planners, as tall as the two rows.
+    gx = (box(axb[lc - 1])[1, 0] + box(axb[lc])[0, 0]) / 2
+    fig.add_artist(plt.Line2D([gx, gx], [box(axb[nc])[0, 1], high], transform=fig.transFigure,
+                              ls=(0, (4, 3)), lw=0.7, color="0.5"))
     fig.canvas.draw()
     # The shared key to panels a and b, in whichever of the tried places `cbar` names. It goes
     # under row b by default: the band there is the one empty strip in the figure, and the key
@@ -384,18 +419,18 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
         colorbar(fig, [right - w, y, w, 0.009], "horizontal")
     elif cbar == "right_b":    # standing at row b's right edge, as tall as the two rows
         cx = right - 0.0173  # the wider word ends where panels a, c and d end
-        y0, y1 = axb[3].get_position().y0, axb[0].get_position().y1
+        y0, y1 = axb[nc].get_position().y0, axb[0].get_position().y1
         colorbar(fig, [cx - 0.0055, y0 + 0.014, 0.011, (y1 - 0.014) - (y0 + 0.014)], "vertical")
     elif cbar == "below_b":    # in the band under row b, above c and d
         # Centred on the figure, high in the band so it stays clear of the c and d letters.
-        hi = min(box(ax)[0, 1] for ax in axb[3:]) - 0.034  # under row b's own "Task" label
+        hi = min(box(ax)[0, 1] for ax in axb[nc:]) - 0.034  # under row b's own "Task" label
         w = 0.19
         colorbar(fig, [(left + right) / 2 - w / 2, hi - 0.009, w, 0.009], "horizontal",
                  flip=FLIP)
 
     fig.canvas.draw()
     at = box(axa[0])[1, 1]
-    bt = max(box(ax)[1, 1] for ax in axb[:3])
+    bt = max(box(ax)[1, 1] for ax in axb[:nc]) + 0.022  # above the block names
     ct = max(box(axc)[1, 1], box(axd)[1, 1])
     for x, y, letter in ((left, at, "a"), (left, bt, "b"), (box(axc)[0, 0], ct, "c"),
                          (box(axd)[0, 0], ct, "d")):
@@ -407,28 +442,53 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
 
 
 def main(argv=None):
+    global OPTIMIZERS, METHODS_C, EXTRA, BANDS_ALL
     p = argparse.ArgumentParser(prog="python -m aobench.fig2", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs", type=Path, default=Path("benchmark/runs/main"), help="baseline run folder")
-    p.add_argument("--agent", type=Path, default=Path("benchmark/runs/opus_high"), help="agent run folder")
+    p.add_argument("--agent", type=Path, default=Path("benchmark/runs/opus_xhigh"), help="agent run folder")
     p.add_argument("--seeds", type=int, default=5, help="use seeds 0..N-1 for every method")
     p.add_argument("--out", type=Path, default=Path("benchmark/figures/fig2"))
+    p.add_argument("--optimizers", nargs="+", default=OPTIMIZERS, metavar="KEY",
+                   help="up to six baselines for panel b (keys of figures.METHODS); Sobol is always the reference")
+    p.add_argument("--extra", nargs="+", default=[], metavar="KEY=NAME=FOLDER",
+                   help="more agent runs for panels c and d, e.g. sonnet_high='Sonnet, high'=benchmark/runs/sonnet_high; "
+                        "they join the best-method reference that every loss is measured from")
+    p.add_argument("--agent-name", default="Opus, xhigh", help="name of --agent in the figure")
+    p.add_argument("--name", default="fig2", help="output file name, without extension")
     p.add_argument("--cbar", default="right_b", choices=["right_b", "below_b", "below_a", "wide", "right_a", "corner"],
                    help="where the shared colour key goes")
+    p.add_argument("--bands", default="agent", choices=["agent", "all"],
+                   help="which curves in panel d get a standard-error band")
     a = p.parse_args(argv)
+    BANDS_ALL = a.bands == "all"
+    if not 1 <= len(a.optimizers) <= 6:
+        p.error("--optimizers takes one to six keys")
+    OPTIMIZERS = list(a.optimizers)
     a.out.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update(STYLE)
     data = load([a.runs, a.agent], a.seeds)
+    if a.agent_name:
+        METHODS["agent"] = (a.agent_name,) + METHODS["agent"][1:]
+    shades = ["#C9A0D6", "#A55BBE", "#8E44AD"]
+    for i, spec in enumerate(a.extra):
+        key, name, folder = spec.split("=", 2)
+        METHODS[key] = (name, shades[i % len(shades)], "-")
+        extra = load([Path(folder)], a.seeds)
+        for t in TASKS:
+            data[t][key] = extra[t]["agent"]
+        EXTRA.append(key)
+    METHODS_C = OPTIMIZERS + ONLY_CD + [m for m in PLANNERS if m != "agent"] + ["sobol"] + EXTRA + ["agent"]
     for t in TASKS:
         n = {m: len(data[t][m]) for m in METHODS_C}
         assert len(set(n.values())) == 1, f"{t}: uneven seeds {n}"
     loss = losses(data)
-    mean, se, curve = draw(loss, anytime_losses(data), a.out / "fig2", cbar=a.cbar)
+    mean, se, curve = draw(loss, anytime_losses(data), a.out / a.name, cbar=a.cbar)
     print("log10 regret ratio per task (mean over seeds) | average +/- s.e. | at 10%, 25%, 50% of budget:")
     for m in METHODS_C:
         print(f"  {METHODS[m][0]:9s}" + " ".join(f"{v:5.1f}" for v in loss[m].mean(1))
               + f" | {mean[m]:.2f} +/- {se[m]:.2f} | " + " ".join(f"{curve[m][i]:.2f}" for i in (9, 24, 49)))
-    print(f"wrote {a.out}/fig2 (.pdf and .png)")
+    print(f"wrote {a.out}/{a.name} (.pdf and .png)")
 
 
 if __name__ == "__main__":
