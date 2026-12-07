@@ -210,7 +210,7 @@ def smoothstep(t):
 HALO = [pe.Stroke(linewidth=3.6, foreground="#111111"), pe.Normal()]
 
 
-def layout(height=4.8):
+def layout(height=4.8, titles=("Agent, grey box", "GP-BO (best baseline)")):
     """The figure the animations share: two maps, their colour bar, the climb and a caption.
 
     The plots keep their size in inches whatever the height; a taller figure gives the caption
@@ -224,12 +224,43 @@ def layout(height=4.8):
     cax = fig.add_axes([0.59, b, 0.007, h])
     axr = fig.add_axes([0.668, b, 0.317, h])
     cap = fig.text(0.02, 0.975, "", va="top", ha="left", fontsize=9.5, linespacing=1.45)
-    for ax, title in ((axp, "Agent, grey box"), (axg, "GP-BO (best baseline)")):
+    for ax, title in zip((axp, axg), titles):
         ax.set_facecolor("#0E0A1C")
         ax.set_title(title, fontsize=9, loc="left", fontweight="bold", pad=16)
     info = {ax: ax.text(1.0, 1.015, "", transform=ax.transAxes, va="bottom", ha="right",
                         fontsize=6.8, linespacing=1.35) for ax in (axp, axg)}
     return fig, (axp, axg, cax, axr), cap, info
+
+
+INK = "#222222"
+
+
+def captions(fig, top=0.972):
+    """The caption across the top: a heading, then up to three labelled rows. Returns caption().
+
+    caption(title, rows, colour) sets the heading in `colour`, then rows of (label, text): the
+    label in capitals in the same colour, the text in ink, bold on the "Design" row. An empty
+    label lets its text span the row.
+    """
+    step, lx, bx = 0.073, 0.02, 0.09
+    kw = dict(va="top", ha="left", family="STIXGeneral")  # STIX Two Text has no bold here
+    head = fig.text(lx, top, "", fontsize=15, fontweight="bold", **kw)
+    labels = [fig.text(lx, top - (i + 1) * step - 0.012, "", fontsize=12, fontweight="bold", **kw)
+              for i in range(3)]
+    bodies = [fig.text(bx, top - (i + 1) * step - 0.008, "", fontsize=15, color=INK, **kw)
+              for i in range(3)]
+
+    def caption(title, rows=(), colour=INK):
+        head.set_text(title)
+        head.set_color(colour)
+        for i, (lt, bt) in enumerate(zip(labels, bodies)):
+            lab, body = rows[i] if i < len(rows) else ("", "")
+            lt.set_text(lab.upper())
+            lt.set_color(colour)
+            bt.set_text(body)
+            bt.set_x(bx if lab else lx)
+            bt.set_fontweight("bold" if lab == "Design" else "normal")
+    return caption
 
 
 class Walker:
@@ -487,26 +518,7 @@ def build(a):
 
     late_a, late_g = np.median(ra[cuts[0]:]), np.median(rg[cuts[0]:])
 
-    INK = "#222222"
-    TOP, STEP, LX, BX = 0.972, 0.073, 0.02, 0.09
-    CAP = dict(va="top", ha="left", family="STIXGeneral")  # STIX Two Text has no bold here
-    head = fig.text(LX, TOP, "", fontsize=15, fontweight="bold", **CAP)
-    labels = [fig.text(LX, TOP - (i + 1) * STEP - 0.012, "", fontsize=12, fontweight="bold",
-                       **CAP) for i in range(3)]
-    bodies = [fig.text(BX, TOP - (i + 1) * STEP - 0.008, "", fontsize=15, color=INK,
-                       **CAP) for i in range(3)]
-
-    def caption(title, rows=(), colour=INK):
-        """The heading in `colour`, then rows of (label, text); an empty label spans the row."""
-        head.set_text(title)
-        head.set_color(colour)
-        for i, (lt, bt) in enumerate(zip(labels, bodies)):
-            lab, body = rows[i] if i < len(rows) else ("", "")
-            lt.set_text(lab.upper())
-            lt.set_color(colour)
-            bt.set_text(body)
-            bt.set_x(BX if lab else LX)
-            bt.set_fontweight("bold" if lab == "Design" else "normal")
+    caption = captions(fig)
 
     colour_at = {spaces[0][0]: INK, cuts[0]: COLOURS[1], cuts[1]: COLOURS[2]}
 

@@ -48,17 +48,21 @@ def run_campaign(task_key: str, solver: str, seed: int, out: Path) -> Path:
     task = make_task(task_key, seed=seed)
     budget = task.spec.budget
     opt = make_solver(solver, task.bounds, seed, budget, noisy=task.spec.beta > 0)
-    rows, best_y, regret = [], np.inf, np.inf
-    for i in range(budget):
-        try:
-            X = opt.ask(1)
-        except OptimizerExhausted:
-            break
-        ev = task.evaluate(X[0])
-        opt.tell(X, [ev.y])
-        if ev.y < best_y:
-            best_y, regret = ev.y, ev.y_true - task.f_opt
-        rows.append((i + 1, ev.y, regret))
+    rows, best_y, regret, best_x = [], np.inf, np.inf, None
+    try:
+        for i in range(budget):
+            try:
+                X = opt.ask(1)
+            except OptimizerExhausted:
+                break
+            ev = task.evaluate(X[0])
+            opt.tell(X, [ev.y])
+            if ev.y < best_y:
+                best_y, regret, best_x = ev.y, ev.y_true - task.f_opt, X[0]
+            rows.append((i + 1, ev.y, regret))
+    finally:
+        if hasattr(opt, "close"):  # NGOpt: stop its optimizer threads, or the worker cannot exit
+            opt.close()
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     with open(tmp, "w", newline="") as f:
@@ -66,6 +70,10 @@ def run_campaign(task_key: str, solver: str, seed: int, out: Path) -> Path:
         w.writerow(["eval", "y", "regret"])
         w.writerows(rows)
     tmp.rename(path)
+    if hasattr(task, "physical") and best_x is not None:  # a creature: keep its best brain, to watch it run
+        path.with_name(f"seed_{seed}.best.json").write_text(json.dumps(
+            {"x": [float(v) for v in best_x], "params": [float(v) for v in task.physical(best_x)],
+             "y": float(best_y)}))
     if hasattr(opt, "metadata"):  # the selectors say what they picked
         path.with_suffix(".json").write_text(json.dumps(opt.metadata(), indent=1, default=float))
     return path

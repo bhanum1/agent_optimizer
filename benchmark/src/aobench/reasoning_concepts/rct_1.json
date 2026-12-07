@@ -1,0 +1,15 @@
+[
+  {
+    "name": "Reaction yield",
+    "label": "Reaction yield",
+    "example": "yield",
+    "terms": ["yield", "yields", "product yield", "reaction yield", "conversion", "percent yield"]
+  },
+  {
+    "name": "Reaction components and coupling chemistry",
+    "label": "Reaction components",
+    "example": "ligand",
+    "terms": ["ligand", "ligands", "base", "bases", "solvent", "solvents", "electrophile", "electrophiles", "nucleophile", "nucleophiles", "palladium", "catalyst", "catalysed", "catalyzed", "coupling", "cross-coupling", "Suzuki", "boronic", "aryl", "halide", "bromide", "chloride", "iodide", "triflate", "leaving group", "phosphine", "amine", "oxidative addition", "transmetalation", "reductive elimination", "C-C bond", "C–C bond"],
+    "case_terms": ["Pd"]
+  }
+]

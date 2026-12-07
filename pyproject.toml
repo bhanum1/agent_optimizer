@@ -16,6 +16,10 @@ dependencies = [
     "botorch",
     "smac",
     "nevergrad",
+    "anthropic>=2.17.0",
+    "py-bobyqa>=1.5.0",
+    "rdkit>=2026.9.3",
+    "gymnasium[mujoco]>=1.4.0",
 ]
 
 [tool.uv]
@@ -32,6 +36,7 @@ constraint-dependencies = [
     "nevergrad==1.0.12",
     "configspace==1.2.2",
     "scikit-learn==1.9.1",
+    "py-bobyqa==1.5.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -40,4 +45,7 @@ where = ["benchmark/src"]
 [dependency-groups]
 dev = [
     "matplotlib>=3.11.2",
+    "openai>=3.63.0",
+    "tiktoken>=0.14.0",
+    "umap-learn>=0.6.0",
 ]

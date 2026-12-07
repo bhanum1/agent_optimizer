@@ -5,6 +5,7 @@ must: write a proposal and a decision, and validate. Each block is 25% of the
 budget (at least 5) of uniform random points, and the blocks alternate between
 the two kinds of proposal: an optimizer written to work/, and listed points.
 """
+import csv
 import json
 import random
 import re
@@ -21,8 +22,15 @@ class Optimizer:
 
     def __init__(self, space, seed=0):
         self.bounds, self.rng = space["bounds"], random.Random(seed)
+        self.pool = len(space["candidates"]) if space.get("indexed_pool") else 0
+        self.asked = set()
 
     def ask(self, n):
+        if self.pool:  # a candidates file: pick rows by index, never one this optimizer already gave
+            left = [i for i in range(self.pool) if i not in self.asked]
+            got = self.rng.sample(left, min(n, len(left)))
+            self.asked.update(got)
+            return got
         return [[self.rng.uniform(lo, hi) for lo, hi in self.bounds] for _ in range(n)]
 
     def tell(self, X, y, g):
@@ -51,8 +59,16 @@ def main():
                     "n_points": n, "state": "restart"}
     else:
         space = json.loads((project / "space.json").read_text())
-        rng = random.Random(block)
-        points = [{v["name"]: rng.uniform(v["low"], v["high"]) for v in space["variables"]} for _ in range(n)]
+        rng = random.Random(f"{block}:{used}")  # not just the block: a repeated call must not repeat the block
+        if space.get("indexed_pool"):  # list rows of the candidates file, skipping those already tested
+            names = [v["name"] for v in space["variables"]]  # candidates.csv may carry other columns too
+            with open(project / "candidates.csv", newline="") as f:
+                rows = [{k: r[k] for k in names} for r in csv.DictReader(f)]
+            with open(project / "data.csv", newline="") as f:
+                tested = {r["candidate"] for r in csv.DictReader(f) if r.get("candidate")}
+            points = rng.sample([r for i, r in enumerate(rows) if str(i) not in tested], n)
+        else:
+            points = [{v["name"]: rng.uniform(v["low"], v["high"]) for v in space["variables"]} for _ in range(n)]
         proposal = {"label": f"listed{block}", "points": points}
     (project / "agent" / "proposal.json").write_text(json.dumps(proposal))
     (project / "agent" / "decision.md").write_text(

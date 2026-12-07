@@ -86,5 +86,18 @@ SPECS = {
 }
 
 
-def make_task(key: str, seed: int = 0) -> BBOBTask:
-    return BBOBTask(key, SPECS[key], seed=seed)
+def make_task(key: str, seed: int = 0):
+    """A BBOB task, or one of the tasks on real measured data (aobench.reactions, aobench.ligands)."""
+    if key in SPECS:
+        return BBOBTask(key, SPECS[key], seed=seed)
+    from .ligands import LIGANDS, LigandTask
+    from .reactions import REACTIONS, ReactionTask
+    from .creatures import CREATURES, CreatureTask
+    stem = key.removesuffix("_blind")
+    if stem in CREATURES:  # a simulated creature whose brain is tuned
+        return CreatureTask(key, seed=seed)
+    if stem in REACTIONS:  # a measured high-throughput reaction screen
+        return ReactionTask(key, seed=seed)
+    if stem in LIGANDS:  # a measured binding-affinity library
+        return LigandTask(key, seed=seed)
+    raise KeyError(key)

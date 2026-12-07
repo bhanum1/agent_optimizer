@@ -9,3 +9,7 @@ dist/
 .ruff_cache/
 /benchmark/runs/
 .pytest_cache/
+/external/
+/cheapestlunch_reasoning/
+benchmark/third_party/
+/sup_rct1_reasoning/

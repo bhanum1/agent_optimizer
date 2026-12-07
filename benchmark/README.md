@@ -31,6 +31,56 @@ Each task is named for the one property it tests:
 The tasks are defined in [`src/aobench/tasks.py`](src/aobench/tasks.py). Add one by
 adding an entry to `SPECS`, but only if it shows something the others do not.
 
+## Tasks on real measured data
+
+Opt-in tasks whose every value is a published laboratory measurement, so a campaign is scored
+against what a lab actually found rather than against a simulator. They are not in the default task
+list: name them with `--tasks`. Each comes in two information modes, as Figure 4 does: `<key>` names
+the chemistry, and `<key>_blind` replaces every name with an anonymous label and says nothing about
+what is being optimized.
+
+| Task | What is chosen | Library | Budget | Objective | Source |
+|---|---|---|---|---|---|
+| `buchwald_hartwig` | base, ligand, aryl halide, additive | 4599 combinations | 20 | measured yield, % | Iron Mind / Olympus |
+| `usp7` | which molecule to assay | 3648 molecules | 200 | measured pIC50 | Gorantla et al. 2024 |
+| `mpro` | the same | library | 100 | measured pIC50 | the same |
+| `d2r` | the same | library | 150 | measured pKi | the same |
+
+**The data is not in git** (it is third-party, and `benchmark/third_party/` is ignored). Put the
+Olympus dataset folders in `benchmark/third_party/olympus/<Name>/` and the Gorantla CSVs in
+`benchmark/third_party/gorantla/`, or set `AOBENCH_REACTION_DATA` / `AOBENCH_LIGAND_DATA`.
+
+```bash
+.venv/bin/python -m aobench.agent --out benchmark/runs/ligands --tasks usp7 usp7_blind --seed 0
+.venv/bin/python -m aobench.ligand_baselines --out benchmark/runs/ligands --tasks usp7 --seeds 5
+```
+
+**Reactions** ([`reactions.py`](src/aobench/reactions.py)) are a fully enumerated high-throughput
+screen: every combination of the categorical conditions was run, so a proposed condition is measured
+by reading its yield. The protocol follows Iron Mind (MacKnight et al., arXiv 2509.00103), which
+reports 20 campaigns per method at a budget of 20, so their LLM, Bayesian-optimization and human
+numbers can be put beside ours.
+
+**Ligands** ([`ligands.py`](src/aobench/ligands.py)) are a library of molecules with a measured
+affinity, and the choice is which to send to the assay. A molecule is placed in the search space by
+twelve RDKit physicochemical descriptors and the library is a candidates file, so a campaign picks
+library rows and never repeats one. Two molecules with identical descriptors cannot be told apart by
+a point in that space, so only the first of each is kept (USP7: 3648 of 4535). In the named mode
+`candidates.csv` also carries a `smiles` column, which `aopt` ignores and the agent's own code may
+read. Gorantla's fourth set, TYK2, is **not** offered: its labels are computed free energies, not
+measurements.
+
+**Their baselines are pool baselines** ([`ligand_baselines.py`](src/aobench/ligand_baselines.py)):
+`random`, `gp_greedy` and `gp_ucb`, which fit a model on what has been assayed and rank what has
+not. The continuous solvers in `aobench.baselines` must not be used on a library task: mapping a
+proposed point to its nearest molecule gives descriptor-space outliers enormous catchment areas, and
+on USP7 uniform points reach only 953 of the 3648 molecules while the single best molecule takes
+0.3% of them, so even Sobol finds the optimum.
+
+On USP7 at a budget of 200 (5 seeds), every method reaches the top 2% within about 30 assays, so what
+separates them is **assays to the best molecule in the library**: `random` never gets there,
+`gp_greedy` does in 3 seeds of 5, and `gp_ucb` in 5 of 5 (median 92).
+
 ## The agent harness
 
 ```bash

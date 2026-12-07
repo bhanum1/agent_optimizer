@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import dataclasses
 import hashlib
 import json
 import os
@@ -36,8 +37,10 @@ accepts your proposal, stop: the harness commits the block and measures its poin
 
 class Campaign:
     def __init__(self, task_key: str, seed: int, out: Path, work: Path, agent: str, model: str | None,
-                 effort: str | None, call_timeout: float, max_calls: int):
+                 effort: str | None, call_timeout: float, max_calls: int, budget: int | None = None):
         self.task = make_task(task_key, seed=seed)
+        if budget is not None:  # a smaller budget than the task's own: the agent is told this one everywhere
+            self.task.spec = dataclasses.replace(self.task.spec, budget=budget)
         self.budget = self.task.spec.budget
         self.result = out / task_key / "agent" / f"seed_{seed}.csv"
         self.logs = out / task_key / "agent" / f"seed_{seed}"
@@ -53,6 +56,7 @@ class Campaign:
         self.call_timeout, self.max_calls = call_timeout, max_calls
         self.rows: list[tuple] = []  # eval, y, regret: what the result CSV holds
         self.best_y, self.regret = np.inf, np.inf
+        self.skill_overlay: Path | None = None  # files copied over the skill's, to test a variant of it
 
     def prepare(self) -> None:
         for d in (self.workspace, sandbox.home(self.workspace), self.logs):
@@ -61,9 +65,14 @@ class Campaign:
         self.logs.mkdir(parents=True)
         (self.logs / "workspace.txt").write_text(f"{self.workspace}\n")
         shutil.copytree(SKILL, self.workspace / "skill", ignore=SKILL_IGNORE)
+        if self.skill_overlay:
+            shutil.copytree(self.skill_overlay, self.workspace / "skill", dirs_exist_ok=True)
         self.project.mkdir()
-        (self.project / "problem.yaml").write_text(problem_yaml(self.task))
-        (self.project / "PROBLEM.md").write_text(problem_md(self.task))
+        custom = hasattr(self.task, "problem_yaml")  # a task that writes its own problem (aobench.reactions)
+        (self.project / "problem.yaml").write_text(self.task.problem_yaml() if custom else problem_yaml(self.task))
+        (self.project / "PROBLEM.md").write_text(self.task.problem_md() if custom else problem_md(self.task))
+        for name, text in (self.task.files() if custom else {}).items():
+            (self.project / name).write_text(text)
         self.aopt("init")
 
     def aopt_command(self, *args) -> tuple[list[str], dict]:
@@ -81,6 +90,17 @@ class Campaign:
             raise RuntimeError(f"aopt {' '.join(args)} failed:\n{out.stdout}{out.stderr}")
         return out
 
+    def evaluate(self, row: dict):
+        """Measure one data.csv row: a BBOB point from its x columns, or a task's own reading of the row."""
+        if hasattr(self.task, "evaluate_row"):
+            return self.task.evaluate_row(row)
+        return self.task.evaluate(np.array([float(row[f"x{i}"]) for i in range(self.task.dim)]))
+
+    @property
+    def column(self) -> str:
+        """The objective's column in data.csv."""
+        return getattr(self.task, "objective", "y")
+
     def resumable(self) -> bool:
         return (self.project / "data.csv").is_file() and (self.logs / "calls.jsonl").is_file()
 
@@ -95,9 +115,11 @@ class Campaign:
         (self.logs / "end.json").unlink(missing_ok=True)
         self.result.unlink(missing_ok=True)
         with open(self.project / "data.csv", newline="") as f:
-            rows = [r for r in csv.DictReader(f) if r["status"] == "measured" and r["y"] != ""]
+            rows = [r for r in csv.DictReader(f) if r["status"] == "measured" and r[self.column] != ""]
+        shown = getattr(self.task, "shown", lambda v: v)
         for r in rows[:self.budget]:
-            ev, y = self.task.evaluate(np.array([float(r[f"x{i}"]) for i in range(self.task.dim)])), float(r["y"])
+            ev = self.evaluate(r)
+            y = shown(float(r[self.column]))  # back to the minimized value
             # Equal up to rounding: the task's last bits differ between machines (about 1e-13 relative).
             if not np.isclose(y, ev.y, rtol=1e-9, atol=0):
                 raise RuntimeError(f"cannot resume: row {r['id']} of data.csv does not match its replay")
@@ -258,9 +280,8 @@ class Campaign:
         for r in rows:
             if r["status"] != "pending" or len(self.rows) >= self.budget:
                 continue
-            x = np.array([float(r[f"x{i}"]) for i in range(self.task.dim)])
-            ev = self.task.evaluate(x)
-            r["y"] = repr(ev.y)
+            ev = self.evaluate(r)
+            r[self.column] = repr(getattr(self.task, "shown", lambda v: v)(ev.y))
             if ev.y < self.best_y:
                 self.best_y, self.regret = ev.y, ev.y_true - self.task.f_opt
             self.rows.append((len(self.rows) + 1, ev.y, self.regret))

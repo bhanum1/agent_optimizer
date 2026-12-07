@@ -11,6 +11,9 @@ from pathlib import Path
 import numpy as np
 
 from ..run import FLOOR
+from ..creatures import CREATURES
+from ..ligands import LIGANDS
+from ..reactions import REACTIONS
 from ..tasks import SPECS
 from . import sandbox
 from . import __doc__ as DOC
@@ -30,7 +33,9 @@ def main(argv=None):
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", type=Path, required=True, help="results and logs (same layout as the baselines)")
     p.add_argument("--work", type=Path, help="agent workspaces (default: <out>/workspaces)")
-    p.add_argument("--tasks", nargs="*", default=list(SPECS), choices=list(SPECS))
+    # Tasks on real measured data are opt-in: they are not in the default task list.
+    measured = [k + m for k in (*REACTIONS, *LIGANDS, *CREATURES) for m in ("", "_blind")]
+    p.add_argument("--tasks", nargs="*", default=list(SPECS), choices=list(SPECS) + measured)
     p.add_argument("--seeds", type=int, default=1, help="seeds 0..n-1")
     p.add_argument("--seed", type=int, help="run only this seed (instead of --seeds)")
     p.add_argument("--agent", default="claude", choices=["claude", "fake"])
@@ -39,6 +44,10 @@ def main(argv=None):
     p.add_argument("--workers", type=int, default=1, help="campaigns run at once")
     p.add_argument("--call-timeout", type=float, default=3600, help="seconds per agent call")
     p.add_argument("--max-calls", type=int, default=200, help="agent calls per campaign")
+    p.add_argument("--budget-frac", type=float,
+                   help="give each task this fraction of its budget (rounded, at least 1); use its own --out")
+    p.add_argument("--skill-overlay", type=Path,
+                   help="a folder of files copied over the skill's in each workspace (e.g. a variant METHOD.md)")
     p.add_argument("--fresh", action="store_true",
                    help="start interrupted campaigns again instead of resuming them from their workspace")
     p.add_argument("--retry-stopped", action="store_true",
@@ -54,7 +63,11 @@ def main(argv=None):
     def one(job):
         t, s = job
         t0 = time.time()
-        c = Campaign(t, s, a.out, a.work, a.agent, a.model, a.effort, a.call_timeout, a.max_calls)
+        stem = t.removesuffix("_blind")
+        own = (SPECS.get(t) or REACTIONS.get(stem) or LIGANDS.get(stem) or CREATURES[stem]).budget
+        budget = max(1, round(a.budget_frac * own)) if a.budget_frac else None
+        c = Campaign(t, s, a.out, a.work, a.agent, a.model, a.effort, a.call_timeout, a.max_calls, budget)
+        c.skill_overlay = a.skill_overlay
         try:
             reason = c.run(resume=not a.fresh)
         except Exception as e:

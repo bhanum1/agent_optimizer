@@ -1,0 +1,15 @@
+[
+  {
+    "name": "Critical temperature",
+    "label": "Critical temperature",
+    "example": "Tc",
+    "terms": ["Tc", "critical temperature", "critical temperatures", "superconducting", "superconductor", "superconductors", "superconductivity", "kelvin", "high Tc", "record Tc"]
+  },
+  {
+    "name": "Superconductor chemistry and composition",
+    "label": "Superconductor chemistry",
+    "example": "cuprate",
+    "terms": ["cuprate", "cuprates", "copper oxide", "CuO2", "Cu-O", "Cu–O", "oxygen", "oxide", "oxides", "hydride", "hydrides", "pnictide", "pnictides", "YBCO", "Hg-1223", "Hg-1212", "Hg-1201", "element", "elements", "elemental", "stoichiometry", "stoichiometric", "composition", "compositions", "atomic mass", "atomic radius", "thermal conductivity", "ionization", "electronegativity", "electron affinity", "valence", "fusion heat"],
+    "case_terms": ["Hg", "Tl", "Bi", "Cu", "Ba", "Sr", "La", "Nb", "Mg", "Fe", "Pb"]
+  }
+]
