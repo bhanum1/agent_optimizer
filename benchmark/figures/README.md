@@ -47,7 +47,8 @@ method's final ratio over the six tasks (each task's ratio its mean over seeds) 
 whiskers to the best and worst task, sorted by the worst task (`--panel-c bars` gives the mean
 over tasks ± one standard error instead); (d) the ratio against the fraction of the budget spent, averaged over
 tasks and seeds, each method with a band of one standard error over tasks (`--bands agent`
-keeps only the agent's). SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. To redraw:
+keeps only the agent's; `--panel-d profile` draws instead a performance profile of the final
+ratios over the 30 task-seed instances). SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. To redraw:
 
 ```bash
 .venv/bin/python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh --seeds 5 --out benchmark/figures/fig2

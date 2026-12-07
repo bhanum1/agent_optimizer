@@ -23,7 +23,10 @@ log10 regret of all methods, the agent included).
     (--panel-c bars gives the mean over tasks +/- one standard error instead).
 (d) Each method's loss against the fraction of the budget spent: at each fraction, its
     log10 regret minus the lowest of all methods' at that fraction, averaged over tasks
-    and seeds, each method with a band of one standard error over tasks.
+    and seeds, each method with a band of one standard error over tasks. (--panel-d profile
+    gives instead a performance profile (Dolan & More 2002) of the final losses: the
+    fraction of the 30 instances (task, seed) on which each method finished within tau
+    orders of magnitude of the best.)
 
 SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. Every method uses seeds
 0..N-1 (--seeds). Scores are floored at 1e-8, as in the report.
@@ -348,6 +351,43 @@ def panel_d(ax, anytime):
     return {m: anytime[m].mean(1) for m in METHODS_C}
 
 
+PANEL_D = "anytime"  # anytime (loss against budget) or profile (performance profile of the final losses)
+TAUS = np.linspace(0, 14, 1401)  # panel d's profile: decades behind the best
+
+
+def panel_d_profile(ax, loss):
+    """A performance profile (Dolan & More 2002) of the final losses: for each method, the fraction
+    of instances (task, seed) on which it finished within tau orders of magnitude of the best method
+    on that instance. Every instance counts once, whatever its task's scale; the height at tau = 0 is
+    how often a method wins, and where its curve reaches 1 is its worst instance."""
+    r = {m: loss[m].ravel() for m in METHODS_C}
+    n = len(next(iter(r.values())))
+    rho = {m: (v[None, :] <= TAUS[:, None] + 1e-9).mean(1) for m, v in r.items()}
+    area = {m: rho[m].mean() for m in METHODS_C}  # share of the plotted area under the curve
+    order = sorted(METHODS_C, key=area.get, reverse=True)
+    for m in reversed(order):  # agent drawn last, on top
+        name, colour, _ = METHODS[m]
+        agent = m == "agent"
+        ax.step(TAUS, rho[m], where="post", color=colour, lw=2.0 if agent else 1.0,
+                ls=":" if m == "sobol" else "-", zorder=4 if agent else 2, clip_on=False)
+    handles = [plt.Line2D([], [], color=METHODS[m][1], lw=2.0 if m == "agent" else 1.0,
+                          ls=":" if m == "sobol" else "-") for m in order]
+    leg = ax.legend(handles, [METHODS[m][0] for m in order], loc="center left", bbox_to_anchor=(1.01, 0.5),
+                    fontsize=6.3, frameon=False, handlelength=1.4, labelspacing=0.45, borderaxespad=0)
+    for text, m in zip(leg.get_texts(), order):
+        text.set_color(METHODS[m][1])
+        if m == "agent":
+            text.set_fontweight("bold")
+    ax.set_xlim(0, TAUS[-1])
+    ax.set_ylim(0, 1.02)
+    ax.set_xticks([0, 2, 4, 6, 8, 10, 12, 14])
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", "", "0.5", "", "1"])
+    ax.grid(lw=0.3, color="0.88", zorder=0)
+    ax.set_xlabel(r"Within $\tau$ Orders of Magnitude of the Best")
+    ax.set_ylabel(f"Fraction of Instances ($n = {n}$) $\\uparrow$")
+    return area
+
+
 CBAR_ENDS = ("Worst", "Best")  # the bar carries no numbers: its two ends are named instead
 
 
@@ -412,7 +452,11 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     axc = fig.add_subplot(bottom[0])
     axd = fig.add_subplot(bottom[1])
     mean, se = panel_c(axc, loss) if PANEL_C == "bars" else panel_c_spread(axc, loss, PANEL_C)
-    curve = panel_d(axd, anytime)
+    if PANEL_D == "profile":
+        panel_d_profile(axd, loss)
+        curve = {m: anytime[m].mean(1) for m in METHODS_C}
+    else:
+        curve = panel_d(axd, anytime)
 
     fig.canvas.draw()
     r = fig.canvas.get_renderer()
@@ -498,7 +542,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
 
 
 def main(argv=None):
-    global OPTIMIZERS, METHODS_C, EXTRA, BANDS_ALL, PANEL_C
+    global OPTIMIZERS, METHODS_C, EXTRA, BANDS_ALL, PANEL_C, PANEL_D
     p = argparse.ArgumentParser(prog="python -m aobench.fig2", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs", type=Path, default=Path("benchmark/runs/main"), help="baseline run folder")
@@ -516,10 +560,13 @@ def main(argv=None):
                    help="where the shared colour key goes")
     p.add_argument("--bands", default="all", choices=["agent", "all"],
                    help="which curves in panel d get a standard-error band")
+    p.add_argument("--panel-d", default=PANEL_D, choices=["profile", "anytime"],
+                   help="panel d: performance profile of the final losses, or the loss against the budget spent")
     p.add_argument("--panel-c", default=PANEL_C, choices=["bars", "box", "violin"],
                    help="panel c: mean over tasks as bars, or the spread over tasks as boxes or violins")
     a = p.parse_args(argv)
     PANEL_C = a.panel_c
+    PANEL_D = a.panel_d
     BANDS_ALL = a.bands == "all"
     if not 1 <= len(a.optimizers) <= 6:
         p.error("--optimizers takes one to six keys")
