@@ -32,7 +32,9 @@ a method's regret divided by the best method's on the same instance (0 = best). 
 2-D slice of each task's landscape through the optimum of the seed-0 instance, as
 observed, with insets on the two 1%-noise tasks showing that noise at the scale of a
 finite-difference step;
-(b) each optimizer's final ratio per task, coloured by size on panel a's scale -- the key in
+(b) each optimizer's final ratio per task (mean over seeds, ± one standard error over seeds), each cell
+titled by the kind of method (Gradient-Based, Local Solving, Evolutionary, Gaussian; Cheapest Lunch,
+Rule Based, MAB, RL Policy) with the method itself in parentheses under it, coloured by size on panel a's scale -- the key in
 standing at row b's right edge reads for both: the bare ramp, worst at the top and best at
 the bottom, named at each end and carrying no numbers, because only panel b's colours are on
 a fixed scale while panel a's landscapes are stretched to each task's own range (row b gives
@@ -40,12 +42,12 @@ up the strip it stands in, so the key's words end where every other row does; `-
 it: `right_b`, `below_b`, `below_a`, `wide`, `right_a`, `corner`) -- its
 the baselines on the left and the planners (the agent, NGOpt, the UCB bandit and RL-DAS)
 on the right, split by a dashed rule, and a task a method was best on drawn as a short stub
-in the optimum's colour; (c) with the agent (Opus 5.5, effort xhigh), the final ratio
-averaged over tasks, ± one standard error over the six tasks (each task's ratio is its mean
-over seeds, so the error holds the task-to-task variance plus the seed-to-seed variance over
-the number of seeds); (d) the ratio against the fraction of the budget spent, averaged over
-tasks and seeds, with the same standard-error band on the agent (`--bands all` puts one on
-every method). SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. To redraw:
+in the optimum's colour; (c) with the agent (Opus 5.5, effort xhigh), the spread of each
+method's final ratio over the six tasks (each task's ratio its mean over seeds) as a box with
+whiskers to the best and worst task, sorted by the worst task (`--panel-c bars` gives the mean
+over tasks ± one standard error instead); (d) the ratio against the fraction of the budget spent, averaged over
+tasks and seeds, each method with a band of one standard error over tasks (`--bands agent`
+keeps only the agent's). SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. To redraw:
 
 ```bash
 .venv/bin/python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh --seeds 5 --out benchmark/figures/fig2

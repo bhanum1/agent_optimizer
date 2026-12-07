@@ -13,16 +13,17 @@ log10 regret of all methods, the agent included).
     as observed, noise included. The 1% noise is a relative error, so it does not
     show on a log scale; the insets on the noisy tasks zoom into a step of 1e-7
     along one line, where it swamps the change a finite difference would measure.
-(b) Each method's loss on each task, mean over seeds, coloured by loss (lower is
-    better), in two blocks two rows high split by a dashed rule: the baselines on the left,
+(b) Each method's loss on each task, mean over seeds +/- one standard error over seeds,
+    coloured by loss (lower is better), each cell titled by the kind of method with the
+    method itself in parentheses under it, in two blocks two rows high split by a dashed rule: the baselines on the left,
     the planners (the agent, NGOpt, the UCB bandit and RL-DAS) on the right; a short stub
     marks a task the method was best on (loss under 0.15).
-(c) Each method's loss averaged over tasks, +/- one standard error over the six tasks:
-    each task's loss is its mean over seeds, so the error holds the task-to-task variance
-    plus the seed-to-seed variance divided by the number of seeds.
+(c) The spread of each method's loss over the six tasks (each task's loss its mean over
+    seeds), as a box with whiskers to the best and worst task, sorted by the worst task
+    (--panel-c bars gives the mean over tasks +/- one standard error instead).
 (d) Each method's loss against the fraction of the budget spent: at each fraction, its
     log10 regret minus the lowest of all methods' at that fraction, averaged over tasks
-    and seeds (the agent with a band of one standard error over tasks, as in c).
+    and seeds, each method with a band of one standard error over tasks.
 
 SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. Every method uses seeds
 0..N-1 (--seeds). Scores are floored at 1e-8, as in the report.
@@ -64,6 +65,13 @@ LANDSCAPE = {  # function, and its condition number or noise; kappa = condition 
 }
 OPTIMIZERS = ["lbfgsb", "cobyla", "cma_es", "gpbo"]  # panel b, left block: the baselines
 PLANNERS = ["agent", "ngopt", "bandit", "rldas"]  # panel b, right block: methods that switch optimizers during a run
+# Panel b's titles: each cell is named for the kind of method, with the method itself in small
+# parentheses under it (the method's own name unless SUBTITLE gives another).
+KIND = {
+    "lbfgsb": "Gradient-Based", "cobyla": "Local Solving", "cma_es": "Evolutionary", "gpbo": "Gaussian",
+    "agent": "Cheapest Lunch", "ngopt": "Rule Based", "bandit": "MAB", "rldas": "RL Policy",
+}
+SUBTITLE = {"bandit": "UCB on Baselines"}
 ONLY_CD: list[str] = []  # in panels c and d, not b
 METHODS_C = OPTIMIZERS + ONLY_CD + [m for m in PLANNERS if m != "agent"] + ["sobol", "agent"]
 AGENT = METHODS["agent"][1]
@@ -179,6 +187,7 @@ def panel_b(fig, gs, loss):
                 ax.axis("off")
                 continue
             v = loss[m].mean(1)
+            err = loss[m].std(1, ddof=1) / np.sqrt(loss[m].shape[1])  # s.e. over seeds
             agent = m == "agent"
             colours = LOSS_CMAP(LOSS_NORM(v))
             if agent:
@@ -186,6 +195,8 @@ def panel_b(fig, gs, loss):
             ax.bar(x, v, width=0.72, color=colours, zorder=2)
             best = v < 0.15  # best, or within a rounding of it: a stub, so the win is visible
             ax.bar(x[best], np.full(best.sum(), 0.45), width=0.72, color=BEST, zorder=3)
+            ax.errorbar(x, v, yerr=err, fmt="none", ecolor="0.25", elinewidth=0.6, capsize=1.3,
+                        capthick=0.5, zorder=4, clip_on=False)
             ax.set_ylim(0, YMAX)
             ax.set_xlim(0.4, len(TASKS) + 0.6)
             ax.set_yticks([0, 5, 10])
@@ -196,8 +207,11 @@ def panel_b(fig, gs, loss):
             ax.grid(axis="y", lw=0.3, color="0.85", zorder=0)
             ax.spines["left"].set_visible(False)
             ax.spines["bottom"].set_linewidth(0.5)
-            ax.set_title(METHODS[m][0], fontsize=7.5, pad=5, color=AGENT if agent else "black",
+            colour = AGENT if agent else "black"
+            ax.set_title(KIND.get(m, METHODS[m][0]), fontsize=7.5, pad=11, color=colour,
                          fontweight="bold" if agent else "normal")
+            ax.text(0.5, 1.02, f"({SUBTITLE.get(m, METHODS[m][0])})", transform=ax.transAxes,
+                    ha="center", va="bottom", fontsize=5.5, color=AGENT if agent else "0.3")
     return axes
 
 
@@ -239,8 +253,50 @@ def panel_c(ax, loss):
     return mean, se
 
 
+PANEL_C = "box"  # bars (mean over tasks), box or violin (the spread of a method's per-task losses)
+
+
+def panel_c_spread(ax, loss, kind="box"):
+    """The spread of each method's loss over the six tasks (each task's loss its mean over seeds), as
+    a box (whiskers to the best and worst task) or a violin, sorted by the worst task: every method
+    but the agent has a task it loses badly on."""
+    per_task = {m: loss[m].mean(1) for m in METHODS_C}
+    mean = {m: v.mean() for m, v in per_task.items()}
+    se = {m: v.std(ddof=1) / np.sqrt(len(TASKS)) for m, v in per_task.items()}
+    order = sorted(METHODS_C, key=lambda m: per_task[m].max())
+    data = [per_task[m] for m in order]
+    colours = [AGENT if m == "agent" else ("#D5D9DD" if m == "sobol" else BAR) for m in order]
+    ys = np.arange(len(order))
+    if kind == "box":
+        bp = ax.boxplot(data, positions=ys, vert=False, widths=0.6, whis=(0, 100), patch_artist=True,
+                        showcaps=True, medianprops=dict(color="white", lw=1.2),
+                        whiskerprops=dict(color="0.35", lw=0.8), capprops=dict(color="0.35", lw=0.8))
+        for box, c in zip(bp["boxes"], colours):
+            box.set(facecolor=c, edgecolor=c)
+    else:
+        vp = ax.violinplot(data, positions=ys, vert=False, widths=0.8, showextrema=False, bw_method=0.5)
+        for body, c in zip(vp["bodies"], colours):
+            body.set(facecolor=c, edgecolor="none", alpha=1)
+        for y, v in zip(ys, data):  # median tick and the range, so the worst task still reads
+            ax.plot([v.min(), v.max()], [y, y], color="0.25", lw=0.6, zorder=3)
+            ax.plot([np.median(v)] * 2, [y - 0.18, y + 0.18], color="white", lw=1.4, zorder=4)
+    ax.set_yticks(ys, [METHODS[m][0] for m in order])
+    for lab, m in zip(ax.get_yticklabels(), order):
+        if m == "agent":
+            lab.set_color(AGENT)
+            lab.set_fontweight("bold")
+    ax.invert_yaxis()
+    ax.set_xlim(-0.5, YMAX)
+    ax.set_xticks([0, 4, 8, 12])
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="x", lw=0.3, color="0.85", zorder=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlabel(r"Final Log$_{10}$ Regret Ratio per Task")
+    return mean, se
+
+
 FRACS = np.linspace(0.01, 1, 100)  # panel d: fractions of each task's budget
-BANDS_ALL = False  # panel d: a standard-error band on every method's curve, not just the agent's (--bands all)
+BANDS_ALL = True  # panel d: a standard-error band on every method's curve, not just the agent's (--bands agent turns it off)
 
 
 def anytime_losses(data):
@@ -355,7 +411,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     axb = panel_b(fig, grid_b, loss)
     axc = fig.add_subplot(bottom[0])
     axd = fig.add_subplot(bottom[1])
-    mean, se = panel_c(axc, loss)
+    mean, se = panel_c(axc, loss) if PANEL_C == "bars" else panel_c_spread(axc, loss, PANEL_C)
     curve = panel_d(axd, anytime)
 
     fig.canvas.draw()
@@ -442,7 +498,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
 
 
 def main(argv=None):
-    global OPTIMIZERS, METHODS_C, EXTRA, BANDS_ALL
+    global OPTIMIZERS, METHODS_C, EXTRA, BANDS_ALL, PANEL_C
     p = argparse.ArgumentParser(prog="python -m aobench.fig2", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs", type=Path, default=Path("benchmark/runs/main"), help="baseline run folder")
@@ -458,9 +514,12 @@ def main(argv=None):
     p.add_argument("--name", default="fig2", help="output file name, without extension")
     p.add_argument("--cbar", default="right_b", choices=["right_b", "below_b", "below_a", "wide", "right_a", "corner"],
                    help="where the shared colour key goes")
-    p.add_argument("--bands", default="agent", choices=["agent", "all"],
+    p.add_argument("--bands", default="all", choices=["agent", "all"],
                    help="which curves in panel d get a standard-error band")
+    p.add_argument("--panel-c", default=PANEL_C, choices=["bars", "box", "violin"],
+                   help="panel c: mean over tasks as bars, or the spread over tasks as boxes or violins")
     a = p.parse_args(argv)
+    PANEL_C = a.panel_c
     BANDS_ALL = a.bands == "all"
     if not 1 <= len(a.optimizers) <= 6:
         p.error("--optimizers takes one to six keys")
