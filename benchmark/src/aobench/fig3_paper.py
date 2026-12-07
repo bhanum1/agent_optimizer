@@ -173,8 +173,6 @@ def convergence(fig, ax, curves, budgets):
     fig3d.y_axis(ax, curves)
     fig3d.budget_labels(ax, curves, budgets, cols)
     ax.xaxis.label.set_fontsize(6.5)
-    ax.text(0.03, 0.03, "Opus high, by the budget it was told\n(band: ±1 SE over seeds, full budget)",
-            transform=ax.transAxes, va="bottom", fontsize=6)
     sx = fig3d.baseline_strip(fig, ax, curves, width=0.6, inline=True)
     for txt in sx.texts:  # the dots name themselves; no heading over them
         if txt.get_text().startswith("Baselines"):
