@@ -3,24 +3,26 @@
   python -m aobench.fig4_paper --out benchmark/figures/fig4/fig4_paper
 
 House style (phdstyle), except that this figure is mostly text: panel a is a cartoon and panel c
-is read through its callouts, so both carry text the other figures would not. Black box is the
-secondary (teal) and grey box the primary (violet) in every panel: the cartoon's cards, the bars
-and the embedding's points.
+is read through its labels and one quoted decision, so both carry text the other figures would
+not. Black box is the secondary (teal) and grey box the primary (violet) in every panel: the
+cartoon's cards, the bars and the embedding's points.
 
 (a) The same request seen two ways: as anonymous columns x1..x3 -> y (black box) or as named
     chemistry (grey box), and the kind of plan each one leads the agent to.
 (b) Acceleration factor over random search to a top-1% candidate, per task, for the best
     baseline and the two agent arms (aobench.fig4a).
 (c) t-SNE of the agent's decision-log windows over four tasks (aobench.reasoning_embed). The
-    black-box runs of every task share one cloud: their reasoning is about the optimizer, the
-    same on every task. The grey-box runs split off into one cluster per task: their reasoning
-    is about the domain. Callouts quote single windows verbatim, one black-box and one grey-box
-    window per task.
+    black-box runs of every task share one cloud, labelled Optimization: their reasoning is about
+    the optimizer, the same on every task. The grey-box runs split off into one cluster per task,
+    labelled by task: their reasoning is about the domain. One grey-box MOF decision is traced
+    across the map as observe, reason and design, quoted verbatim beside it: the first two steps
+    sit in the MOF cluster, the design in the optimization cloud.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import itertools
 import textwrap
 from pathlib import Path
 
@@ -30,6 +32,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
+from matplotlib import patheffects  # noqa: E402
 from matplotlib.colors import to_hex, to_rgb  # noqa: E402
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Wedge  # noqa: E402
 
@@ -42,7 +45,7 @@ F = phdstyle.palette["fonts"]
 SIZE, LABEL = F["size"], F["label_size"]
 BOLD = dict(fontweight="bold")
 TASK_NAMES = {"mix_1": "Mixtures", "mat_5": "MOFs", "sup": "Superconductors", "rct_1": "Reactions"}
-W, H = phdstyle.figsize("double", 1)[0], 4.95  # inches; the axes below are placed in inches
+W, H = phdstyle.figsize("double", 1)[0], 5.35  # inches; the axes below are placed in inches
 
 
 def tint(colour: str, f: float) -> str:
@@ -79,11 +82,11 @@ def _arrow(ax, x0, y0, x1, y1, c=INK, lw=0.8):
 def _lane(ax, y0, y1, w, title, sub, inputs, output, accent, plan):
     """One setting, in inches: a card (name, inputs fanning into f, output), the agent, its plan."""
     yc = (y0 + y1) / 2
-    x0, x1 = 0.17, 2.72  # the card
+    x0, x1 = 0.17, 2.5  # the card
     _box(ax, x0, y0, x1, y1, tint(accent, 0.12), accent)
-    ax.text(x0 + 0.09, yc + 0.02, title, ha="left", va="bottom", fontsize=LABEL, **BOLD)
-    ax.text(x0 + 0.09, yc - 0.01, sub, ha="left", va="top")
-    xr, xf, fw = 1.73, 1.95, 0.2  # right edge of the inputs, f's box
+    ax.text(x0 + 0.09, yc + 0.03, title, ha="left", va="bottom", fontsize=LABEL, **BOLD)
+    ax.text(x0 + 0.09, yc - 0.01, sub, ha="left", va="top", linespacing=1.15)
+    xr, xf, fw = 1.5, 1.72, 0.2  # right edge of the inputs, f's box
     for k, name in enumerate(inputs):
         y = yc + 0.15 * (1 - k)
         ax.text(xr, y, name, ha="right", va="center")
@@ -109,9 +112,9 @@ def cartoon(ax, w, h):
             ha="center", va="center")
     gap, bot = 0.08, 0.0
     mid = (top - 0.1 + bot) / 2
-    lanes = [((mid + gap / 2, top - 0.1), "Black box", "what an optimizer sees", ["$x_1$", "$x_2$", "$x_3$"],
+    lanes = [((mid + gap / 2, top - 0.1), "Black box", "what an\noptimizer sees", ["$x_1$", "$x_2$", "$x_3$"],
               "$y$", BLACK, "Columns correlate:\ncompress them,\nfit a GP."),
-             ((bot, mid - gap / 2), "Grey box", "what a chemist sees", ["Metal node", "Pore size", "Density"],
+             ((bot, mid - gap / 2), "Grey box", "what a\nchemist sees", ["Metal node", "Pore size", "Density"],
               "CO$_2$\nuptake", GREY, "Mg/Ca/Sr nodes\nbind CO$_2$: search\nthose first.")]
     ax.plot([0.08, 0.08], [top, (lanes[1][0][0] + lanes[1][0][1]) / 2], color=INK, lw=0.6)
     for (y0, y1), *rest in lanes:
@@ -133,33 +136,37 @@ def bars(ax, data):
 
 
 # ---------------------------------------------------------------- c: the embedding
-# t-SNE's orientation is arbitrary. Turned by this much, the black-box cloud sits left, beside its
-# quotes, and the grey-box clusters ring it on the right, beside theirs, so no leader crosses the map.
+# t-SNE's orientation is arbitrary. Turned by this much, the optimization cloud sits left and the
+# MOF cluster on its right, so the chain runs right to left, with its text beside it.
 ROTATE = 65.0
-# Callouts: window id in windows.csv and its excerpt, verbatim, cut with "…". One black-box window
-# per task from the shared cloud, at heights that keep their leaders apart; one grey-box window
-# per task cluster.
-CALLOUTS = [
-    ("148", ("In rank-normal units the 784 family's x100 sits 0.34 from the 529 family's, so the GP is "
-             "uncertain there.")),
-    ("1637", "The GP lengthscale is 2.0, so this is one region."),
-    ("606", "The pool is ordered in series of near-identical rows with gradual feature drift."),
-    ("1225", "Is -100 a hard cap, and do the top points sit in an interaction hotspot that the GP misses?"),
-    ("1006", ("almost every pair contains a \"hub\" component (an alcohol such as propanol, butanol, "
-              "pentanol or heptanol, or water).")),
-    ("1379", "probably none, because 100% is a hard physical ceiling."),
-    ("1877", ("Do the closest chemical relatives of the new best point, 19039 (Hg-Tl-Ba-Ca-Cu-O, 137.4 K) "
-              "… go above 137.4 K?")),
-    ("467", ("uptake is driven by strong binding sites/small pores (Df ~4-7 Å) and polar chemistry … "
-             "not by large surface area")),
+# One grey-box decision on MOFs (run-af99abd5adff, block 2 of decisions.md), as observe, reason and
+# design: (window id, step, excerpt, verbatim, cut with "…"). The first two windows sit in the MOF
+# cluster and the design window in the optimization cloud: the chemistry picks the question, the
+# optimizer answers it.
+CHAIN = [
+    ("288", "Observe", "The prior region (Df 3.3–5, Di 4.5–7) produced the best point … and 3 of the top 4."),
+    ("286", "Reason", ("Can a surrogate built from geometry and chemistry features find MOFs that beat the "
+                       "incumbent …?")),
+    ("294", "Design", "a numpy/scipy GP (Matern-5/2 …) on the 23-feature domain subset."),
 ]
 HEADINGS = {False: "Black box: domain-agnostic reasoning", True: "Grey box: domain-specific reasoning"}
-WRAP = 50  # characters a line in a callout, about the width of a column at 7 pt
+
+
+def _quote(head, quote, wrap):
+    """A step's text: its bold head, then the quote, wrapped as one paragraph."""
+    text = textwrap.fill(f"{head}: \u201c{quote}\u201d", wrap)
+    return text.replace(f"{head}:", r"$\mathbf{" + head + "}$:", 1)
+
+
+def _badge(ax, x, y, n, col, **kw):
+    """A step number in a white circle, as on the map."""
+    ax.text(x, y, str(n), ha="center", va="center", fontsize=SIZE - 1,
+            bbox={"boxstyle": "circle,pad=0.18", "fc": "white", "ec": col, "lw": 0.9}, **kw)
 
 
 def embedding(frame, ax, table: Path):
-    """The scatter on `ax`; each condition's heading and callouts in a column of `frame` (an axes
-    in inches over the whole row), black box left of the scatter and grey box right of it."""
+    """The scatter on `ax`, its regions named on it and one grey-box decision traced across it;
+    the legend and the decision's steps on `frame`, an axes in inches over the whole row."""
     with open(table) as f:
         rows = list(csv.DictReader(f))
     by_id = {r["id"]: i for i, r in enumerate(rows)}
@@ -167,51 +174,60 @@ def embedding(frame, ax, table: Path):
     th = np.radians(ROTATE)
     xy = (xy - xy.mean(0)) @ np.array([[np.cos(th), np.sin(th)], [-np.sin(th), np.cos(th)]])
     grey = np.array([r["condition"] == "domain-context" for r in rows])
-    ax.scatter(*xy[~grey].T, s=2.2, color=BLACK, alpha=0.55, lw=0, zorder=2, rasterized=True)
-    ax.scatter(*xy[grey].T, s=2.2, color=GREY, alpha=0.55, lw=0, zorder=3, rasterized=True)
-    ax.set_aspect("equal", adjustable="datalim")
+    ax.scatter(*xy[~grey].T, s=2.2, color=BLACK, alpha=0.5, lw=0, zorder=2, rasterized=True)
+    ax.scatter(*xy[grey].T, s=2.2, color=GREY, alpha=0.5, lw=0, zorder=3, rasterized=True)
+    ax.set_aspect("equal", adjustable="box", anchor="W")
     ax.set_axis_off()
+    ax.apply_aspect()
+    halo = [patheffects.withStroke(linewidth=2.2, foreground="white")]
+
+    # Regions: the black-box cloud is optimization, whatever the task; each grey-box cluster is
+    # named by its task, above it or, for the two at the bottom of the map, below it.
+    centre = xy[~grey].mean(0)
+    ax.text(*centre, "Optimization", ha="center", va="center", fontsize=LABEL, zorder=8,
+            path_effects=halo, **BOLD)
+    for task, name in TASK_NAMES.items():
+        pts = xy[grey & np.array([r["task"] == task for r in rows])]
+        lo, hi = np.percentile(pts[:, 1], [3, 97])
+        below = task in ("mix_1", "rct_1")
+        ax.text(np.median(pts[:, 0]), lo - 3 if below else hi + 3, name, ha="center",
+                va="top" if below else "bottom", fontsize=LABEL, zorder=8, path_effects=halo, **BOLD)
+
+    # The decision on the map: its windows as dots joined by arrows, each numbered beside its dot
+    # (the first two are too close for the numbers to sit on them).
+    steps = [xy[by_id[wid]] for wid, *_ in CHAIN]
+    for p0, p1 in itertools.pairwise(steps):
+        ax.add_patch(FancyArrowPatch(tuple(p0), tuple(p1), arrowstyle="-|>", mutation_scale=6, color=GREY,
+                                     lw=1.0, shrinkA=3, shrinkB=3, connectionstyle="arc3,rad=-0.25", zorder=6))
+    for n, (p, off) in enumerate(zip(steps, [(10, -2), (-2, 10), (0, 10)]), 1):
+        ax.plot(*p, "o", ms=3.5, color=GREY, mec="white", mew=0.6, zorder=7)
+        ax.annotate(str(n), tuple(p), xytext=off, textcoords="offset points", ha="center", va="center",
+                    fontsize=SIZE - 1, zorder=8,
+                    bbox={"boxstyle": "circle,pad=0.18", "fc": "white", "ec": GREY, "lw": 0.9})
 
     fh = frame.get_ylim()[1]
     fig = frame.figure
     renderer, dpi = fig.canvas.get_renderer(), fig.dpi  # type: ignore[attr-defined]
-    edge = {False: ax.get_position().x0 * W - 0.12, True: ax.get_position().x1 * W + 0.12}
-    for gb in (False, True):
-        col, ha = (GREY, "left") if gb else (BLACK, "right")
-        x = edge[gb]
-        # The heading's dot is the panel's legend.
-        head = frame.text(x + (0.1 if gb else 0), fh, HEADINGS[gb], ha=ha, va="top", fontsize=LABEL, **BOLD)
-        x0 = head.get_window_extent(renderer).x0 / dpi
-        frame.plot([x0 - 0.1 if not gb else x + 0.03], [fh - 0.065], "o", ms=4.5, color=col, clip_on=False)
-        mine = [(wid, q) for wid, q in CALLOUTS if grey[by_id[wid]] == gb]
-        # Each callout halfway between its point's height and an even share of the column, pushed
-        # down to clear the one above and up to clear the bottom: the leaders stay apart and the
-        # column stays filled.
-        ax.apply_aspect()
-        level = {wid: ax.transData.transform(xy[by_id[wid]])[1] / dpi + 0.06 for wid, _ in mine}
-        mine.sort(key=lambda c: -level[c[0]])
-        for k, (wid, _) in enumerate(mine):
-            level[wid] = (level[wid] + fh - 0.27 - k * (fh - 0.3) / len(mine)) / 2
-        blocks = []
-        for wid, quote in mine:
-            i = by_id[wid]
-            ax.plot(*xy[i], "o", ms=4.2, mfc="white", mec=col, mew=1.0, zorder=6)
-            name = ax.annotate(TASK_NAMES[rows[i]["task"]], xy=tuple(xy[i]), xytext=(x, 0),
-                               textcoords=frame.transData, ha=ha, va="top", zorder=7, annotation_clip=False,
-                               **BOLD, arrowprops=dict(arrowstyle="-", color=col, lw=0.6, shrinkA=1.5,
-                                                       shrinkB=2.5, relpos=(0.0 if gb else 1.0, 0.5)))
-            body = frame.text(x, 0, textwrap.fill(f"\u201c{quote}\u201d", WRAP), ha=ha, va="top",
-                              style="italic", linespacing=1.15, multialignment="left")
-            blocks.append((wid, name, body, 0.13 + body.get_window_extent(renderer).height / dpi))
-        ys, gap = [], 0.1
-        for k, (wid, *_, h) in enumerate(blocks):
-            ys.append(min(level[wid], fh - 0.27, ys[-1] - blocks[k - 1][3] - gap if ys else fh))
-        for k in range(len(blocks) - 1, -1, -1):
-            floor = ys[k + 1] + blocks[k][3] + gap if k + 1 < len(blocks) else blocks[k][3] + 0.02
-            ys[k] = max(ys[k], floor)
-        for y, (_, name, body, _) in zip(ys, blocks):
-            name.set_position((x, y))
-            body.set_position((x, y - 0.13))
+    x = ax.get_position().x1 * W + 0.25
+    # The legend: a dot and a heading per condition, black box over the map, grey box over the steps.
+    for gb, at in ((False, 0.15), (True, x)):
+        frame.text(at + 0.1, fh, HEADINGS[gb], ha="left", va="top", fontsize=LABEL, **BOLD)
+        frame.plot([at + 0.03], [fh - 0.065], "o", ms=4.5, color=GREY if gb else BLACK, clip_on=False)
+    # The steps, as a block level with the decision's first point where it fits.
+    wrap = int(min(W - x - 0.25, 3.2) / 0.055)  # a column of text, not a line across the page
+    head = frame.text(x, 0, "One MOF decision, step by step", ha="left", va="top", **BOLD)
+    parts, dy = [], 0.17
+    for _, step, quote in CHAIN:
+        body = frame.text(x + 0.17, 0, _quote(step, quote, wrap), ha="left", va="top", style="italic",
+                          linespacing=1.2)
+        parts.append((body, dy))
+        dy += body.get_window_extent(renderer).height / dpi + 0.07
+    level = ax.transData.transform(steps[0])[1] / dpi + dy / 2
+    top = min(max(level, dy + 0.05), fh - 0.35)
+    head.set_position((x, top))
+    for n, (body, d) in enumerate(parts, 1):
+        body.set_position((x + 0.17, top - d))
+        _badge(frame, x + 0.06, top - d - 0.055, n, GREY)
 
 
 def main(argv=None):
@@ -228,16 +244,16 @@ def main(argv=None):
     def inches(x, y, w, h):
         return fig.add_axes((x / W, y / H, w / W, h / H))
 
-    # Row 1: the cartoon beside the bars, their tops level; row 2: the embedding, a column of
-    # callouts either side of it.
-    top, wa, ha = 4.7, 4.3, 1.62
+    # Row 1: the cartoon beside the bars, their tops level; row 2: the embedding, the decision's
+    # steps beside it.
+    top, wa, ha = 5.1, 3.85, 1.62
     axa = inches(0.02, top - ha, wa, ha)
-    axb = inches(4.92, top - 1.3, W - 4.98, 1.3)
-    hc = 2.85
+    axb = inches(4.85, top - 1.45, W - 4.9, 1.45)
+    hc = 3.1
     frame = inches(0, 0, W, hc)
     frame.set(xlim=(0, W), ylim=(0, hc))
     frame.set_axis_off()
-    axc = inches(2.55, 0.02, 2.1, hc - 0.3)
+    axc = inches(0.3, 0.02, 3.3, hc - 0.32)
 
     cartoon(axa, wa, ha)
     data, _ = fig4a.collect(a.results, a.pool)

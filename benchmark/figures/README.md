@@ -81,9 +81,11 @@ one task where the variable descriptions do not help. The target has to be a dem
 top 5% random search already arrives in 11 to 34 experiments on most of these pools, and every
 method's initial design finds it by luck (`--top` shows this). (c) A t-SNE of the agent's
 decision-log windows over the same four tasks (`aobench.reasoning_embed`), turned so the
-black-box cloud sits left and the grey-box clusters right (t-SNE's orientation is arbitrary). The
-callouts quote single windows verbatim, one black-box and one grey-box window per task (window
-ids in `CALLOUTS`). The results the bars read live in `benchmark/graybox/`, and the pool labels
+optimization cloud sits left (t-SNE's orientation is arbitrary). The black-box cloud is labelled
+Optimization and each grey-box cluster by its task. One grey-box MOF decision (`mat_5`,
+run-af99abd5adff, block 2) is traced across it as observe, reason and design, each step quoted
+verbatim (window ids in `CHAIN`): the first two sit in the MOF cluster, the design in the
+optimization cloud. The results the bars read live in `benchmark/graybox/`, and the pool labels
 used for the cut are in `benchmark/graybox/pool/` (offline scoring only; no agent sees them).
 The t-SNE table, `benchmark/runs/reasoning_embed/decisions_4tasks_w128_s64/windows.csv`, is not
 in git. To redraw:
