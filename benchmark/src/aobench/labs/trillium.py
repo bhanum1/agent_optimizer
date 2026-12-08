@@ -325,9 +325,12 @@ def from_args(a) -> Slurm:
     gpu = getattr(a, "gpu", False)
     if gpu and a.partitions and not set(a.partitions) <= set(GPUS):
         raise SystemExit(f"--gpu takes GPU partitions only: {sorted(GPUS)}")
-    return Slurm(None if a.host == "local" else a.host, a.remote_root, a.partitions or (GPU_PARTITIONS if gpu else None),
-                 a.account, a.modules, a.node_cores or (96 if gpu else 192),
-                 login=GPU_LOGIN if gpu and a.host != "local" else None)
+    s = Slurm(None if a.host == "local" else a.host, a.remote_root, a.partitions or (GPU_PARTITIONS if gpu else None),
+              a.account, a.modules, a.node_cores or (96 if gpu else 192),
+              login=GPU_LOGIN if gpu and a.host != "local" else None)
+    if s.login and s.sh("hostname", check=False).stdout.strip().split(".")[0] == s.login:
+        s.login = None  # the host is the GPU login node itself (e.g. the trillium-gpu alias): no second hop
+    return s
 
 
 def main(argv=None):
