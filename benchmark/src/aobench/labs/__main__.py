@@ -107,6 +107,7 @@ class LabsCampaign:
         self.paused = 0.0  # seconds the campaign only waited on the queue: they do not count
         self.stop_at_target = True  # see main's --keep-going
         self.gpu_budget: float | None = None  # see main's --gpu-hours
+        self.resume_note = ""  # see main's --resume-note
         self.carry: Path | None = None  # see main's --carry: an earlier campaign's workspace
         self.start: dict | None = None  # see main's --start: a sequence from an earlier campaign
         self.seeds: list[dict] = []  # see main's --seed-file: known sequences, of this length or others
@@ -154,7 +155,15 @@ class LabsCampaign:
         last = calls[-1]["call"] if calls else 0
         started = sorted(int(d.name) for d in (self.logs / "calls").iterdir() if d.name.isdigit())
         if started and started[-1] > last:
-            raise SystemExit(f"--resume: call {started[-1]} was cut off mid-call; stop the harness between calls")
+            # A call is logged only after the wait that follows it: one that ended and was carried out (its
+            # transcript saved, its decision logged) was stopped during that wait, which is fine.
+            n = started[-1]
+            carried = (self.logs / "calls" / f"{n:03d}" / "transcript.md").is_file() and \
+                f"## Call {n}," in (self.workspace / "decisions.md").read_text()
+            if n > last + 1 or not carried:
+                raise SystemExit(f"--resume: call {n} was cut off mid-call; stop the harness between calls")
+            self.log({"call": n, "note": "harness stopped during this call's wait, then resumed"})
+            last = n
         status = json.loads((self.workspace / "status.json").read_text())
         first_prompt = self.logs / "calls" / "001" / "prompt.txt"
         self.t0 = first_prompt.stat().st_mtime if first_prompt.is_file() else self.t0
@@ -172,10 +181,15 @@ class LabsCampaign:
                     self.found = e
         now = time.time()
         with open(self.workspace / "results" / "jobs.csv") as f:
-            names = [row["name"] for row in csv.DictReader(f)]
-        for name in names:
+            rows = {row["name"]: row for row in csv.DictReader(f)}
+        for name in rows:
             local = self.workspace / "jobs" / name
-            m = json.loads((local / "summary.json").read_text())
+            m = json.loads((local / "summary.json").read_text()) if (local / "summary.json").is_file() else None
+            if m is None:  # submitted, never summarized: from jobs.csv
+                m = {**rows[name], "command": rows[name]["command"], "nodes": int(rows[name]["nodes"]),
+                     "minutes_limit": int(rows[name]["minutes_limit"]), "partition": None, "claims_verified": 0,
+                     "new_distinct": 0, "invalid_lines": 0, "claimed_energy_wrong": 0, "best_energy": None,
+                     "ran_seconds": 0, "queued_seconds": 0}
             job = Job(name, m["command"], m["nodes"], m["minutes_limit"], m["partition"], self.n, local,
                       id=m["id"], gpus=m.get("gpus_per_node", 0), claims=m["claims_verified"],
                       new=m["new_distinct"], invalid=m["invalid_lines"], mismatched=m["claimed_energy_wrong"],
@@ -220,6 +234,7 @@ class LabsCampaign:
             first = self.restore()
             feedback = ["The harness was restarted by the operator, with updated code; your jobs kept running. "
                         "Read BRIEF.md again: what it says about this machine and its limits may have changed."]
+            feedback += [self.resume_note] if self.resume_note else []
         else:
             self.prepare()
             first, feedback = 1, []
@@ -617,6 +632,7 @@ def main(argv=None):
     p.add_argument("--resume", action="store_true",
                    help="take up this campaign (same --out, --n and --seed) after its harness was stopped between "
                         "calls: its jobs, ledger, clock and budget carry on, and the brief is rewritten")
+    p.add_argument("--resume-note", default="", help="with --resume: a note for the agent's next prompt")
     p.add_argument("--slurm", action="store_true", help="run jobs on the cluster (else on this machine)")
     p.add_argument("--cores", type=int, help="cores of this machine the jobs may use (local jobs)")
     trillium.add_arguments(p)
@@ -636,6 +652,7 @@ def main(argv=None):
     c.billing = a.billing
     c.stop_at_target = not a.keep_going
     c.gpu_budget = a.gpu_hours
+    c.resume_note = a.resume_note
     if a.carry:
         if not (a.carry / "work").is_dir():
             p.error(f"--carry: {a.carry} has no work/ folder")
