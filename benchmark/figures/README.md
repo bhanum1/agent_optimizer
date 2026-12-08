@@ -23,7 +23,7 @@ compared on the same instances. To redraw them from the run folders:
 .venv/bin/python -m aobench.figures --runs benchmark/runs/main benchmark/runs/sonnet_medium --out benchmark/figures/sonnet_medium --seeds 3
 ```
 
-`fig2/` is Figure 2 of the paper, against seeds 0–4. The log₁₀ regret ratio is log₁₀ of
+`fig2/` is Figure 2 of the paper, against seeds 0–4, as SVG (the copy to edit by hand), PDF and PNG. The log₁₀ regret ratio is log₁₀ of
 a method's regret divided by the best method's on the same instance (0 = best). (a) A
 2-D slice of each task's landscape through the optimum of the seed-0 instance, as
 observed, with insets on the two 1%-noise tasks showing that noise at the scale of a

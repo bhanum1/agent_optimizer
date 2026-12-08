@@ -531,8 +531,9 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     for x, y, letter in ((left, at, "a"), (left, bt, "b"), (box(axc)[0, 0], ct, "c"),
                          (box(axd)[0, 0], ct, "d")):
         fig.text(x - 0.012, y + 0.006, letter, fontsize=11, fontweight="bold", va="bottom", ha="left")
-    for ext in ("pdf", "png"):
-        fig.savefig(path.with_suffix(f".{ext}"))
+    # The SVG is the copy to edit by hand: live text, named layers (phdstyle.save).
+    with plt.rc_context({"svg.fonttype": "none", "svg.hashsalt": "phdstyle"}):
+        phdstyle.save(fig, path)
     plt.close(fig)
     return mean, se, curve
 
@@ -591,7 +592,7 @@ def main(argv=None):
     for m in METHODS_C:
         print(f"  {METHODS[m][0]:9s}" + " ".join(f"{v:5.1f}" for v in loss[m].mean(1))
               + f" | {mean[m]:.2f} +/- {se[m]:.2f} | " + " ".join(f"{curve[m][i]:.2f}" for i in (9, 24, 49)))
-    print(f"wrote {a.out}/{a.name} (.pdf and .png)")
+    print(f"wrote {a.out}/{a.name} (.svg, .pdf and .png)")
 
 
 if __name__ == "__main__":
