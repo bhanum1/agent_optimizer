@@ -1,0 +1,200 @@
+"""BRIEF.md: the whole contract between the agent and the LABS harness, written into the workspace."""
+from __future__ import annotations
+
+from . import merit_factor
+from .trillium import CUDA_MODULES, GPUS, PARTITION_NOTES, Local
+
+REQUEST = """{
+  "submit": [{"name": "tabu-a", "command": "bash run.sh 3600", "nodes": 1, "minutes": 60}],
+  "cancel": ["003-tabu-old"],
+  "wake": {"on": "any", "max_minutes": 30},
+  "stop": false
+}"""
+
+
+def brief(c) -> str:
+    n = c.n
+    local = isinstance(c.executor, Local)
+    if c.ref:
+        head = (f"The best known sequence (to the harness) has E = {c.ref['energy']} (merit factor "
+                f"{merit_factor(n, c.ref['energy']):.4f}), from {c.ref['source']}. In hex (left-pad to {n} bits, 1 is +1): "
+                f"`{c.ref['hex']}`. It is the first row of the ledger. ")
+        known = head + (
+            f"It is a proven optimum (exhaustive search): nothing beats it. The goal is to find a sequence with "
+            f"E = {c.target} yourself (the reference row does not count), and the campaign ends when one is verified."
+            if c.ref.get("proven") else
+            f"E has the same value modulo 4 for every sequence of length {n}, so beating it means E <= {c.target}"
+            + (", and the campaign ends when a sequence that good is verified." if c.stop_at_target else
+               ". The campaign does not end there: it runs until its time or node-hours are spent (or you stop it), "
+               "and the goal is the lowest energy you can find.")
+            + " It is a literature value, not a proven optimum.")
+    else:
+        known = "No best known sequence is given for this length."
+    if c.start:
+        known += (f"\n\nAlso known: E = {c.start['energy']} (merit factor {merit_factor(n, c.start['energy']):.4f}), "
+                  f"found by {c.start['source']}. In hex: `{c.start['hex']}`. It is a row of the ledger (job "
+                  f"`earlier`) and does not count as found by your jobs.")
+    if c.seeds:
+        own = sum(r["n"] == n for r in c.seeds)
+        lengths = sorted({r["n"] for r in c.seeds})
+        known += (f"\n\nKnown good sequences: `results/seeds.csv` has {len(c.seeds)} published or given sequences "
+                  f"(lengths {lengths[0]} to {lengths[-1]}, nearest to {n} first; columns n, energy, merit_factor, hex, "
+                  f"source; hex left-pads to n bits, 1 is +1). Energies were re-scored by the harness. "
+                  + ((f"The one of length {n} is also in the ledger" if own == 1 else
+                      f"The {own} of length {n} are also in the ledger")
+                     + " (job `seed`, or `reference` if it is the same sequence); seeds do not count as found by your jobs. "
+                     if own else "")
+                  + "Use them as you see fit.")
+    gpu_note = (
+        f" **GPUs.** These nodes have NVIDIA GPUs, all of them the job's (`LABS_GPUS` says how many; "
+        f"`nvidia-smi` lists them). Load CUDA in the job with `module load {CUDA_MODULES}` and build there with "
+        f"`nvcc` (`-arch=sm_90` for H100, `-arch=sm_100` for B200, or both with `-gencode`). This machine has no "
+        f"NVIDIA GPU, so CUDA code cannot be compiled or run here: test it with a short job first.")
+    where = (
+        "Your calls and your jobs both run on this machine (macOS, Apple silicon, internet allowed). A job runs in "
+        "a snapshot of `work/`, as on a cluster."
+        if local else
+        "Your calls run on this machine (macOS, Apple silicon, internet allowed). Jobs run on the cluster's compute "
+        "nodes (Linux x86-64, no internet), so a program you compile here will not run there: have the job build it "
+        "from source (`cc`/`gcc` and `make` are there). A short job on one node is the way to test something on "
+        "the cluster itself. " + " ".join(PARTITION_NOTES[p] for p in c.executor.partitions if p in PARTITION_NOTES)
+        + (gpu_note if any(GPUS.get(p) for p in c.executor.partitions) else ""))
+    partitions = c.executor.partitions
+    gpu_limit = (f" Also at most {c.gpu_budget:g} GPU-hours: a job commits nodes x GPUs per node x its time limit "
+                 f"({', '.join(f'{p}: {GPUS[p]} GPUs' for p in partitions if GPUS.get(p))})."
+                 if c.gpu_budget is not None else "")
+    seeds_row = ("| `results/seeds.csv` | known good sequences, any length: `n,energy,merit_factor,hex,source` | harness |\n"
+                 if c.seeds else "")
+    target_end = (", and ends the campaign as soon as the target is verified"
+                  if c.ref and c.stop_at_target else "")
+    return f"""# LABS campaign, N = {n}
+
+## The problem
+
+Find a sequence s of {n} values, each +1 or -1, with the lowest energy
+
+    E(s) = sum_{{k=1}}^{{N-1}} C_k^2,   C_k = sum_{{i=1}}^{{N-k}} s_i s_{{i+k}}.
+
+The merit factor is F = N^2 / (2E). E is an integer and deterministic, and cheap to compute: evaluate it as
+often as you like. Negating s, reversing s, and negating every other entry leave E unchanged.
+
+{known}
+
+A sequence is written as a string of {n} characters `0`/`1`, in order, where 1 is +1 and 0 is -1.
+
+## Use every advantage
+
+This is not a blind benchmark. Anything that helps you find a better sequence is fair:
+
+- **The literature.** Search the web and read papers (WebSearch, WebFetch, or `curl` for PDFs). LABS has been
+  studied for decades: published methods (memetic tabu search, self-avoiding walks, branch and bound, ...), their
+  tuned parameters, known optima for small N, best known sequences for larger N, skew-symmetric and other
+  structured constructions, and open-source solvers. Read them, reuse them, build on them.
+- **Known sequences.** Start from published sequences for this or nearby lengths, extend or truncate them,
+  or seed searches with them. Claims are judged only by their energy.
+- **The objective itself.** The energy is fully specified above: analyse it, derive incremental updates,
+  exploit its symmetries and structure, restrict the search to subspaces you believe in.
+- **Software.** Write code in any language, download or build open-source code, install packages (into a
+  virtual environment in `work/` here; a job must fetch nothing from the internet if the cluster has none).
+
+## How the campaign works
+
+You are called again and again. Each call starts fresh, with this prompt's status and the files below. In a
+call you may read and write files, write and run code (short runs: the call is cut off after
+{c.call_timeout / 60:.0f} minutes), and then you end it by writing:
+
+- `agent/request.json`: what the harness should do now (below).
+- `agent/decision.md`: what you decided and why, in a few lines. It is appended to `decisions.md`.
+- `agent/context.md`: notes to your next self, who starts fresh. Rewrite it each call; keep it short.
+
+The harness then cancels and submits jobs as asked, watches them, and calls you again when your wake
+condition is met. Waiting costs nothing; long searches belong in jobs, not in your calls.
+
+### agent/request.json
+
+```json
+{REQUEST}
+```
+
+- `submit`: jobs to start. `name`: letters, digits, `-`, `_`; the harness prefixes the call number
+  (`004-tabu-a`), which is the job's name from then on. `command`: a shell command, run in a fresh copy of
+  `work/` as it is when the request is carried out. `nodes`: how many nodes (whole nodes{', always 1 here' if local else ''}).
+  `minutes`: the job's time limit (cut to what the campaign has left).{f' `partition`: one of {partitions}, default {partitions[0]}.' if partitions else ''}
+- `cancel`: names of running or queued jobs to stop. Cancels are carried out first, and the harness
+  waits for those jobs to end before it checks the submissions, so their nodes can be reused at once.
+- `wake`: when to call you again. `on`: `any` (a job ends; the default), `improve` (a job ends, or a running
+  job's claims lower the best energy your jobs have found), `all` (every active job has ended) or `time` (only
+  after `max_minutes`). `max_minutes`: call you after this long at the latest, whatever else. The harness
+  reads running jobs' claims every couple of minutes while you wait{target_end}. With no job active you are
+  called again at once.
+- `stop`: true ends the campaign (active jobs are cancelled).
+
+Anything the harness refuses (a limit, a bad field) is reported in your next prompt. All fields are optional.
+
+### A job
+
+Its command finds:
+
+| Variable | Meaning |
+|---|---|
+| `LABS_N` | {n} |
+| `LABS_JOB` | the job's name |
+| `LABS_OUT` | the folder for everything the job wants to keep, including `claims.csv` |
+| `LABS_PYTHON` | a Python with numpy, scipy, pandas, torch and the like |
+| `LABS_NODES`, `LABS_CORES` | the nodes it has, and the cores per node |
+| `LABS_GPUS` | GPUs per node (0 without GPUs) |
+| `LABS_MINUTES`, `LABS_DEADLINE` | its time limit, and the unix time it ends |
+
+{where}
+
+SIGTERM reaches the command's main process a minute before the time limit (a tenth of the limit for a job
+shorter than ten minutes); at the limit everything is
+killed. Numerical libraries are set to one thread (`OMP_NUM_THREADS=1` and the like): use processes or set
+them yourself.
+
+**The contract: `$LABS_OUT/claims.csv`.** The only thing the harness reads. One sequence per line (an
+optional header line `sequence,energy`), optionally followed by a comma and the energy you computed:
+
+    0110100...1,1234
+
+Append to it as you go, whole lines only: the harness reads new lines whenever it looks at a job, while the
+job runs (every time you are woken) and when it ends. Every claimed sequence is re-scored exactly by the harness;
+a wrong energy is not used but counted in the job's summary. Claim what you want to keep: good sequences,
+not everything visited. Each claim costs a little: keep it to thousands per job, not millions.
+
+Everything else in `LABS_OUT` (statistics, trajectories, checkpoints, logs: your choice of format) is copied
+back to `jobs/<name>/out/` as it is, but not verified.
+
+## Files
+
+| Path | What | Who writes it |
+|---|---|---|
+| `BRIEF.md` | this contract | harness |
+| `status.json` | time left, node-hours, best, active jobs | harness |
+| `results/ledger.csv` | every distinct verified sequence: `seconds,job,energy,hex` (hex left-pads to {n} bits) | harness |
+{seeds_row}| `results/best.json` | the best verified sequence | harness |
+| `results/jobs.csv` | one row per job: state, limits, claims, new, best, command | harness |
+| `jobs/<name>/summary.json` | that job's state, times, claims verified, new, invalid, wrong energies, best | harness |
+| `jobs/<name>/out/` | what the job wrote to `LABS_OUT` | the job |
+| `jobs/<name>/slurm.out` | the job's stdout and stderr | the job |
+| `jobs/<name>/code/` | {'the snapshot of work/ it ran in' if local else 'not copied back (it stays on the cluster)'} | harness |
+| `decisions.md` | every call's decision, request and outcome | harness |
+| `work/` | your code: optimizers, job scripts, analysis | you |
+| `agent/` | your request, decision and notes | you |
+
+`seconds` in the ledger is campaign time, the clock that the time limit counts.
+
+The ledger and the job folders grow too large to read whole. Look at them through scripts that print what you
+need (counts, the best few, distributions, how a job's best improved over time); `$AOPT_PYTHON` here has
+numpy and pandas. How your jobs record and summarize their own search is up to you.
+
+## Limits
+
+- **Time:** {c.hours:g} hours in all, your calls included. Time when every active job is only waiting in the
+  queue does not count. At the end, jobs still running are killed at their time limit.
+- **Compute:** at most {c.node_budget:g} node-hours committed in all; a job commits nodes × its time limit while
+  it is active, and the time it actually used once it ends.{gpu_limit} At most {c.max_nodes} node(s) running or queued
+  at once.
+- **Nothing else.** The method, its parameters, how many jobs, how long, how they share the work, what they
+  record, how you analyse it and what sources you draw on are yours to decide.
+"""

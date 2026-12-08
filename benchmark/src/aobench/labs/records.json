@@ -1,0 +1,51 @@
+[
+  {
+    "n": 50,
+    "energy": 153,
+    "hex": "37ddd30b3d0bc",
+    "source": "https://arxiv.org/abs/1512.02475 (Packebusch & Mertens 2016, Table 1: proven optimum, run-length 215131311224112241141142)",
+    "proven": true
+  },
+  {
+    "n": 100,
+    "energy": 578,
+    "hex": "fcf8364ffc59e984aac635aca",
+    "source": "https://few-shots.ai/problems/p006"
+  },
+  {
+    "n": 120,
+    "energy": 824,
+    "hex": "84ad68060864ee7989e1a6c0ba7551",
+    "source": "https://arxiv.org/html/2504.00987"
+  },
+  {
+    "n": 123,
+    "energy": 893,
+    "hex": "1b2e8b0716206ad40fe5761253def39",
+    "source": "https://github.com/borkob/git_labs/blob/master/results-2018/2018-labs-skew.txt (Brest & Bo\u0161kovi\u0107 2018: best skew-symmetric sequence; no better unrestricted result found in the literature)"
+  },
+  {
+    "n": 460,
+    "energy": 13870,
+    "hex": "fffffff0007ff803e1e3d83d387661b631e9c6b4cc3cc399390ed99b6363998ed1b19b4cb4cc3e49e936396625b0b58b696b55aaa5552aaaaaa",
+    "source": "https://arxiv.org/html/2607.09688v1"
+  },
+  {
+    "n": 498,
+    "energy": 16825,
+    "hex": "3fffffffe0007fe03f03c3c3e1b3427f8599921fb0cccb79e52db273cc1a6d99c61acd3631c3e5970cccf15a3999e9562f31a52d2d2b52a556aaa55555555",
+    "source": "https://arxiv.org/abs/2607.09688 (Psenicnik et al. 2026, Table 3: TS-SAW on GPUs, skew-symmetric)"
+  },
+  {
+    "n": 573,
+    "energy": 22558,
+    "hex": "1fffffffc0003ffc01fc07e1c99a136c3c330e64e485e72d9878c7e1276338c5a1e739273639365a1ec932763a56c9699c365e8e4e64b32d2c73a198da56ad5aad552aaad5555555",
+    "source": "https://arxiv.org/html/2607.09688v1"
+  },
+  {
+    "n": 1009,
+    "energy": 79328,
+    "hex": "1fffffffffc00001fffc0007fe007f80780ff02f80fa7183edc387c0e6c38f1d8b1cf291e7331bc36724c9f25e1e64e3637364dccc385e4e19f61d87867c6d67c6d66969da759a4e5e92ccdce7372724e65a5e358ce3672d1b3365b834db09db492c64ad692dc529b614a942b54a96a956aa556aaad555aaaaad555555555",
+    "source": "https://arxiv.org/abs/2206.12070 (Dimitrov 2022, Table XV: skew-symmetric, F = 6.4169; the 2026 Maribor papers, arXiv 2607.09688, did not attempt this length)"
+  }
+]

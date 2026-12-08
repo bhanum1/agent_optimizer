@@ -17,23 +17,46 @@ from pathlib import Path
 from . import REPO, skill_python
 
 TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]  # file and shell tools only: no web
+WEB_TOOLS = ["WebSearch", "WebFetch"]
 TOKEN_MARGIN = 15 * 60  # seconds a login token must still be valid for when a call starts
 _token_lock = threading.Lock()
 
 
-def agent_command(agent: str, model: str | None, effort: str | None) -> tuple[list[str], dict]:
-    """The command for one agent call (it reads the prompt on stdin), and its environment."""
+SUBSCRIPTION_TOKEN = Path.home() / ".config" / "aobench" / "claude-oauth-token"
+
+
+def subscription_token() -> str:
+    """The long-lived claude.ai token that `claude setup-token` prints, saved in SUBSCRIPTION_TOKEN."""
+    if not SUBSCRIPTION_TOKEN.is_file() or not SUBSCRIPTION_TOKEN.read_text().strip():
+        raise RuntimeError(f"Billing to the subscription needs a token: run `claude setup-token` and save what it "
+                           f"prints in {SUBSCRIPTION_TOKEN} (chmod 600).")
+    return SUBSCRIPTION_TOKEN.read_text().strip()
+
+
+def agent_command(agent: str, model: str | None, effort: str | None,
+                  tools: list[str] | None = None, billing: str = "env") -> tuple[list[str], dict]:
+    """The command for one agent call (it reads the prompt on stdin), and its environment.
+
+    `tools` replaces the default TOOLS (the benchmark's agent has no web). `billing`: "env" uses the
+    repository's .env (an API key or gateway) or this machine's login; "subscription" ignores every
+    ANTHROPIC_* setting and bills the claude.ai subscription through subscription_token()."""
+    tools = tools or TOOLS
     if agent == "fake":
         return [sys.executable, "-m", "aobench.agent.fake"], {**os.environ, "AOPT_PYTHON": str(skill_python())}
     # No user settings, memory, skills or MCP servers, and no session kept between calls.
     command = ["claude", "-p", "--output-format", "stream-json", "--verbose", "--no-session-persistence",
                "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands",
-               "--tools", ",".join(TOOLS), "--allowedTools", *TOOLS, "--permission-mode", "dontAsk",
+               "--tools", ",".join(tools), "--allowedTools", *tools, "--permission-mode", "dontAsk",
                "--thinking-display", "summarized"]  # keep the reasoning text in the log (empty otherwise)
     if model:
         command += ["--model", model]
     if effort:
         command += ["--effort", effort]
+    if billing == "subscription":
+        env = {k: v for k, v in os.environ.items() if not k.startswith("ANTHROPIC_")}
+        env.update({"ENABLE_CLAUDEAI_MCP_SERVERS": "false", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+                    "CLAUDE_CODE_OAUTH_TOKEN": subscription_token()})
+        return command, env
     env = {**claude_env(), "ENABLE_CLAUDEAI_MCP_SERVERS": "false", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
     env.pop("CLAUDE_CODE_OAUTH_TOKEN", None)  # never an enclosing session's: this machine's login, or none
     if not env.get("ANTHROPIC_BASE_URL") and not env.get("ANTHROPIC_API_KEY"):
