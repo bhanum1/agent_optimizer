@@ -432,8 +432,7 @@ def fit_row(axes, x0, x1, box):
 
 
 def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
-    # At matplotlib's default 100 dpi, FreeType fails on Helvetica's scaled super- and subscripts.
-    fig = plt.figure(figsize=(phdstyle.figsize("double", 1)[0], 7.0), dpi=300)
+    fig = plt.figure(figsize=(phdstyle.figsize("double", 1)[0], 7.0))
     # Row a's height is set so the square landscapes fill it; b and c/d get the rest.
     # A horizontal key needs a wider gap between the first two rows to sit in.
     outer = GridSpec(3, 1, figure=fig, height_ratios=[0.90, 2.10, 1.75],
