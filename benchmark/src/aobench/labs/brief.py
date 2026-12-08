@@ -45,6 +45,11 @@ def brief(c) -> str:
                      + " (job `seed`, or `reference` if it is the same sequence); seeds do not count as found by your jobs. "
                      if own else "")
                   + "Use them as you see fit.")
+    if c.carry:
+        known += ("\n\n**Carried over.** This campaign carries on from an earlier one on the same problem that was cut "
+                  "short (its cluster connection failed). Its code is already in `work/`; its decision log, notes, "
+                  "results and job outputs are in `previous/` (`previous/decisions.md` first). Its clock and budget "
+                  "do not carry over; its sequences are not in this ledger. Reuse or replace any of it.")
     gpu_note = (
         f" **GPUs.** These nodes have NVIDIA GPUs, all of them the job's (`LABS_GPUS` says how many; "
         f"`nvidia-smi` lists them). Load CUDA in the job with `module load {CUDA_MODULES}` and build there with "
@@ -63,6 +68,8 @@ def brief(c) -> str:
     gpu_limit = (f" Also at most {c.gpu_budget:g} GPU-hours: a job commits nodes x GPUs per node x its time limit "
                  f"({', '.join(f'{p}: {GPUS[p]} GPUs' for p in partitions if GPUS.get(p))})."
                  if c.gpu_budget is not None else "")
+    carry_row = ("| `previous/` | the earlier campaign's decisions, notes, results and job outputs | harness |\n"
+                 if c.carry else "")
     seeds_row = ("| `results/seeds.csv` | known good sequences, any length: `n,energy,merit_factor,hex,source` | harness |\n"
                  if c.seeds else "")
     target_end = (", and ends the campaign as soon as the target is verified"
@@ -178,7 +185,7 @@ back to `jobs/<name>/out/` as it is, but not verified.
 | `jobs/<name>/out/` | what the job wrote to `LABS_OUT` | the job |
 | `jobs/<name>/slurm.out` | the job's stdout and stderr | the job |
 | `jobs/<name>/code/` | {'the snapshot of work/ it ran in' if local else 'not copied back (it stays on the cluster)'} | harness |
-| `decisions.md` | every call's decision, request and outcome | harness |
+{carry_row}| `decisions.md` | every call's decision, request and outcome | harness |
 | `work/` | your code: optimizers, job scripts, analysis | you |
 | `agent/` | your request, decision and notes | you |
 

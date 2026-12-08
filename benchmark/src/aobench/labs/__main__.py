@@ -107,6 +107,7 @@ class LabsCampaign:
         self.paused = 0.0  # seconds the campaign only waited on the queue: they do not count
         self.stop_at_target = True  # see main's --keep-going
         self.gpu_budget: float | None = None  # see main's --gpu-hours
+        self.carry: Path | None = None  # see main's --carry: an earlier campaign's workspace
         self.start: dict | None = None  # see main's --start: a sequence from an earlier campaign
         self.seeds: list[dict] = []  # see main's --seed-file: known sequences, of this length or others
 
@@ -123,6 +124,15 @@ class LabsCampaign:
         with open(self.workspace / "results" / "ledger.csv", "w") as f:
             f.write("seconds,job,energy,hex\n")
         (self.workspace / "decisions.md").write_text("# Decisions\n\n")
+        if self.carry:
+            shutil.copytree(self.carry / "work", self.workspace / "work", dirs_exist_ok=True)
+            prev = self.workspace / "previous"
+            for rel in ("decisions.md", "agent", "results", "jobs"):
+                if (self.carry / rel).is_dir():
+                    shutil.copytree(self.carry / rel, prev / rel)
+                elif (self.carry / rel).is_file():
+                    prev.mkdir(exist_ok=True)
+                    shutil.copy2(self.carry / rel, prev / rel)
         if self.ref:
             self.verify("reference", [self.ref["bits"]])
         if self.start:
@@ -536,6 +546,9 @@ def main(argv=None):
                    help="CSV of known sequences (columns n, hex, source; any length) for the agent: re-scored "
                         "here, written to results/seeds.csv, and those of length N put in the ledger (job `seed`). "
                         f"{SEEDS_2026.name} holds the 35 published by Psenicnik et al. 2026 (N 450-573)")
+    p.add_argument("--carry", type=Path, metavar="WORKSPACE",
+                   help="an earlier campaign's workspace, to carry on from: its work/ is copied into work/, and its "
+                        "decisions, agent notes, results and job outputs into previous/")
     p.add_argument("--slurm", action="store_true", help="run jobs on the cluster (else on this machine)")
     p.add_argument("--cores", type=int, help="cores of this machine the jobs may use (local jobs)")
     trillium.add_arguments(p)
@@ -555,6 +568,10 @@ def main(argv=None):
     c.billing = a.billing
     c.stop_at_target = not a.keep_going
     c.gpu_budget = a.gpu_hours
+    if a.carry:
+        if not (a.carry / "work").is_dir():
+            p.error(f"--carry: {a.carry} has no work/ folder")
+        c.carry = a.carry.resolve()
     if a.start:
         bits = bin(int(a.start, 16))[2:].zfill(a.n)
         if len(bits) != a.n:

@@ -72,8 +72,8 @@ PARTITION_NOTES = {  # Trillium's rules, as its sbatch enforces them (seen 2026-
                          "at most 24 hours.",
     "compute_b200_full_node": "`compute_b200_full_node`: a whole node with 8 NVIDIA B200 (sm_100) and 96 cores; "
                               "at most 24 hours.",
-    "debug_full_node": "`debug_full_node`: like compute_full_node (4 H100), at most 60 minutes; it usually starts "
-                       "sooner: use it to test.",
+    "debug_full_node": "`debug_full_node`: like compute_full_node (4 H100), at most 60 minutes and one job "
+                       "at a time (a second submission is refused); it usually starts sooner: use it to test.",
 }
 GPUS = {"compute_full_node": 4, "debug_full_node": 4, "compute_b200_full_node": 8}  # GPUs per node
 GPU_LOGIN = "trig-login01"  # the GPU subcluster's login node, reached from the CPU one
@@ -104,10 +104,15 @@ class Slurm:
     def _retry(self, command: list[str], what: str, timeout: float) -> subprocess.CompletedProcess:
         waited, told = 0.0, -math.inf
         while True:
-            try:
-                out = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
-            except subprocess.TimeoutExpired:
-                out = subprocess.CompletedProcess(command, SSH_DOWN, "", "timed out")
+            if self.host is not None and not self.connected():
+                # Never dial without the ControlMaster: BatchMode logins fail every 30 s, and the login
+                # node's firewall then blocks this machine (seen 2026-12-08 on trillium-gpu).
+                out = subprocess.CompletedProcess(command, SSH_DOWN, "", "no ControlMaster connection")
+            else:
+                try:
+                    out = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    out = subprocess.CompletedProcess(command, SSH_DOWN, "", "timed out")
             if self.host is None or out.returncode != SSH_DOWN:
                 return out
             if waited >= self.patience:
@@ -118,6 +123,10 @@ class Slurm:
                       f"`ssh -fN {self.host}`; waiting ({waited / 60:.0f} min so far).", flush=True)
             time.sleep(30)
             waited += 30
+
+    def connected(self) -> bool:
+        """Whether the ControlMaster to the host is up (a local check: it opens no connection)."""
+        return subprocess.run(["ssh", "-O", "check", self.host], capture_output=True).returncode == 0
 
     def sh(self, script: str, timeout: float = 300, check: bool = True) -> subprocess.CompletedProcess:
         """A shell script on the login node (a login shell, so `module` works)."""
