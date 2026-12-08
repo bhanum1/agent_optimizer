@@ -145,6 +145,61 @@ class LabsCampaign:
                     f.write(f'{r["n"]},{r["energy"]},{merit_factor(r["n"], r["energy"]):.4f},{r["hex"]},"{src}"\n')
             self.verify("seed", [r["bits"] for r in self.seeds if r["n"] == self.n])
 
+    def restore(self) -> int:
+        """Take up a campaign whose harness stopped between calls, from its files: the call log, the job
+        summaries, the ledger and status.json. Returns the next call's number."""
+        if not (self.workspace / "status.json").is_file() or (self.logs / "end.json").is_file():
+            raise SystemExit("--resume: no campaign to take up here (no status.json, or it has ended)")
+        calls = [json.loads(line) for line in (self.logs / "calls.jsonl").read_text().splitlines() if line.strip()]
+        last = calls[-1]["call"] if calls else 0
+        started = sorted(int(d.name) for d in (self.logs / "calls").iterdir() if d.name.isdigit())
+        if started and started[-1] > last:
+            raise SystemExit(f"--resume: call {started[-1]} was cut off mid-call; stop the harness between calls")
+        status = json.loads((self.workspace / "status.json").read_text())
+        first_prompt = self.logs / "calls" / "001" / "prompt.txt"
+        self.t0 = first_prompt.stat().st_mtime if first_prompt.is_file() else self.t0
+        self.paused = max(0.0, status["deadline_unix"] - self.t0 - self.hours * 3600)
+        (self.workspace / "BRIEF.md").write_text(brief(self))
+        with open(self.workspace / "results" / "ledger.csv") as f:
+            for row in csv.DictReader(f):
+                bits = format(int(row["hex"], 16), f"0{self.n}b")
+                e = int(row["energy"])
+                self.seen.add(bits)
+                if self.best is None or e < self.best[0]:
+                    self.best = (e, bits)
+                if row["job"] not in ("reference", "earlier", "seed") and bits not in self.copies \
+                        and (self.found is None or e < self.found):
+                    self.found = e
+        now = time.time()
+        with open(self.workspace / "results" / "jobs.csv") as f:
+            names = [row["name"] for row in csv.DictReader(f)]
+        for name in names:
+            local = self.workspace / "jobs" / name
+            m = json.loads((local / "summary.json").read_text())
+            job = Job(name, m["command"], m["nodes"], m["minutes_limit"], m["partition"], self.n, local,
+                      id=m["id"], gpus=m.get("gpus_per_node", 0), claims=m["claims_verified"],
+                      new=m["new_distinct"], invalid=m["invalid_lines"], mismatched=m["claimed_energy_wrong"],
+                      best=m["best_energy"])
+            if isinstance(self.executor, trillium.Slurm):
+                job.out = f"{self.executor.dir(self, job)}/out"
+            claims = local / "out" / "claims.csv"
+            job.offset = claims.stat().st_size if claims.is_file() else 0  # already verified when fetched
+            ran, queued = m["ran_seconds"], m["queued_seconds"]
+            if m["state"] in ("PENDING", "SUBMITTED", "CONFIGURING", "RUNNING", "COMPLETING"):
+                job.state = m["state"]
+                job.started = now - ran if m["state"] != "PENDING" and m["state"] != "SUBMITTED" else None
+                job.submitted = (job.started or now) - queued
+            else:
+                job.state = "ENDED:" + m["state"]
+                job.ended = now
+                job.started = now - ran
+                job.submitted = job.started - queued
+            self.jobs.append(job)
+        self.write_status()
+        print(f"resumed at call {last + 1}: {len(self.jobs)} jobs ({sum(j.active for j in self.jobs)} active), "
+              f"best {self.best and self.best[0]}, {self.left() / 3600:.2f} h left", flush=True)
+        return last + 1
+
     # ---- time -----------------------------------------------------------------------------------
     @property
     def deadline(self) -> float:
@@ -158,12 +213,18 @@ class LabsCampaign:
         return time.time() - self.t0 - self.paused
 
     # ---- the loop -------------------------------------------------------------------------------
-    def run(self) -> str:
+    def run(self, resume: bool = False) -> str:
         self.t0 = time.time()
         self.executor.check()
-        self.prepare()
-        feedback, idle = [], 0
-        for number in range(1, self.max_calls + 1):
+        if resume:
+            first = self.restore()
+            feedback = ["The harness was restarted by the operator, with updated code; your jobs kept running. "
+                        "Read BRIEF.md again: what it says about this machine and its limits may have changed."]
+        else:
+            self.prepare()
+            first, feedback = 1, []
+        idle = 0
+        for number in range(first, self.max_calls + 1):
             if (reason := self.done()) is not None:
                 return self.finish(reason)
             for name in ("request.json", "decision.md"):
@@ -225,7 +286,7 @@ class LabsCampaign:
         if self.agent == "fake":
             command = [sys.executable, "-m", "aobench.labs.fake"]
         else:
-            command, env = sandbox.sandboxed(self.workspace, command, env)
+            command, env = sandbox.sandboxed(self.workspace, command, env, gpu=True)
         t0 = time.time()
         with open(logs / "events.jsonl", "w") as events, open(logs / "stderr.log", "w") as errors:
             process = subprocess.Popen(command, cwd=self.workspace, env=env, stdin=subprocess.PIPE,
@@ -335,6 +396,10 @@ class LabsCampaign:
         if partition and partition not in self.executor.partitions:
             raise ValueError(f"partition: one of {self.executor.partitions}")
         gpus = self.executor.gpus(partition)
+        cap = trillium.GPU_MINUTES.get(partition)
+        if cap and gpus and nodes * gpus * minutes > cap:
+            raise ValueError(f"{partition} takes at most {cap} GPU-minutes per job ({cap // (nodes * gpus)} min on "
+                             f"{nodes} node(s)); a longer job would be accepted by Slurm but never start")
         if self.gpu_budget is not None and gpus:
             want, left = nodes * gpus * minutes / 60, self.gpu_budget - self.gpu_hours(time.time())
             if want > left + 1e-9:
@@ -549,6 +614,9 @@ def main(argv=None):
     p.add_argument("--carry", type=Path, metavar="WORKSPACE",
                    help="an earlier campaign's workspace, to carry on from: its work/ is copied into work/, and its "
                         "decisions, agent notes, results and job outputs into previous/")
+    p.add_argument("--resume", action="store_true",
+                   help="take up this campaign (same --out, --n and --seed) after its harness was stopped between "
+                        "calls: its jobs, ledger, clock and budget carry on, and the brief is rewritten")
     p.add_argument("--slurm", action="store_true", help="run jobs on the cluster (else on this machine)")
     p.add_argument("--cores", type=int, help="cores of this machine the jobs may use (local jobs)")
     trillium.add_arguments(p)
@@ -591,7 +659,7 @@ def main(argv=None):
         print(f"already ended: {end.read_text()}")
         return
     try:
-        reason = c.run()
+        reason = c.run(resume=a.resume)
     except trillium.Disconnected as e:
         reason = c.finish(f"disconnected: {e}")
     print(f"labs{a.n} seed {a.seed}: {reason}, best {c.best[0] if c.best else None}, {len(c.seen)} verified, "

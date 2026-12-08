@@ -1,6 +1,13 @@
 """BRIEF.md: the whole contract between the agent and the LABS harness, written into the workspace."""
 from __future__ import annotations
 
+import os
+import platform
+import re
+import shutil
+import subprocess
+
+from ..agent import sandbox
 from . import merit_factor
 from .trillium import CUDA_MODULES, GPUS, PARTITION_NOTES, Local
 
@@ -50,19 +57,31 @@ def brief(c) -> str:
                   "short (its cluster connection failed). Its code is already in `work/`; its decision log, notes, "
                   "results and job outputs are in `previous/` (`previous/decisions.md` first). Its clock and budget "
                   "do not carry over; its sequences are not in this ledger. Reuse or replace any of it.")
+    here_gpus = sandbox.gpus()
+    nvcc = (re.search(r"release ([\d.]+)", subprocess.run(["nvcc", "--version"], capture_output=True, text=True).stdout)
+            if shutil.which("nvcc") else None)
+    nvcc = nvcc and nvcc.group(1)
     gpu_note = (
         f" **GPUs.** These nodes have NVIDIA GPUs, all of them the job's (`LABS_GPUS` says how many; "
         f"`nvidia-smi` lists them). Load CUDA in the job with `module load {CUDA_MODULES}` and build there with "
-        f"`nvcc` (`-arch=sm_90` for H100, `-arch=sm_100` for B200, or both with `-gencode`). This machine has no "
-        f"NVIDIA GPU, so CUDA code cannot be compiled or run here: test it with a short job first.")
+        f"`nvcc` (`-arch=sm_90` for H100, `-arch=sm_100` for B200, or both with `-gencode`). "
+        + (f"This machine's own GPU (see above) runs the same CUDA code: test correctness and rough speed here, "
+           f"in your call, before spending cluster GPU-hours." if here_gpus else
+           f"This machine has no NVIDIA GPU, so CUDA code cannot be run here: test it with a short job first."))
+    system, arch = platform.system(), platform.machine()
+    machine = (f"{'macOS' if system == 'Darwin' else system} {arch}, {os.cpu_count()} cores, internet allowed"
+               + (f"; NVIDIA GPU: {', '.join(here_gpus)}" + (f", `nvcc` {nvcc}" if nvcc else "")
+                  + ". Use this machine freely for small tests in your calls (compiling, correctness, short CPU "
+                    "or GPU runs of a few minutes): they cost no cluster time, but they do count against the "
+                    "campaign clock" if here_gpus else ""))
     where = (
-        "Your calls and your jobs both run on this machine (macOS, Apple silicon, internet allowed). A job runs in "
+        f"Your calls and your jobs both run on this machine ({machine}). A job runs in "
         "a snapshot of `work/`, as on a cluster."
         if local else
-        "Your calls run on this machine (macOS, Apple silicon, internet allowed). Jobs run on the cluster's compute "
-        "nodes (Linux x86-64, no internet), so a program you compile here will not run there: have the job build it "
-        "from source (`cc`/`gcc` and `make` are there). A short job on one node is the way to test something on "
-        "the cluster itself. " + " ".join(PARTITION_NOTES[p] for p in c.executor.partitions if p in PARTITION_NOTES)
+        f"Your calls run on this machine ({machine}). Jobs run on the cluster's compute "
+        "nodes (Linux x86-64, no internet): have the job build its programs from source (`cc`/`gcc` and `make` "
+        "are there), since a binary built here may not run there. A short job on one node is the way to test "
+        "something on the cluster itself. " + " ".join(PARTITION_NOTES[p] for p in c.executor.partitions if p in PARTITION_NOTES)
         + (gpu_note if any(GPUS.get(p) for p in c.executor.partitions) else ""))
     partitions = c.executor.partitions
     gpu_limit = (f" Also at most {c.gpu_budget:g} GPU-hours: a job commits nodes x GPUs per node x its time limit "

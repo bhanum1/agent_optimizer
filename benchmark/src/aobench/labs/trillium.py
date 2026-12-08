@@ -32,6 +32,7 @@ import argparse
 import hashlib
 import math
 import os
+import platform
 import shlex
 import shutil
 import signal
@@ -72,9 +73,11 @@ PARTITION_NOTES = {  # Trillium's rules, as its sbatch enforces them (seen 2026-
                          "at most 24 hours.",
     "compute_b200_full_node": "`compute_b200_full_node`: a whole node with 8 NVIDIA B200 (sm_100) and 96 cores; "
                               "at most 24 hours.",
-    "debug_full_node": "`debug_full_node`: like compute_full_node (4 H100), at most 60 minutes and one job "
-                       "at a time (a second submission is refused); it usually starts sooner: use it to test.",
+    "debug_full_node": "`debug_full_node`: like compute_full_node (4 H100), at most 45 minutes (its QOS caps "
+                       "a job at 180 GPU-minutes) and one job at a time (a second submission is refused); it usually "
+                       "starts sooner: use it to test.",
 }
+GPU_MINUTES = {"debug_full_node": 180}  # most GPU-minutes per job (QOS MaxTRESMinsPerJob gres/gpu); more never starts
 GPUS = {"compute_full_node": 4, "debug_full_node": 4, "compute_b200_full_node": 8}  # GPUs per node
 GPU_LOGIN = "trig-login01"  # the GPU subcluster's login node, reached from the CPU one
 GPU_PARTITIONS = ["compute_full_node", "compute_b200_full_node", "debug_full_node"]
@@ -255,7 +258,7 @@ class Local:
         self.timers: dict[str, list[threading.Timer]] = {}
 
     def describe(self) -> str:
-        return f"Jobs run on this machine (macOS, Apple silicon, {self.cores} cores): one node, one job at a time."
+        return f"Jobs run on this machine ({platform.system()} {platform.machine()}, {self.cores} cores): one node, one job at a time."
 
     def check(self) -> None:
         pass
@@ -273,7 +276,7 @@ class Local:
         env["LABS_DEADLINE"] = str(int(time.time() + job.minutes * 60))
         command = ["bash", "-c", job.command]
         if self.sandboxed:
-            command, base = sandbox.sandboxed(c.workspace, command, {})
+            command, base = sandbox.sandboxed(c.workspace, command, {}, gpu=True)
             env["LABS_PYTHON"] = base["AOPT_PYTHON"]
         else:
             base = {**os.environ}

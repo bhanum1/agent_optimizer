@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -55,11 +56,22 @@ def home(workspace: Path) -> Path:
     return workspace.with_name(workspace.name + ".home")
 
 
-def sandboxed(workspace: Path, command: list[str], env: dict) -> tuple[list[str], dict]:
-    """`command` wrapped to run in the sandbox, and the environment it gets."""
+def sandboxed(workspace: Path, command: list[str], env: dict, gpu: bool = False) -> tuple[list[str], dict]:
+    """`command` wrapped to run in the sandbox, and the environment it gets. `gpu`: let it use this machine's
+    NVIDIA GPUs (Linux: their /dev/nvidia* devices; macOS has none)."""
     if not available():
         raise RuntimeError("The agent runs in a sandbox: bubblewrap (bwrap) on Linux, sandbox-exec on macOS.")
-    return (_seatbelt if MACOS else _bwrap)(workspace, command, env)
+    if MACOS:
+        return _seatbelt(workspace, command, env)
+    return _bwrap(workspace, command, env, gpu)
+
+
+def gpus() -> list[str]:
+    """This machine's NVIDIA GPUs, by name (empty without a driver)."""
+    if not shutil.which("nvidia-smi"):
+        return []
+    out = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True)
+    return [line.strip() for line in out.stdout.splitlines() if line.strip()] if out.returncode == 0 else []
 
 
 def _seatbelt(workspace: Path, command: list[str], env: dict) -> tuple[list[str], dict]:
@@ -85,7 +97,7 @@ def _seatbelt(workspace: Path, command: list[str], env: dict) -> tuple[list[str]
     return box + command, inner
 
 
-def _bwrap(workspace: Path, command: list[str], env: dict) -> tuple[list[str], dict]:
+def _bwrap(workspace: Path, command: list[str], env: dict, gpu: bool = False) -> tuple[list[str], dict]:
     venv = skill_python().parent.parent
     box = ["bwrap", "--die-with-parent", "--new-session", "--unshare-pid", "--unshare-ipc", "--unshare-uts",
            "--hostname", "sandbox", "--ro-bind", "/usr", "/usr", "--ro-bind", "/etc", "/etc",
@@ -100,6 +112,9 @@ def _bwrap(workspace: Path, command: list[str], env: dict) -> tuple[list[str], d
     box += ["--ro-bind", str(venv), VENV_IN_BOX]
     for p in _python_install_paths(venv):
         box += ["--ro-bind", str(p.resolve()), str(p)]
+    if gpu:
+        for dev in sorted(Path("/dev").glob("nvidia*")):
+            box += ["--dev-bind", str(dev), str(dev)]
     box += ["--bind", str(workspace), "/work", "--chdir", "/work"]
     inner = {"PATH": "/opt/claude:/usr/bin:/bin", "HOME": "/home/agent", "USER": "agent", "LANG": "C.UTF-8",
              "TERM": "dumb", "AOPT_PYTHON": f"{VENV_IN_BOX}/bin/python", "DISABLE_AUTOUPDATER": "1", **THREADS}
