@@ -16,7 +16,8 @@ cartoon's cards, the bars and the embedding's points.
     the optimizer, the same on every task. The grey-box runs split off into one cluster per task,
     labelled by task: their reasoning is about the domain. One grey-box MOF decision is traced
     across the map as observe, reason and design, quoted verbatim beside it: the first two steps
-    sit in the MOF cluster, the design in the optimization cloud.
+    sit in the MOF cluster, the design in the optimization cloud. One black-box sentence, from a
+    Mixtures run, is quoted under it. The two headings on the right are the panel's legend.
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
 from matplotlib import patheffects  # noqa: E402
 from matplotlib.colors import to_hex, to_rgb  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Wedge  # noqa: E402
 
 from . import fig4a  # noqa: E402
@@ -149,6 +151,8 @@ CHAIN = [
                        "incumbent …?")),
     ("294", "Design", "a numpy/scipy GP (Matern-5/2 …) on the 23-feature domain subset."),
 ]
+# One black-box sentence, from the right edge of the shared cloud: (window id, excerpt, verbatim).
+BLACK_QUOTE = ("740", "Ridge is comparable but has no uncertainty, so I keep the GP.")
 HEADINGS = {False: "Black box: domain-agnostic reasoning", True: "Grey box: domain-specific reasoning"}
 
 
@@ -166,7 +170,8 @@ def _badge(ax, x, y, n, col, **kw):
 
 def embedding(frame, ax, table: Path):
     """The scatter on `ax`, its regions named on it and one grey-box decision traced across it;
-    the legend and the decision's steps on `frame`, an axes in inches over the whole row."""
+    the legend, the decision's steps and one black-box sentence right of it, on `frame`, an axes in
+    inches over the whole row."""
     with open(table) as f:
         rows = list(csv.DictReader(f))
     by_id = {r["id"]: i for i, r in enumerate(rows)}
@@ -209,25 +214,48 @@ def embedding(frame, ax, table: Path):
     fig = frame.figure
     renderer, dpi = fig.canvas.get_renderer(), fig.dpi  # type: ignore[attr-defined]
     x = ax.get_position().x1 * W + 0.25
-    # The legend: a dot and a heading per condition, black box over the map, grey box over the steps.
-    for gb, at in ((False, 0.15), (True, x)):
-        frame.text(at + 0.1, fh, HEADINGS[gb], ha="left", va="top", fontsize=LABEL, **BOLD)
-        frame.plot([at + 0.03], [fh - 0.065], "o", ms=4.5, color=GREY if gb else BLACK, clip_on=False)
-    # The steps, as a block level with the decision's first point where it fits.
     wrap = int(min(W - x - 0.25, 3.2) / 0.055)  # a column of text, not a line across the page
-    head = frame.text(x, 0, "One MOF decision, step by step", ha="left", va="top", **BOLD)
-    parts, dy = [], 0.17
-    for _, step, quote in CHAIN:
+
+    def heading(gb):
+        """A condition's dot and heading, which together are the panel's legend."""
+        t = frame.text(x + 0.12, 0, HEADINGS[gb], ha="left", va="top", fontsize=LABEL, **BOLD)
+        (dot,) = frame.plot([x + 0.04], [0], "o", ms=4.5, color=GREY if gb else BLACK, clip_on=False)
+        return [(t, 0.0, 0.12), (dot, 0.065, 0.04)]
+
+    def height(text):
+        return text.get_window_extent(renderer).height / dpi
+
+    # Grey box: the decision's steps, level with its first point where they fit.
+    grey_parts = heading(True)
+    grey_parts.append((frame.text(x, 0, "One MOF decision, step by step", ha="left", va="top", **BOLD),
+                       0.2, 0.0))
+    dy = 0.38
+    for n, (_, step, quote) in enumerate(CHAIN, 1):
         body = frame.text(x + 0.17, 0, _quote(step, quote, wrap), ha="left", va="top", style="italic",
                           linespacing=1.2)
-        parts.append((body, dy))
-        dy += body.get_window_extent(renderer).height / dpi + 0.07
-    level = ax.transData.transform(steps[0])[1] / dpi + dy / 2
-    top = min(max(level, dy + 0.05), fh - 0.35)
-    head.set_position((x, top))
-    for n, (body, d) in enumerate(parts, 1):
-        body.set_position((x + 0.17, top - d))
-        _badge(frame, x + 0.06, top - d - 0.055, n, GREY)
+        grey_parts += [(body, dy, 0.17), (n, dy + 0.055, 0.06)]
+        dy += height(body) + 0.07
+    grey_h = dy - 0.07
+    # Black box: one sentence from the shared cloud, its point ringed and joined to it.
+    i = by_id[BLACK_QUOTE[0]]
+    ax.plot(*xy[i], "o", ms=4.2, mfc="white", mec=BLACK, mew=1.0, zorder=6)
+    body = frame.text(x, 0, _quote(TASK_NAMES[rows[i]["task"]], BLACK_QUOTE[1], wrap), ha="left", va="top",
+                      style="italic", linespacing=1.2)
+    ax.annotate("", xy=tuple(xy[i]), xytext=(0.0, 0.5), textcoords=body,
+                arrowprops={"arrowstyle": "-", "color": BLACK, "lw": 0.6, "shrinkA": 2, "shrinkB": 2.5})
+    black_parts = [*heading(False), (body, 0.2, 0.0)]
+    black_h = 0.2 + height(body)
+
+    top = min(max(ax.transData.transform(steps[0])[1] / dpi + grey_h / 2, grey_h + black_h + 0.4), fh)
+    low = min(ax.transData.transform(xy[i])[1] / dpi + black_h / 2, top - grey_h - 0.3)
+    for parts, y in ((grey_parts, top), (black_parts, max(low, black_h + 0.02))):
+        for art, d, dx in parts:
+            if isinstance(art, int):
+                _badge(frame, x + dx, y - d, art, GREY)
+            elif isinstance(art, Line2D):
+                art.set_data([x + dx], [y - d])
+            else:
+                art.set_position((x + dx, y - d))
 
 
 def main(argv=None):
