@@ -23,6 +23,7 @@ with a colour bar, so neither needs labels on the curves.
 from __future__ import annotations
 
 import argparse
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -31,8 +32,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
-from matplotlib.cm import ScalarMappable  # noqa: E402
-from matplotlib.colors import BoundaryNorm, ListedColormap, to_hex, to_rgb  # noqa: E402
+from matplotlib.colors import to_hex, to_rgb  # noqa: E402
 from matplotlib.text import OffsetFrom  # noqa: E402
 
 from . import families, fig3, fig3d  # noqa: E402
@@ -67,6 +67,9 @@ XHIGH_CAMPAIGN = dict(
                     design="Write a Newton method that steps to the fitted minimum.")])
 STRIP = ["sobol", "lbfgsb", "cobyla", "cma_es", "gpbo", "ngopt", "bandit", "rldas"]
 BUDGETS = [RUNS / f"opus_high_b{b}" for b in (10, 20, 30, 40, 50)] + [RUNS / "opus_high"]
+XLIM, XTICKS = (0, 1.03), [0, 0.2, 0.4, 0.6, 0.8, 1]  # panels c and d share their x axis
+XLABEL = "Fraction of Full Budget Told"
+WRAP = 62  # characters a line in panel b's text, about the width of its curve at 7 pt
 RING = dict(marker="o", mfc="none", mec=INK, mew=1.0, ls="", zorder=6, clip_on=False)
 
 
@@ -110,17 +113,21 @@ def violins(ax, highlight):
 
 
 def campaign(ax, task, agent, base, decisions):
-    """Panel b's curve: the agent, its counterfactual from the decision on, and the best baseline."""
+    """Panel b's curve: the agent, its counterfactual from the decision on (in the secondary colour,
+    so it stands apart from the agent it branches from), and the best baseline, in the panel's own
+    legend."""
     budget = task.spec.budget
     best, b = base
+    cf = phdstyle.secondary
     ax.plot(np.arange(1, len(agent) + 1), agent, color=AGENT, lw=1.7, zorder=5, solid_joinstyle="miter",
             label="Opus, xhigh")
-    ax.plot(np.arange(1, len(b) + 1), b, color=METHODS[best][1], lw=1.0, zorder=2)  # legend: panel d's dot
+    ax.plot(np.arange(1, len(b) + 1), b, color=METHODS[best][1], lw=1.0, zorder=2,
+            label=f"{METHODS[best][0]}, best baseline")
     x = np.arange(1, budget + 1)
     for d in decisions:
         c, k = d["curve"], d["after"]
-        ax.plot(x[k - 1:], c[k - 1:], color=AGENT, lw=1.0, ls=(0, (3.2, 1.8)), zorder=3, label=d["instead"])
-        ax.plot([budget], [c[-1]], "o", ms=3, color=AGENT, zorder=4, clip_on=False)
+        ax.plot(x[k - 1:], c[k - 1:], color=cf, lw=1.2, ls=(0, (3.2, 1.8)), zorder=3, label=d["instead"])
+        ax.plot([budget], [c[-1]], "o", ms=3, color=cf, zorder=4, clip_on=False)
     for d in decisions:
         ax.plot([d["after"]], [agent[d["after"] - 1]], ms=7, **RING)
     lo, top = np.log10(fig3.FLOOR), np.ceil(max(agent.max(), b.max()))
@@ -131,24 +138,31 @@ def campaign(ax, task, agent, base, decisions):
     ax.set_xticks([0, 100, 200, 300])
     ax.set_xlabel("Evaluations")
     ax.set_ylabel(r"Regret $\downarrow$")
+    ax.legend(loc="upper right", frameon=False, handlelength=2.4)
 
 
 def reasoning(ax, decisions):
     """Panel b's text, under its curve: each decision as one turn of the agent's loop, a sentence a
     line (observe roman, reason italic, design bold), and what the decision bought."""
     ax.set_axis_off()
-    line = 1.5 * plt.rcParams["font.size"]  # points between lines
-    at = lambda text, y, **kw: ax.annotate(text, (0, 1), xytext=(8, -y), xycoords="axes fraction",  # noqa: E731
-                                           textcoords="offset points", ha="left", va="top", **kw)
-    at(r"Observe $\rightarrow$ $\it{Reason}$ $\rightarrow$ $\bf{Design}$", 0)
+    line = 1.5 * plt.rcParams["font.size"]  # points between sentences
+    wrapped = 1.2 * plt.rcParams["font.size"]  # points between a sentence's own lines
+
+    def at(text, y, kw=None, wrap=True):
+        """Write `text` at `y` points below the top, wrapped to the width of the curve above it;
+        returns how many points it takes. Kept out of the layout so it cannot widen panel b."""
+        text = textwrap.fill(text, WRAP) if wrap else text
+        ax.annotate(text, (0, 1), xytext=(8, -y), xycoords="axes fraction", textcoords="offset points",
+                    ha="left", va="top", linespacing=1.2, in_layout=False, **(kw or {}))
+        return line + wrapped * text.count("\n")
+
+    at(r"Observe $\rightarrow$ $\it{Reason}$ $\rightarrow$ $\bf{Design}$", 0, wrap=False)
     y = 1.6 * line
     for d in decisions:
         top = y
         for key, kw in (("observe", {}), ("reason", {"style": "italic"}), ("design", {"fontweight": "bold"})):
-            at(d[key], y, **kw)
-            y += line
-        at(f"Eval {d['after']}: " + fig3.verdict(d["gain"]) + " than " + d["instead"], y + 2)
-        y += line + 2
+            y += at(d[key], y, kw)
+        y += at(f"Eval {d['after']}: " + fig3.verdict(d["gain"]) + " than " + d["instead"], y + 2) + 2
         # A bar down the decision's lines, in points from the axes' top-left like the text.
         corner = OffsetFrom(ax, (0, 1), "points")
         ax.annotate("", (2, -top), xycoords=corner, xytext=(2, -y), textcoords=corner,
@@ -160,33 +174,35 @@ def reasoning(ax, decisions):
 def flow(ax, cols):
     """Panel c: per budget told, a 100% bar of the evaluations by family, with ribbons between bars;
     the families named on the right axis, level with the last bar's bands."""
+    # Palette colours, but no family takes the colour of the method it is named after in panel d
+    # (CMA-ES, GP-BO), which would claim they are the same; trust-region BO shares b's TuRBO teal.
     C = phdstyle.colors
-    bands = [("CMA-ES", ["CMA-ES"], METHODS["cma_es"][1]),
+    bands = [("CMA-ES", ["CMA-ES"], C["raspberry"]),
              ("Trust-region BO", ["Trust-region BO"], C["teal"]),
-             ("Global BO", ["Global BO"], METHODS["gpbo"][1]),
+             ("Global BO", ["Global BO"], C["blue"]),
              ("Quadratic, Newton", ["Quadratic model", "Finite differences", "Local search"], C["amber"]),
-             ("Initial design, other", ["Initial design", "Repeats", "Other points"], METHODS["sobol"][1])]
+             ("Initial design, other", ["Initial design", "Repeats", "Other points"], REF)]
     S = np.array([v for _, v in cols]).T
     B = np.array([sum(S[families.FAMILIES.index(f)] for f in fs) for _, fs, _ in bands])
     cum = np.vstack([np.zeros(B.shape[1]), np.cumsum(B, 0)])
-    n, w = B.shape[1], 0.46
+    pos = [float(c.replace("*", "")) for c, _ in cols]  # each bar at the budget it was told
+    w = 0.05
     t = np.linspace(0, 1, 40)
     ease = (1 - np.cos(np.pi * t)) / 2
-    for j in range(n):
+    for j, xj in enumerate(pos):
         for k, (_, _, c) in enumerate(bands):
-            ax.bar(j, B[k, j], w, bottom=cum[k, j], color=c, edgecolor="white", lw=0.5, zorder=2)
-            if j < n - 1:
-                x = j + w / 2 + t * (1 - w)
+            ax.bar(xj, B[k, j], w, bottom=cum[k, j], color=c, edgecolor="white", lw=0.5, zorder=2)
+            if j < len(pos) - 1:
+                x = xj + w / 2 + t * (pos[j + 1] - xj - w)
                 ax.fill_between(x, cum[k, j] + ease * (cum[k, j + 1] - cum[k, j]),
                                 cum[k + 1, j] + ease * (cum[k + 1, j + 1] - cum[k + 1, j]), color=c, alpha=0.28,
                                 lw=0, zorder=1)
-    ax.set_xlim(-0.35, n - 1 + w / 2 + 0.02)
+    ax.set_xlim(*XLIM)
     ax.set_ylim(0, 1)
-    ax.set_xticks(range(n), [c.replace("*", "") for c, _ in cols])
+    ax.set_xticks(XTICKS, [f"{v:g}" for v in XTICKS])
     ax.set_yticks([0, 0.5, 1], ["0", "50%", "100%"])
     ax.set_ylabel("Share of evaluations")
-    ax.set_xlabel("Budget told (fraction of full)")
-    ax.tick_params(axis="x", length=0)
+    ax.set_xlabel(XLABEL)
     right = ax.twinx()
     right.set_ylim(0, 1)
     right.set_yticks((cum[:-1, -1] + cum[1:, -1]) / 2, [name for name, _, _ in bands])
@@ -196,32 +212,44 @@ def flow(ax, cols):
 
 
 def convergence(fig, ax, curves, budgets):
-    """Panel d: Opus high's scaled regret by the budget it was told, keyed by a colour bar; the
-    baselines' full-budget finals as dots just past the end of the budget."""
+    """Panel d: Opus high's scaled regret by the budget it was told, each budget named under its
+    final dot; the baselines' full-budget finals as dots on the full budget's line, named beside it."""
     ramp = plt.get_cmap("phd_sequential")(np.linspace(0.35, 1.0, len(budgets)))
     for b, c in zip(budgets, ramp):
         full = b == budgets[-1]
         fig3d.agent_curve(ax, curves, b, c, band=full, lw=1.4 if full else 0.8, dot=True, alpha=0.22)
-    for m in STRIP:
-        if (m, 1.0) in curves:
-            ax.plot([1.035], [curves[(m, 1.0)][1].mean()], "o", ms=3.5, color=METHODS[m][1], mec="white",
-                    mew=0.4, ls="", zorder=4, label=METHODS[m][0])
-    ax.set_xlim(0, 1.06)  # room for the baselines' dots past the budget's end; the axis line stops at 1
-    ax.spines["bottom"].set_bounds(0, 1)
-    ax.set_xticks([0, 0.5, 1], ["0", "0.5", "1"])
+        ax.text(b, curves[("agent", b)][1].mean() - 0.035, f"{b:g}", ha="center", va="top", zorder=5)
+    ax.set_xlim(*XLIM)
+    ax.set_xticks(XTICKS, [f"{v:g}" for v in XTICKS])
     fig3d.y_axis(ax, curves)
     ax.set_yticks([0, 0.5, 1])
-    ax.set_xlabel("Fraction of full budget spent")
-    # The budgets' key sits inside the panel, in the empty corner above the curves, so it takes
-    # no margin from panel b, which shares d's right edge.
-    edges = np.arange(len(budgets) + 1)
-    key = ax.inset_axes([0.52, 0.86, 0.44, 0.045])
-    cb = fig.colorbar(ScalarMappable(BoundaryNorm(edges, len(budgets)), ListedColormap(ramp)), cax=key,
-                      orientation="horizontal", ticks=edges[:-1] + 0.5)
-    cb.set_ticklabels([f"{b:g}" for b in budgets])
-    cb.outline.set_visible(False)
-    key.tick_params(length=0, pad=1.5)
-    key.set_title("Budget told", pad=2, fontsize=plt.rcParams["font.size"])
+    ax.set_xlabel(XLABEL)
+    base = sorted((curves[(m, 1.0)][1].mean(), m) for m in STRIP if (m, 1.0) in curves)
+    marks = []
+    for y, m in base:
+        ax.plot([1.0], [y], "o", ms=3.5, color=METHODS[m][1], mec="white", mew=0.4, ls="", zorder=4,
+                clip_on=False)
+        marks.append((ax.plot([1.015, 1.075], [y, y], color=REF, lw=0.4, clip_on=False)[0],
+                      ax.text(1.085, y, METHODS[m][0], ha="left", va="center", clip_on=False)))
+
+    def place():
+        """Spread the baselines' names a line apart; called once the layout has fixed the axis height."""
+        # Not fig3d.spread: it reads the axis height from get_position, which in a subfigure is a
+        # fraction of the subfigure, not of the figure.
+        lo, hi = ax.get_ylim()
+        gap = 1.4 * plt.rcParams["font.size"] / 72 * fig.dpi / ax.bbox.height * (hi - lo)
+        ys = [y for y, _ in base]
+        for _ in range(300):
+            for i in range(1, len(ys)):
+                if ys[i] - ys[i - 1] < gap:
+                    d = (gap - (ys[i] - ys[i - 1])) / 2
+                    ys[i - 1] -= d
+                    ys[i] += d
+        for (y, _), (leader, text), ly in zip(base, marks, ys):
+            leader.set_ydata([y, ly])
+            text.set_y(ly)
+
+    return place
 
 
 def main(argv=None):
@@ -251,13 +279,23 @@ def main(argv=None):
     assert isinstance(rows, np.ndarray)
     top, bottom = rows
     axd = top.subplot_mosaic("ab;ak", width_ratios=[1.1, 1], height_ratios=[1.45, 0.72])
-    axd.update(bottom.subplot_mosaic("cd", width_ratios=[1, 1.15]))
+    axd.update(bottom.subplot_mosaic("cd"))
     violins(axd["a"], highlight)
     campaign(axd["b"], task, agent, base, decisions)
     flow(axd["c"], cols)
-    convergence(fig, axd["d"], curves, budgets)
+    place = convergence(fig, axd["d"], curves, budgets)
     reasoning(axd["k"], decisions)
-    phdstyle.legend(fig)
+    # c and d share an x axis, so they are drawn the same length: the column widths are adjusted
+    # until the axes, whose margins differ, come out equal.
+    grid = axd["c"].get_subplotspec().get_gridspec()
+    ratios = np.array([1.0, 1.0])
+    for _ in range(4):
+        fig.draw_without_rendering()
+        wc, wd = axd["c"].get_position().width, axd["d"].get_position().width
+        ratios *= [wd / wc, 1.0]
+        grid.set_width_ratios(list(ratios))
+    fig.draw_without_rendering()
+    place()
     # Panel letters as phdstyle.figure makes them, on a, b, c and d only (k is b's text).
     size = phdstyle.palette["fonts"]["letter_size"]
     fig._phd_letters = [(axd[k], axd[k].set_title(k, loc="left", fontsize=size, fontweight="bold"))  # type: ignore[attr-defined]
