@@ -68,45 +68,25 @@ the end of the budget (`aobench.counterfactual`). It reads the AUC tables in
 .venv/bin/python -m aobench.fig3_paper --out benchmark/figures/fig3/fig3_paper
 ```
 
-`fig4/` is Figure 4 of the paper: the same agent on real discovery pools, with and without
-the variable descriptions (black box and grey box). (a) The acceleration factor over
-random search to a top-1% candidate, on four tasks of the grey-box campaign. The baseline
-bar is the best classical optimizer the task carries, picked after the fact, so it is a
-generous comparator, and it floors at 1x: where that optimizer is slower than random
-search, random search is what a practitioner would have run. `rct_2` is left out (it is
-multiobjective, so there is no single column to take a percentile of), and so is `btch`,
-methane coupling, the one task where the variable descriptions do not
-help. The target has to be a demanding one — at top 5% random search already arrives in 11 to 34 experiments on
-most of these pools, and every method's initial design finds it by luck (`--top` shows
-this). (b) One of those campaigns in the form of Figure 3, sharing
-its card panel (`aobench.fig3.cards`): MOF discovery (`mat_5` seed 1), the agent's key
-decisions quoted from the run's `decisions.md`, against what they bought. The middle step of
-the loop is named "Reason from Chemistry" there and its two lines are shaded as the domain
-knowledge they are: the observations are scores, but the inference drawn from them is
-chemistry, and that is what picks the next design. The curves are the two agent arms, each
-decision forking into a dashed counterfactual as in Figure 3: the optimizer the agent was
-running, carried on to the end of the budget instead of the one it switched to. Those are
-measured by `aobench.graybox_branches` against the collaborators' repository, which holds the
-pool features and the agent's own block scripts (this one does not), and committed as
-`benchmark/graybox/branches/mat_5_seed1.csv`, which the figure reads; the module validates
-itself by replaying the block that did run, which reproduces the campaign's picks exactly.
-On this campaign both decisions are faster convergence: the first reaches 0.16 mol/kg 7
-evaluations sooner (eval 76, not 83), though the optimizer it replaced finds the optimum at
-eval 86 as well, by a different route; the second reaches the optimum 14 evaluations sooner
-(eval 86, not 100). The
-results they read live in `benchmark/graybox/`, and the pool labels used for the cut are in
-`benchmark/graybox/pool/` (offline scoring only; no agent sees them). To redraw:
-
-```bash
-.venv/bin/python -m aobench.fig4 --out benchmark/figures/fig4
-```
-
-`fig4/fig4_paper` is a draft of the paper's Figure 4 layout. (a) The two settings as a
-cartoon; (b) the acceleration bars above, in the figure's colours; (c) a t-SNE of the agent's
-decision-log windows over four tasks (`aobench.reasoning_embed`), with callouts quoting single
-windows verbatim: one black-box window from the cloud all tasks share, one grey-box window per
-task cluster (window ids in `CALLOUTS`). The t-SNE table,
-`benchmark/runs/reasoning_embed/decisions_4tasks_w128_s64/windows.csv`, is not in git. To redraw:
+`fig4/fig4_paper` is Figure 4 of the paper: the same agent on real discovery pools, with and
+without the variable descriptions (black box and grey box). Black box is teal and grey box violet
+in every panel. (a) The two settings as a cartoon: the same request, seen as anonymous columns or
+as named chemistry, and the kind of plan each leads to. (b) The acceleration factor over random
+search to a top-1% candidate, on four tasks of the grey-box campaign (`aobench.fig4a`). The
+baseline bar is the best classical optimizer the task carries, picked after the fact, so it is a
+generous comparator, and it floors at 1x: where that optimizer is slower than random search,
+random search is what a practitioner would have run. `rct_2` is left out (it is multiobjective,
+so there is no single column to take a percentile of), and so is `btch`, methane coupling, the
+one task where the variable descriptions do not help. The target has to be a demanding one — at
+top 5% random search already arrives in 11 to 34 experiments on most of these pools, and every
+method's initial design finds it by luck (`--top` shows this). (c) A t-SNE of the agent's
+decision-log windows over the same four tasks (`aobench.reasoning_embed`), turned so the
+black-box cloud sits left and the grey-box clusters right (t-SNE's orientation is arbitrary). The
+callouts quote single windows verbatim, one black-box and one grey-box window per task (window
+ids in `CALLOUTS`). The results the bars read live in `benchmark/graybox/`, and the pool labels
+used for the cut are in `benchmark/graybox/pool/` (offline scoring only; no agent sees them).
+The t-SNE table, `benchmark/runs/reasoning_embed/decisions_4tasks_w128_s64/windows.csv`, is not
+in git. To redraw:
 
 ```bash
 .venv/bin/python -m aobench.fig4_paper --out benchmark/figures/fig4/fig4_paper

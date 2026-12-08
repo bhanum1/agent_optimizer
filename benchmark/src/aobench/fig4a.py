@@ -25,7 +25,7 @@ the variable descriptions do not help.
 The pool labels are needed only to find each task's top-1% threshold -- offline scoring, never
 anything an agent sees -- so only the label column is kept, in benchmark/graybox/pool/.
 
-    .venv/bin/python -m aobench.fig4 --out benchmark/figures/fig4/fig4a
+    .venv/bin/python -m aobench.fig4a --out benchmark/figures/fig4/fig4a
 """
 from __future__ import annotations
 
@@ -39,8 +39,7 @@ import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-
-from .figures import STYLE, WIDTH  # noqa: E402
+import phdstyle  # noqa: E402
 
 TOP_PCT = 1.0
 # The tasks of the grey-box campaign, in its own order. mat_1 / mat_2 / mat_6 also carry all
@@ -61,13 +60,13 @@ ARMS = {
     # baselines: the best one per task is picked after the fact, which is an oracle a
     # practitioner does not have. gp_qlogehvi is the multiobjective one, batch_gp_qlogei the
     # batch one; each is the only classical method its protocol admits.
-    "baseline": ("Best baseline", "#9AA3AD",
+    "baseline": ("Best baseline", phdstyle.colors["amber"],
                  ["gp_bo", "sobol_gp_bo", "turbo", "batch_gp_qlogei", "gp_qlogehvi"]),
-    "blackbox": ("Agent, black box", "#4C1D6B", ["cheapest_lunch_opus_5_5_high"]),
-    "graybox": ("Agent, grey box", "#A878D6", ["cheapest_lunch_opus_5_5_high_domain_context"]),
+    # Grey box is the setting the paper is about, so it takes the primary; black box, the
+    # comparison, the secondary.
+    "blackbox": ("Agent, black box", phdstyle.secondary, ["cheapest_lunch_opus_5_5_high"]),
+    "graybox": ("Agent, grey box", phdstyle.primary, ["cheapest_lunch_opus_5_5_high_domain_context"]),
 }
-INK = "#3C3C3C"
-RULE = "#D9D9D9"
 
 
 def target(pool: Path, task: str):
@@ -147,7 +146,7 @@ def geomean(xs):
 
 
 def bars(ax, data):
-    """The panel itself, on an axes someone else owns: fig4.py stacks it over b and c."""
+    """The panel itself, without a legend, on an axes someone else owns (aobench.fig4_paper)."""
     keys = list(ARMS)
     tasks = list(data)
 
@@ -165,55 +164,38 @@ def bars(ax, data):
         # that was never run.
         err = [ERR.get((t, a), 0.0) for t in tasks]
         ax.errorbar(xs, vs, yerr=[[min(e, v * 0.6) for e, v in zip(err, vs)], err],
-                    fmt="none", ecolor="#2A2A2A", elinewidth=0.7, capsize=1.6, capthick=0.7,
+                    fmt="none", ecolor=phdstyle.neutral["text"], elinewidth=0.7, capsize=1.6, capthick=0.7,
                     zorder=5)
         flat = [x for x, v in zip(xs, vs) if v <= 1.0]
         ax.hlines([1.0] * len(flat), [x - w * 0.46 for x in flat], [x + w * 0.46 for x in flat],
                   color=ARMS[a][1], lw=1.6, zorder=4)
 
     ax.set_yscale("log")
-    ax.axhline(1.0, color="#8A8A8A", lw=0.8, zorder=3)
+    ax.axhline(1.0, color=phdstyle.neutral["reference"], lw=0.8, zorder=3)
     ax.set_ylim(min(lo, 1) * 0.80, hi * 1.30)
     ticks = [1, 2, 5, 10, 20]
     ax.set_yticks(ticks)
-    ax.set_yticklabels([f"{v}$\\times$" for v in ticks])
+    ax.set_yticklabels([f"{v}×" for v in ticks])
     ax.minorticks_off()
-    ax.set_ylabel(f"Acceleration factor to a top-{TOP_PCT:g}% candidate  " r"$\uparrow$",
-                  fontsize=8)
+    ax.set_ylabel(f"Acceleration factor\nto top-{TOP_PCT:g}% candidate")
 
     ax.set_xticks(range(len(tasks)))
-    ax.set_xticklabels([TASKS[t][0] for t in tasks], fontsize=6.6, linespacing=1.3, color=INK)
+    ax.set_xticklabels([TASKS[t][0] for t in tasks], linespacing=1.2)
     ax.set_xlim(-0.6, len(tasks) - 0.4)
     ax.tick_params(axis="x", length=0, pad=4)
 
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.16), ncol=3, frameon=False,
-              fontsize=7.5, handlelength=1.0, handleheight=0.9, columnspacing=1.6,
-              handletextpad=0.5)
-
-    ax.grid(axis="y", color=RULE, lw=0.5, zorder=0)
-    ax.set_axisbelow(True)
-    for sp in ("top", "right"):
-        ax.spines[sp].set_visible(False)
-
-
-# The panel's own margins, as fractions of the standalone figure below; fig4.py reads them
-# so the stacked panel keeps the proportions this one was laid out with.
-MARGINS = dict(left=0.105, right=0.935, top=0.88, bottom=0.17)
-SIZE = (WIDTH * 0.78, 2.75)
-
 
 def draw(data, out: Path):
-    fig, ax = plt.subplots(figsize=SIZE)
+    phdstyle.use()
+    fig, ax = plt.subplots(figsize=phdstyle.figsize("single", 0.75), layout="constrained")
     bars(ax, data)
-    fig.subplots_adjust(**MARGINS)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    for ext in ("png", "pdf"):
-        fig.savefig(f"{out}.{ext}", dpi=400)
-    print(f"wrote {out} (.png and .pdf)")
+    phdstyle.legend(ax)
+    phdstyle.save(fig, out)
+    print(f"wrote {out} (.svg, .pdf and .png)")
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     p.add_argument("--results", type=Path, default=Path("benchmark/graybox"))
     p.add_argument("--pool", type=Path, default=Path("benchmark/graybox/pool"),
                    help="one label column per task, for the top-1%% cut")
@@ -224,8 +206,7 @@ def main(argv=None):
     data, raw = collect(a.results, a.pool)
     if not data:
         raise SystemExit(f"no task in {a.results} has all three arms and a reference")
-    with plt.rc_context(STYLE):
-        draw(data, a.out)
+    draw(data, a.out)
     print(f"  {'task':8} {'random':>8} {'base':>8} {'black':>8} {'grey':>8}   acceleration")
     for t, row in raw.items():
         print(f"  {t:8} " + "".join(f"{row[a]:8.0f}" for a in ("random", *ARMS)) + "   "

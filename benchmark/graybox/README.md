@@ -71,7 +71,7 @@ regret against fraction of budget.
 
 `pool/<task>.csv` holds one column: the task's label for every row of its candidate pool,
 in the pool's own order, for `mix_1`, `sup`, `mat_5`, `rct_1` and `btch`. They exist for one
-purpose, which is offline scoring: `aobench.fig4` takes a percentile of them to find what
+purpose, which is offline scoring: `aobench.fig4a` takes a percentile of them to find what
 counts as a top-1% candidate. 364 KB in all, and byte-identical to the last column of each
 `data/<task>/main.csv` upstream.
 
