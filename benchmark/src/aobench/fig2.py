@@ -46,7 +46,7 @@ from matplotlib.cm import ScalarMappable  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, Normalize, to_hex, to_rgb  # noqa: E402
 from matplotlib.gridspec import GridSpec  # noqa: E402
 
-from .figures import METHODS, STYLE, WIDTH, load  # noqa: E402
+from .figures import METHODS, load  # noqa: E402
 from .tasks import SPECS, make_task  # noqa: E402
 
 TASKS = ["ill_conditioned", "ill_conditioned_noisy", "noise_dominated", "plateaus", "few_evals_10d",
@@ -81,6 +81,8 @@ METHODS_C = OPTIMIZERS + ONLY_CD + [m for m in PLANNERS if m != "agent"] + ["sob
 AGENT = METHODS["agent"][1]
 EXTRA: list[str] = []  # other agent runs, drawn in panels c and d beside the agent (--extra)
 INK, GRID, REF = phdstyle.neutral["text"], phdstyle.neutral["grid"], phdstyle.neutral["reference"]
+_F = phdstyle.palette["fonts"]
+SIZE, LABEL, LETTER = _F["size"], _F["label_size"], _F["letter_size"]
 # One scale for panels a and b: both show orders of magnitude above the best value, so a colour
 # means the same number of decades in either panel. It is the house sequential map, light (at the
 # best) to dark (far behind), truncated so the best end is not paper-white.
@@ -127,7 +129,7 @@ def noise_inset(ax, task, box=(0.58, 0.15, 0.38, 0.26)):
     # of every panel, and inside the panel whatever the label's width. White, because down there
     # it sits over the dark end of the scale.
     ax.text(box[0] + box[2], box[1] - 0.025, r"zoom: step $10^{-7}$", transform=ax.transAxes,
-            ha="right", va="top", fontsize=5, color="white")
+            ha="right", va="top", fontsize=SIZE, color="white")
 
 
 def panel_a(fig, gs):
@@ -143,15 +145,15 @@ def panel_a(fig, gs):
             noise_inset(ax, task)
         spec = SPECS[t]
         name = SHORT[t].replace(", low budget", ",\nlow budget") if len(SHORT[t]) > 18 else SHORT[t]
-        ax.set_title(f"$\\mathbf{{{k + 1}}}$  {name}", pad=9, fontsize=7.5, linespacing=1.0)
+        ax.set_title(f"$\\mathbf{{{k + 1}}}$  {name}", pad=2 + 1.25 * SIZE, fontsize=SIZE, linespacing=1.15)
         ax.text(0.5, 1.015, LANDSCAPE[t], transform=ax.transAxes, ha="center", va="bottom",
-                fontsize=6, color=INK)
+                fontsize=SIZE, color=INK)
         ax.set_xticks([])
         ax.set_yticks([])
         for s in ax.spines.values():
             s.set_visible(True)
             s.set_linewidth(0.4)
-        ax.set_xlabel(f"$d={spec.dim}$, {spec.budget} Evals", fontsize=6.5, labelpad=2)
+        ax.set_xlabel(f"$d={spec.dim}$, {spec.budget} Evals", fontsize=SIZE, labelpad=2)
         axes.append(ax)
     return axes
 
@@ -207,10 +209,10 @@ def panel_b(fig, gs, loss):
             ax.spines["left"].set_visible(False)
             ax.spines["bottom"].set_linewidth(0.5)
             colour = AGENT if agent else INK
-            ax.set_title(KIND.get(m, METHODS[m][0]), fontsize=7.5, pad=11, color=colour,
+            ax.set_title(KIND.get(m, METHODS[m][0]), fontsize=SIZE, pad=11, color=colour,
                          fontweight="bold" if agent else "normal")
             ax.text(0.5, 1.02, f"({SUBTITLE.get(m, METHODS[m][0])})", transform=ax.transAxes,
-                    ha="center", va="bottom", fontsize=5.5, color=AGENT if agent else INK)
+                    ha="center", va="bottom", fontsize=SIZE, color=AGENT if agent else INK)
     return axes
 
 
@@ -232,7 +234,7 @@ def panel_c(ax, loss):
         ax.errorbar(mean[m], y, xerr=se[m], fmt="none", ecolor=INK, elinewidth=0.7, capsize=1.6,
                     capthick=0.6, zorder=3)
         end = mean[m] + se[m]
-        ax.text(end + 0.2, y, f"{mean[m]:.1f}", va="center", fontsize=6.5,
+        ax.text(end + 0.2, y, f"{mean[m]:.1f}", va="center", fontsize=SIZE,
                 color=AGENT if agent else INK, fontweight="bold" if agent else "normal")
     labels = [METHODS[m][0] for m in order]
     ax.set_yticks(range(len(order)), labels)
@@ -335,7 +337,7 @@ def panel_d(ax, anytime):
     for i in range(1, len(ys)):
         ys[i] = max(ys[i], ys[i - 1] + 0.62)
     for (_, name, colour, agent), y in zip(ends, ys):
-        ax.text(1.02, y, name, color=colour, fontsize=6.3, va="center", ha="left",
+        ax.text(1.02, y, name, color=colour, fontsize=SIZE, va="center", ha="left",
                 fontweight="bold" if agent else "normal", clip_on=False)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 9.5)
@@ -369,7 +371,7 @@ def panel_d_profile(ax, loss):
     handles = [plt.Line2D([], [], color=METHODS[m][1], lw=2.0 if m == "agent" else 1.0,
                           ls=":" if m == "sobol" else "-") for m in order]
     leg = ax.legend(handles, [METHODS[m][0] for m in order], loc="center left", bbox_to_anchor=(1.01, 0.5),
-                    fontsize=6.3, frameon=False, handlelength=1.4, labelspacing=0.45, borderaxespad=0)
+                    fontsize=SIZE, frameon=False, handlelength=1.4, labelspacing=0.45, borderaxespad=0)
     for text, m in zip(leg.get_texts(), order):
         text.set_color(METHODS[m][1])
         if m == "agent":
@@ -407,15 +409,15 @@ def colorbar(fig, rect, orientation, flip=False):
     worst, best = CBAR_ENDS
     if orientation == "vertical":  # the scale already puts the worst at the top
         x = rect[0] + rect[2] / 2
-        fig.text(x, rect[1] + rect[3] + 0.006, worst, fontsize=6.5, va="bottom", ha="center",
+        fig.text(x, rect[1] + rect[3] + 0.006, worst, fontsize=SIZE, va="bottom", ha="center",
                  color=INK)
-        fig.text(x, rect[1] - 0.006, best, fontsize=6.5, va="top", ha="center", color=INK)
+        fig.text(x, rect[1] - 0.006, best, fontsize=SIZE, va="top", ha="center", color=INK)
     else:
         if flip:  # so the ramp runs the way the words read, worst on the left
             cb.ax.invert_xaxis()
         y = rect[1] + rect[3] / 2
-        fig.text(rect[0] - 0.008, y, worst, fontsize=6.5, va="center", ha="right", color=INK)
-        fig.text(rect[0] + rect[2] + 0.008, y, best, fontsize=6.5, va="center", ha="left",
+        fig.text(rect[0] - 0.008, y, worst, fontsize=SIZE, va="center", ha="right", color=INK)
+        fig.text(rect[0] + rect[2] + 0.008, y, best, fontsize=SIZE, va="center", ha="left",
                  color=INK)
     return cb
 
@@ -430,7 +432,8 @@ def fit_row(axes, x0, x1, box):
 
 
 def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
-    fig = plt.figure(figsize=(WIDTH, 7.0))
+    # At matplotlib's default 100 dpi, FreeType fails on Helvetica's scaled super- and subscripts.
+    fig = plt.figure(figsize=(phdstyle.figsize("double", 1)[0], 7.0), dpi=300)
     # Row a's height is set so the square landscapes fill it; b and c/d get the rest.
     # A horizontal key needs a wider gap between the first two rows to sit in.
     outer = GridSpec(3, 1, figure=fig, height_ratios=[0.90, 2.10, 1.75],
@@ -465,7 +468,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     # One y-axis label for panel b's subplots, at a's left edge; the row makes room for it.
     b0, b3 = axb[0].get_position(), axb[nc].get_position()
     ylab = fig.text(left, (b0.y1 + b3.y0) / 2, r"Log$_{10}$ Regret Ratio $\downarrow$", rotation=90,
-                    va="center", ha="left", fontsize=7)
+                    va="center", ha="left", fontsize=SIZE)
     fig.canvas.draw()
     b_left = inv.transform(ylab.get_window_extent(r).get_points())[1, 0] + 0.012
     b_left += axb[0].get_position().x0 - box(axb[0])[0, 0]  # room for the y tick labels too
@@ -490,8 +493,8 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
         top = axb[a:b]
         bot = [ax for ax in axb[nc + a:nc + b] if ax.axison] or top
         cx = (top[0].get_position().x0 + top[-1].get_position().x1) / 2
-        fig.text(cx, min(box(ax)[0, 1] for ax in bot) - 0.010, "Task", ha="center", va="top", fontsize=7)
-        fig.text(cx, high + 0.004, name, ha="center", va="bottom", fontsize=8, fontweight="bold")
+        fig.text(cx, min(box(ax)[0, 1] for ax in bot) - 0.010, "Task", ha="center", va="top", fontsize=SIZE)
+        fig.text(cx, high + 0.004, name, ha="center", va="bottom", fontsize=LABEL, fontweight="bold")
     # A dashed rule between the baselines and the planners, as tall as the two rows.
     gx = (box(axb[lc - 1])[1, 0] + box(axb[lc])[0, 0]) / 2
     fig.add_artist(plt.Line2D([gx, gx], [box(axb[nc])[0, 1], high], transform=fig.transFigure,
@@ -530,7 +533,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     ct = max(box(axc)[1, 1], box(axd)[1, 1])
     for x, y, letter in ((left, at, "a"), (left, bt, "b"), (box(axc)[0, 0], ct, "c"),
                          (box(axd)[0, 0], ct, "d")):
-        fig.text(x - 0.012, y + 0.006, letter, fontsize=11, fontweight="bold", va="bottom", ha="left")
+        fig.text(x - 0.012, y + 0.006, letter, fontsize=LETTER, fontweight="bold", va="bottom", ha="left")
     # The SVG is the copy to edit by hand: live text, named layers (phdstyle.save).
     with plt.rc_context({"svg.fonttype": "none", "svg.hashsalt": "phdstyle"}):
         phdstyle.save(fig, path)
@@ -569,7 +572,7 @@ def main(argv=None):
         p.error("--optimizers takes one to six keys")
     OPTIMIZERS = list(a.optimizers)
     a.out.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update(STYLE)
+    phdstyle.use()
     data = load([a.runs, a.agent], a.seeds)
     if a.agent_name:
         METHODS["agent"] = (a.agent_name,) + METHODS["agent"][1:]
