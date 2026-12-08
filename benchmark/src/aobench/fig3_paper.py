@@ -138,7 +138,10 @@ def campaign(ax, task, agent, base, decisions):
     ax.set_xticks([0, 100, 200, 300])
     ax.set_xlabel("Evaluations")
     ax.set_ylabel(r"Regret $\downarrow$")
-    ax.legend(loc="upper right", frameon=False, handlelength=2.4)
+    # Below the palette's 7 pt, as asked, so it fits the empty corner the curves leave.
+    leg = ax.legend(loc="lower left", fontsize=6, handlelength=1.8, frameon=True, fancybox=False,
+                    framealpha=1, borderpad=0.5)
+    leg.get_frame().set(edgecolor=INK, linewidth=0.5)
 
 
 def reasoning(ax, decisions):
