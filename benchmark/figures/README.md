@@ -100,3 +100,14 @@ results they read live in `benchmark/graybox/`, and the pool labels used for the
 ```bash
 .venv/bin/python -m aobench.fig4 --out benchmark/figures/fig4
 ```
+
+`fig4/fig4_paper` is a draft of the paper's Figure 4 layout. (a) The two settings as a
+cartoon; (b) the acceleration bars above, in the figure's colours; (c) a t-SNE of the agent's
+decision-log windows over four tasks (`aobench.reasoning_embed`), with callouts quoting single
+windows verbatim: one black-box window from the cloud all tasks share, one grey-box window per
+task cluster (window ids in `CALLOUTS`). The t-SNE table,
+`benchmark/runs/reasoning_embed/decisions_4tasks_w128_s64/windows.csv`, is not in git. To redraw:
+
+```bash
+.venv/bin/python -m aobench.fig4_paper --out benchmark/figures/fig4/fig4_paper
+```
