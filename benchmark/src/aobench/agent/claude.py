@@ -34,12 +34,14 @@ def subscription_token() -> str:
 
 
 def agent_command(agent: str, model: str | None, effort: str | None,
-                  tools: list[str] | None = None, billing: str = "env") -> tuple[list[str], dict]:
+                  tools: list[str] | None = None, billing: str = "env",
+                  max_usd: float | None = None) -> tuple[list[str], dict]:
     """The command for one agent call (it reads the prompt on stdin), and its environment.
 
     `tools` replaces the default TOOLS (the benchmark's agent has no web). `billing`: "env" uses the
     repository's .env (an API key or gateway) or this machine's login; "subscription" ignores every
-    ANTHROPIC_* setting and bills the claude.ai subscription through subscription_token()."""
+    ANTHROPIC_* setting and bills the claude.ai subscription through subscription_token(). `max_usd`: Claude
+    Code stops the call once it has spent this much (API prices)."""
     tools = tools or TOOLS
     if agent == "fake":
         return [sys.executable, "-m", "aobench.agent.fake"], {**os.environ, "AOPT_PYTHON": str(skill_python())}
@@ -52,6 +54,8 @@ def agent_command(agent: str, model: str | None, effort: str | None,
         command += ["--model", model]
     if effort:
         command += ["--effort", effort]
+    if max_usd is not None:
+        command += ["--max-budget-usd", f"{max_usd:.2f}"]
     if billing == "subscription":
         env = {k: v for k, v in os.environ.items() if not k.startswith("ANTHROPIC_")}
         env.update({"ENABLE_CLAUDEAI_MCP_SERVERS": "false", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",

@@ -9,7 +9,7 @@ import subprocess
 
 from ..agent import sandbox
 from . import merit_factor
-from .trillium import CUDA_MODULES, GPUS, PARTITION_NOTES, Local
+from .trillium import CUDA_MODULES, GPUS, MAX_JOB_MINUTES, PARTITION_NOTES, Local
 
 REQUEST = """{
   "submit": [{"name": "tabu-a", "command": "bash run.sh 3600", "nodes": 1, "minutes": 60}],
@@ -32,8 +32,10 @@ def brief(c) -> str:
             if c.ref.get("proven") else
             f"E has the same value modulo 4 for every sequence of length {n}, so beating it means E <= {c.target}"
             + (", and the campaign ends when a sequence that good is verified." if c.stop_at_target else
-               ". The campaign does not end there: it runs until its time or node-hours are spent (or you stop it), "
-               "and the goal is the lowest energy you can find.")
+               (". The campaign does not end there: it runs until its USD budget is spent (see Limits), and the goal "
+                "is the lowest energy you can find." if c.usd_budget is not None else
+                ". The campaign does not end there: it runs until its time or node-hours are spent (or you stop it), "
+                "and the goal is the lowest energy you can find."))
             + " It is a literature value, not a proven optimum.")
     else:
         known = "No best known sequence is given for this length."
@@ -72,8 +74,9 @@ def brief(c) -> str:
     machine = (f"{'macOS' if system == 'Darwin' else system} {arch}, {os.cpu_count()} cores, internet allowed"
                + (f"; NVIDIA GPU: {', '.join(here_gpus)}" + (f", `nvcc` {nvcc}" if nvcc else "")
                   + ". Use this machine freely for small tests in your calls (compiling, correctness, short CPU "
-                    "or GPU runs of a few minutes): they cost no cluster time, but they do count against the "
-                    "campaign clock" if here_gpus else ""))
+                    "or GPU runs of a few minutes): they cost no cluster time"
+                  + (", but they do count against the campaign clock" if c.hours != float("inf") else "")
+                  if here_gpus and not local else ""))
     where = (
         f"Your calls and your jobs both run on this machine ({machine}). A job runs in "
         "a snapshot of `work/`, as on a cluster."
@@ -93,6 +96,23 @@ def brief(c) -> str:
                  if c.seeds else "")
     target_end = (", and ends the campaign as soon as the target is verified"
                   if c.ref and c.stop_at_target else "")
+    limits = []
+    if c.usd_budget is not None:
+        limits.append(f"- **Money:** ${c.usd_budget:g} for your calls in all (API prices; each prompt says how much is "
+                      "left, and a call is cut off when it would spend the rest). This is the only end of the "
+                      "campaign: it runs until the money is spent, and then jobs still running are cancelled. Your "
+                      "calls cost money and your jobs do not, so put long searches in jobs and keep calls lean.")
+    if c.hours != float("inf"):
+        limits.append(f"- **Time:** {c.hours:g} hours in all, your calls included. Time when every active job is only "
+                      "waiting in the\n  queue does not count. At the end, jobs still running are killed at their time limit.")
+    if c.node_budget != float("inf"):
+        limits.append(f"- **Compute:** at most {c.node_budget:g} node-hours committed in all; a job commits nodes × its "
+                      f"time limit while\n  it is active, and the time it actually used once it ends.{gpu_limit} At most "
+                      f"{c.max_nodes} node(s) running or queued\n  at once.")
+    else:
+        limits.append(f"- **Compute:** {c.max_nodes} node(s) running at once, with no node-hour limit; a job's time "
+                      f"limit is at most {MAX_JOB_MINUTES // 60} hours.{gpu_limit}")
+    limits = "\n".join(limits)
     return f"""# LABS campaign, N = {n}
 
 ## The problem
@@ -153,7 +173,8 @@ condition is met. Waiting costs nothing; long searches belong in jobs, not in yo
   after `max_minutes`). `max_minutes`: call you after this long at the latest, whatever else. The harness
   reads running jobs' claims every couple of minutes while you wait{target_end}. With no job active you are
   called again at once.
-- `stop`: true ends the campaign (active jobs are cancelled).
+- `stop`: {"ignored here: the campaign ends only when its USD budget is spent." if c.usd_budget is not None
+           else "true ends the campaign (active jobs are cancelled)."}
 
 Anything the harness refuses (a limit, a bad field) is reported in your next prompt. All fields are optional.
 
@@ -196,8 +217,8 @@ back to `jobs/<name>/out/` as it is, but not verified.
 | Path | What | Who writes it |
 |---|---|---|
 | `BRIEF.md` | this contract | harness |
-| `status.json` | time left, node-hours, best, active jobs | harness |
-| `results/ledger.csv` | every distinct verified sequence: `seconds,job,energy,hex` (hex left-pads to {n} bits) | harness |
+| `status.json` | time left, node-hours, money spent, best, active jobs | harness |
+{"| `results/spend.csv` | each call's cost: `call,ended,seconds,turns,usd,usd_total` | harness |" + chr(10) if c.usd_budget is not None else ""}| `results/ledger.csv` | every distinct verified sequence: `seconds,job,energy,hex` (hex left-pads to {n} bits) | harness |
 {seeds_row}| `results/best.json` | the best verified sequence | harness |
 | `results/jobs.csv` | one row per job: state, limits, claims, new, best, command | harness |
 | `jobs/<name>/summary.json` | that job's state, times, claims verified, new, invalid, wrong energies, best | harness |
@@ -216,11 +237,7 @@ numpy and pandas. How your jobs record and summarize their own search is up to y
 
 ## Limits
 
-- **Time:** {c.hours:g} hours in all, your calls included. Time when every active job is only waiting in the
-  queue does not count. At the end, jobs still running are killed at their time limit.
-- **Compute:** at most {c.node_budget:g} node-hours committed in all; a job commits nodes × its time limit while
-  it is active, and the time it actually used once it ends.{gpu_limit} At most {c.max_nodes} node(s) running or queued
-  at once.
+{limits}
 - **Nothing else.** The method, its parameters, how many jobs, how long, how they share the work, what they
   record, how you analyse it and what sources you draw on are yours to decide.
 """

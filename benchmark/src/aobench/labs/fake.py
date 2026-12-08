@@ -7,6 +7,8 @@ time limit (default 1); a search longer than the limit tests SIGTERM and the kil
 LABS_FAKE_MAX_MINUTES sets the wake's max_minutes, LABS_FAKE_WAKE its `on` (default any).
 LABS_FAKE_CANCEL=1 also cancels every running or queued job in the same request.
 LABS_FAKE_COMMAND, if set, runs before the search in each job (e.g. a GPU check).
+LABS_FAKE_COST: the USD each call reports in its result event (default 0), to test --usd-budget.
+LABS_FAKE_STOP=1 also asks the harness to stop the campaign.
 """
 import json
 import os
@@ -69,10 +71,14 @@ def main():
         request["cancel"] = re.findall(r"^  - (\S+): (?:RUNNING|PENDING)", prompt, re.M)
     if "LABS_FAKE_MAX_MINUTES" in os.environ:  # wake while the job runs, to see its claims so far
         request["wake"]["max_minutes"] = float(os.environ["LABS_FAKE_MAX_MINUTES"])
+    if os.environ.get("LABS_FAKE_STOP"):
+        request["stop"] = True
     Path("agent/request.json").write_text(json.dumps(request))
     Path("agent/decision.md").write_text(f"Fake agent, call {call}: {len(rows)} ledger rows, best {best}; "
                                          f"one {seconds:g} s local search.\n")
     Path("agent/context.md").write_text(f"Fake agent; best {best}.\n")
+    print(json.dumps({"type": "result", "num_turns": 1, "duration_ms": 0, "is_error": False,
+                      "total_cost_usd": float(os.environ.get("LABS_FAKE_COST", 0))}))
 
 
 if __name__ == "__main__":

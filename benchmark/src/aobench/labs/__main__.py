@@ -31,8 +31,8 @@ your first call, and again whenever you need it. Decide what to do next, write `
 when your wake condition is met.
 
 Status (call {call}, {now}):
-- {left:.1f} minutes of the campaign remain (it ends at unix time {deadline:.0f}).
-- Node-hours: {used:.2f} of {budget:g} committed{gpu}; at most {max_nodes} nodes at once.
+- {clock}
+- Node-hours: {used:.2f}{budget} committed{gpu}; at most {max_nodes} nodes at once.
 - Best verified energy: {best}{target}; best found by your jobs: {found}. Verified distinct sequences: {count}.
 {jobs}{feedback}"""
 
@@ -111,6 +111,8 @@ class LabsCampaign:
         self.carry: Path | None = None  # see main's --carry: an earlier campaign's workspace
         self.start: dict | None = None  # see main's --start: a sequence from an earlier campaign
         self.seeds: list[dict] = []  # see main's --seed-file: known sequences, of this length or others
+        self.usd_budget: float | None = None  # see main's --usd-budget: the campaign ends when the calls cost this
+        self.spent = 0.0  # USD the agent's calls have cost (API prices, from each call's result event)
 
     # ---- setup ----------------------------------------------------------------------------------
     def prepare(self) -> None:
@@ -164,10 +166,12 @@ class LabsCampaign:
                 raise SystemExit(f"--resume: call {n} was cut off mid-call; stop the harness between calls")
             self.log({"call": n, "note": "harness stopped during this call's wait, then resumed"})
             last = n
+        self.spent = sum(c.get("total_cost_usd") or 0 for c in calls)
         status = json.loads((self.workspace / "status.json").read_text())
         first_prompt = self.logs / "calls" / "001" / "prompt.txt"
         self.t0 = first_prompt.stat().st_mtime if first_prompt.is_file() else self.t0
-        self.paused = max(0.0, status["deadline_unix"] - self.t0 - self.hours * 3600)
+        if status["deadline_unix"] is not None:
+            self.paused = max(0.0, status["deadline_unix"] - self.t0 - self.hours * 3600)
         (self.workspace / "BRIEF.md").write_text(brief(self))
         with open(self.workspace / "results" / "ledger.csv") as f:
             for row in csv.DictReader(f):
@@ -247,9 +251,11 @@ class LabsCampaign:
             entry = {"call": number, **self.call(number, self.prompt(number, feedback))}
             request, feedback = self.carry_out(number)
             entry |= {"request": request, "feedback": feedback}
-            if request.get("stop"):
+            if request.get("stop") and self.usd_budget is None:
                 self.log(entry)
                 return self.finish("stopped by the agent", cancel=True)
+            if request.get("stop"):
+                feedback.append("stop refused: this campaign ends only when its USD budget is spent.")
             if any(j.active for j in self.jobs):
                 idle = 0
                 feedback += self.wait(request.get("wake") or {})
@@ -257,7 +263,7 @@ class LabsCampaign:
                 idle += 1
             entry["best"] = self.best[0] if self.best else None
             self.log(entry)
-            if idle >= MAX_IDLE:
+            if idle >= MAX_IDLE and self.usd_budget is None:
                 return self.finish("idle")
         return self.finish("calls", cancel=True)
 
@@ -266,6 +272,8 @@ class LabsCampaign:
             f.write(json.dumps(entry) + "\n")
 
     def done(self) -> str | None:
+        if self.usd_budget is not None and self.spent >= self.usd_budget - 0.01:
+            return "budget"
         if self.stop_at_target and self.target is not None and self.found is not None and self.found <= self.target:
             return "target"
         if self.left() <= 0:
@@ -282,8 +290,9 @@ class LabsCampaign:
                 f"{j.claims} claims, {j.new} new, best {j.best}\n" for j in rows)
         notes = "".join(f"- {line}\n" for line in feedback)
         return PROMPT.format(
-            n=self.n, call=number, now=datetime.now().isoformat(timespec="seconds"), left=self.left() / 60,
-            deadline=self.deadline, used=self.committed(now), budget=self.node_budget, max_nodes=self.max_nodes,
+            n=self.n, call=number, now=datetime.now().isoformat(timespec="seconds"), clock=self.clock(),
+            used=self.committed(now),
+            budget=f" of {self.node_budget:g}" if self.node_budget != float("inf") else "", max_nodes=self.max_nodes,
             gpu=(f"; GPU-hours: {self.gpu_hours(now):.2f} of {self.gpu_budget:g} committed"
                  if self.gpu_budget is not None else ""),
             best=self.best[0] if self.best else "none", count=len(self.seen),
@@ -291,13 +300,25 @@ class LabsCampaign:
             target=f" (target: E <= {self.target})" if self.target is not None else "", jobs=jobs,
             feedback=("Since your last call:\n" + notes) if notes else "")
 
+    def clock(self) -> str:
+        """The prompt's line on what is left: time, money, or both."""
+        parts = []
+        if self.hours != float("inf"):
+            parts.append(f"{self.left() / 60:.1f} minutes of the campaign remain (it ends at unix time "
+                         f"{self.deadline:.0f}).")
+        if self.usd_budget is not None:
+            parts.append(f"Your calls have cost ${self.spent:.2f} of the ${self.usd_budget:g} budget "
+                         f"(${self.usd_budget - self.spent:.2f} left); the campaign ends when it is spent.")
+        return " ".join(parts)
+
     def call(self, number: int, prompt: str) -> dict:
         """One agent call, cut off at the call timeout or the deadline. Returns its final event's report."""
         logs = self.logs / "calls" / f"{number:03d}"
         logs.mkdir(parents=True)
         (logs / "prompt.txt").write_text(prompt)
         command, env = agent_command(self.agent, self.model, self.effort, tools=TOOLS + WEB_TOOLS,
-                                     billing=self.billing)
+                                     billing=self.billing,
+                                     max_usd=None if self.usd_budget is None else self.usd_budget - self.spent)
         if self.agent == "fake":
             command = [sys.executable, "-m", "aobench.labs.fake"]
         else:
@@ -321,7 +342,21 @@ class LabsCampaign:
         (logs / "transcript.md").write_text(log)
         with open(self.logs / "transcript.md", "a") as f:
             f.write(f"# Call {number}\n\n{log}\n")
-        return {"exit": code, "seconds": round(time.time() - t0, 1), **final_event(logs / "events.jsonl")}
+        report = {"exit": code, "seconds": round(time.time() - t0, 1), **final_event(logs / "events.jsonl")}
+        self.spend(number, report)
+        return report
+
+    def spend(self, number: int, report: dict) -> None:
+        """Add the call's cost to the total, and a row to spend.csv (in the logs and the workspace)."""
+        cost = report.get("total_cost_usd") or 0.0
+        self.spent += cost
+        row = (f"{number},{datetime.now().isoformat(timespec='seconds')},{report['seconds']},"
+               f"{report.get('num_turns') or ''},{cost:.4f},{self.spent:.4f}\n")
+        for path in (self.logs / "spend.csv", self.workspace / "results" / "spend.csv"):
+            if not path.is_file():
+                path.write_text("call,ended,seconds,turns,usd,usd_total\n")
+            with open(path, "a") as f:
+                f.write(row)
 
     # ---- requests -------------------------------------------------------------------------------
     def carry_out(self, number: int) -> tuple[dict, list[str]]:
@@ -565,8 +600,10 @@ class LabsCampaign:
                     "bits": bits}
             (self.workspace / "results" / "best.json").write_text(json.dumps(best, indent=1))
         (self.workspace / "status.json").write_text(json.dumps({
-            "minutes_left": round(self.left() / 60, 1), "deadline_unix": round(self.deadline),
-            "node_hours_committed": round(self.committed(now), 3), "node_hours_budget": self.node_budget,
+            "minutes_left": round(self.left() / 60, 1) if self.hours != float("inf") else None,
+            "deadline_unix": round(self.deadline) if self.hours != float("inf") else None,
+            "usd_spent": round(self.spent, 4), "usd_budget": self.usd_budget,
+            "node_hours_committed": round(self.committed(now), 3), "node_hours_budget": self.node_budget if self.node_budget != float("inf") else None,
             "gpu_hours_committed": round(self.gpu_hours(now), 3), "gpu_hours_budget": self.gpu_budget,
             "max_nodes": self.max_nodes, "best_energy": best and best["energy"], "target": self.target,
             "verified_distinct": len(self.seen), "active_jobs": [j.name for j in self.jobs if j.active]}, indent=1))
@@ -588,7 +625,7 @@ class LabsCampaign:
             "reason": reason, "best": self.best[0] if self.best else None, "target": self.target,
             "reference": self.ref["energy"] if self.ref else None, "verified_distinct": len(self.seen),
             "jobs": len(self.jobs), "node_hours": round(self.committed(time.time()), 3),
-            "gpu_hours": round(self.gpu_hours(time.time()), 3),
+            "gpu_hours": round(self.gpu_hours(time.time()), 3), "usd_spent": round(self.spent, 4),
             "hours": round((time.time() - self.t0) / 3600, 3),
             "queue_hours_not_counted": round(self.paused / 3600, 3)}))
         return reason
@@ -600,8 +637,14 @@ def main(argv=None):
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--n", type=int, required=True, help="sequence length")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--hours", type=float, default=2, help="campaign wall-clock, agent calls included, queue excluded")
-    p.add_argument("--node-hours", type=float, default=24, help="most node-hours the jobs may commit in all")
+    p.add_argument("--hours", type=float,
+                   help="campaign wall-clock, agent calls included, queue excluded; default 2, or none with --usd-budget")
+    p.add_argument("--node-hours", type=float,
+                   help="most node-hours the jobs may commit in all; default 24, or none with --usd-budget")
+    p.add_argument("--usd-budget", type=float,
+                   help="end the campaign when the agent's calls have cost this many USD (API prices, as Claude Code "
+                        "reports them; each call is capped at what is left). The agent cannot stop it, and it does "
+                        "not end when idle; spend.csv logs every call's cost")
     p.add_argument("--gpu-hours", type=float,
                    help="most GPU-hours the jobs may commit in all (a GPU node-hour is 4 H100- or 8 B200-hours); "
                         "on top of --node-hours")
@@ -614,7 +657,7 @@ def main(argv=None):
                    help="who pays for the agent's calls: the claude.ai subscription (a `claude setup-token` token "
                         "in ~/.config/aobench/claude-oauth-token), or the repository's .env (API key or gateway)")
     p.add_argument("--call-timeout", type=float, default=3600, help="seconds per agent call")
-    p.add_argument("--max-calls", type=int, default=200)
+    p.add_argument("--max-calls", type=int, default=200, help="most agent calls; none with --usd-budget")
     p.add_argument("--no-reference", action="store_true", help="do not give the best known sequence")
     p.add_argument("--keep-going", action="store_true",
                    help="do not end the campaign at the target: run until the clock, the budget or the agent stops it")
@@ -647,12 +690,18 @@ def main(argv=None):
     executor = trillium.from_args(a) if a.slurm else trillium.Local(a.agent == "claude", a.cores)
     if not a.slurm:
         a.max_nodes = 1
+    unlimited = float("inf") if a.usd_budget is not None else None
+    a.hours = a.hours if a.hours is not None else unlimited or 2
+    a.node_hours = a.node_hours if a.node_hours is not None else unlimited or 24
+    if a.usd_budget is not None:
+        a.max_calls = 10**6
     c = LabsCampaign(a.n, a.seed, a.out, a.agent, a.model, a.effort, a.hours, a.node_hours, a.max_nodes,
                      a.call_timeout, a.max_calls, not a.no_reference, executor)
     c.billing = a.billing
     c.stop_at_target = not a.keep_going
     c.gpu_budget = a.gpu_hours
     c.resume_note = a.resume_note
+    c.usd_budget = a.usd_budget
     if a.carry:
         if not (a.carry / "work").is_dir():
             p.error(f"--carry: {a.carry} has no work/ folder")
