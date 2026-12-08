@@ -82,11 +82,11 @@ top 5% random search already arrives in 11 to 34 experiments on most of these po
 method's initial design finds it by luck (`--top` shows this). (c) A t-SNE of the agent's
 decision-log windows over the same four tasks (`aobench.reasoning_embed`), turned so the
 optimization cloud sits left (t-SNE's orientation is arbitrary). The black-box cloud is labelled
-Optimization and each grey-box cluster by its task. One grey-box MOF decision (`mat_5`,
-run-af99abd5adff, block 2) is traced across it as observe, reason and design, each step quoted
-verbatim (window ids in `CHAIN`): the first two sit in the MOF cluster, the design in the
-optimization cloud. Under it, one black-box sentence from the optimization cloud's edge is
-quoted verbatim (`mix_1`, window id in `BLACK_QUOTE`); the two headings beside the map are the
+Optimization and each grey-box cluster by its task. Three decisions are traced across it as observe, reason and design,
+each step quoted verbatim (window ids in `CHAINS`): a black-box MOF decision (run-9bffbc859e4f,
+block 2) stays in the optimization cloud; in a grey-box MOF decision (run-af99abd5adff, block 2)
+and a grey-box Mixtures decision (run-71d1961805fb, block 4) the first two steps sit in the
+task's cluster and the design in the optimization cloud. The two headings beside the map are the
 panel's legend. The results the bars read live in `benchmark/graybox/`, and the pool labels
 used for the cut are in `benchmark/graybox/pool/` (offline scoring only; no agent sees them).
 The t-SNE table, `benchmark/runs/reasoning_embed/decisions_4tasks_w128_s64/windows.csv`, is not

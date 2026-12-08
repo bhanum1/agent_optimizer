@@ -3,7 +3,7 @@
   python -m aobench.fig4_paper --out benchmark/figures/fig4/fig4_paper
 
 House style (phdstyle), except that this figure is mostly text: panel a is a cartoon and panel c
-is read through its labels and one quoted decision, so both carry text the other figures would
+is read through its labels and three quoted decisions, so both carry text the other figures would
 not. Black box is the secondary (teal) and grey box the primary (violet) in every panel: the
 cartoon's cards, the bars and the embedding's points.
 
@@ -14,16 +14,16 @@ cartoon's cards, the bars and the embedding's points.
 (c) t-SNE of the agent's decision-log windows over four tasks (aobench.reasoning_embed). The
     black-box runs of every task share one cloud, labelled Optimization: their reasoning is about
     the optimizer, the same on every task. The grey-box runs split off into one cluster per task,
-    labelled by task: their reasoning is about the domain. One grey-box MOF decision is traced
-    across the map as observe, reason and design, quoted verbatim beside it: the first two steps
-    sit in the MOF cluster, the design in the optimization cloud. One black-box sentence, from a
-    Mixtures run, is quoted under it. The two headings on the right are the panel's legend.
+    labelled by task: their reasoning is about the domain. Three decisions are traced across the
+    map as observe, reason and design, quoted verbatim beside it: a black-box MOF decision stays
+    in the optimization cloud; in a grey-box MOF and a grey-box Mixtures decision the first two
+    steps sit in the task's cluster and the design moves into the optimization cloud. The two
+    headings on the right are the panel's legend.
 """
 from __future__ import annotations
 
 import argparse
 import csv
-import itertools
 import textwrap
 from pathlib import Path
 
@@ -47,7 +47,7 @@ F = phdstyle.palette["fonts"]
 SIZE, LABEL = F["size"], F["label_size"]
 BOLD = dict(fontweight="bold")
 TASK_NAMES = {"mix_1": "Mixtures", "mat_5": "MOFs", "sup": "Superconductors", "rct_1": "Reactions"}
-W, H = phdstyle.figsize("double", 1)[0], 5.35  # inches; the axes below are placed in inches
+W, H = phdstyle.figsize("double", 1)[0], 6.45  # inches; the axes below are placed in inches
 
 
 def tint(colour: str, f: float) -> str:
@@ -139,20 +139,42 @@ def bars(ax, data):
 
 # ---------------------------------------------------------------- c: the embedding
 # t-SNE's orientation is arbitrary. Turned by this much, the optimization cloud sits left and the
-# MOF cluster on its right, so the chain runs right to left, with its text beside it.
+# MOF cluster on its right, with the decisions' text beside it.
 ROTATE = 65.0
-# One grey-box decision on MOFs (run-af99abd5adff, block 2 of decisions.md), as observe, reason and
-# design: (window id, step, excerpt, verbatim, cut with "…"). The first two windows sit in the MOF
-# cluster and the design window in the optimization cloud: the chemistry picks the question, the
-# optimizer answers it.
-CHAIN = [
-    ("288", "Observe", "The prior region (Df 3.3–5, Di 4.5–7) produced the best point … and 3 of the top 4."),
-    ("286", "Reason", ("Can a surrogate built from geometry and chemistry features find MOFs that beat the "
-                       "incumbent …?")),
-    ("294", "Design", "a numpy/scipy GP (Matern-5/2 …) on the 23-feature domain subset."),
-]
-# One black-box sentence, from the right edge of the shared cloud: (window id, excerpt, verbatim).
-BLACK_QUOTE = ("740", "Ridge is comparable but has no uncertainty, so I keep the GP.")
+# Three decisions, each as observe, reason and design: (window id, step, excerpt, verbatim, cut
+# with "…"), keyed by grey box. Black box, MOFs (run-9bffbc859e4f, block 2): every step stays in
+# the shared optimization cloud. Grey box, MOFs (run-af99abd5adff, block 2) and Mixtures
+# (run-71d1961805fb, block 4): the observation and the question sit in the task's cluster and the
+# design moves into the optimization cloud, as the chemistry picks the question and the optimizer
+# answers it.
+CHAINS = {
+    False: [("One MOF decision", [
+        ("89", "Observe", ("In rank-normal/PCA feature space, y correlates with PC1 (Spearman -0.67, p=0.001) and "
+                           "PC0 (+0.41).")),
+        ("87", "Reason", ("Can a reduced-feature surrogate (linear trend + local GP in PC space) find candidates "
+                          "better than the outlying incumbent …?")),
+        ("93", "Design", "pool GP-EI on transformed PCs with a TuRBO-like trust region around the incumbent."),
+    ])],
+    True: [("One MOF decision", [
+        ("288", "Observe", "The prior region (Df 3.3–5, Di 4.5–7) produced the best point … and 3 of the top 4."),
+        ("286", "Reason", ("Can a surrogate built from geometry and chemistry features find MOFs that beat the "
+                           "incumbent …?")),
+        ("294", "Design", "a numpy/scipy GP (Matern-5/2 …) on the 23-feature domain subset."),
+    ]), ("One Mixtures decision", [
+        ("1035", "Observe", ("I extended the literature pure-viscosity table …: amines (diethylamine 0.32, "
+                             "propylamines 0.36), C5/C6 esters …")),
+        ("1030", "Reason", ("Can a model-guided search with the literature prior, extended to most components, "
+                            "find pool entries below 0.434 cP?")),
+        ("1041", "Design", ("xi 0, because the incumbent margin matters and EI already explores through the "
+                            "posterior sd.")),
+    ])],
+}
+# Where each step's number sits from its point, in points, clear of the arrows and the other numbers.
+BADGE_AT = {"89": (0, 10), "87": (-10, 0), "93": (9, -7), "288": (10, -2), "286": (-2, 10), "294": (0, 10),
+            "1035": (10, 4), "1030": (-10, 2), "1041": (9, 5)}
+# Each arrow bends this way, keyed by the window it leaves; the black-box chain doubles back on
+# itself, so its legs bend the other way, around the Optimization label instead of across each other.
+BEND = {"89": 0.3, "87": 0.3}
 HEADINGS = {False: "Black box: domain-agnostic reasoning", True: "Grey box: domain-specific reasoning"}
 
 
@@ -181,6 +203,7 @@ def embedding(frame, ax, table: Path):
     grey = np.array([r["condition"] == "domain-context" for r in rows])
     ax.scatter(*xy[~grey].T, s=2.2, color=BLACK, alpha=0.5, lw=0, zorder=2, rasterized=True)
     ax.scatter(*xy[grey].T, s=2.2, color=GREY, alpha=0.5, lw=0, zorder=3, rasterized=True)
+    ax.margins(0.01)  # the region labels sit outside the points, so no padding is needed for them
     ax.set_aspect("equal", adjustable="box", anchor="W")
     ax.set_axis_off()
     ax.apply_aspect()
@@ -198,64 +221,59 @@ def embedding(frame, ax, table: Path):
         ax.text(np.median(pts[:, 0]), lo - 3 if below else hi + 3, name, ha="center",
                 va="top" if below else "bottom", fontsize=LABEL, zorder=8, path_effects=halo, **BOLD)
 
-    # The decision on the map: its windows as dots joined by arrows, each numbered beside its dot
-    # (the first two are too close for the numbers to sit on them).
-    steps = [xy[by_id[wid]] for wid, *_ in CHAIN]
-    for p0, p1 in itertools.pairwise(steps):
-        ax.add_patch(FancyArrowPatch(tuple(p0), tuple(p1), arrowstyle="-|>", mutation_scale=6, color=GREY,
-                                     lw=1.0, shrinkA=3, shrinkB=3, connectionstyle="arc3,rad=-0.25", zorder=6))
-    for n, (p, off) in enumerate(zip(steps, [(10, -2), (-2, 10), (0, 10)]), 1):
-        ax.plot(*p, "o", ms=3.5, color=GREY, mec="white", mew=0.6, zorder=7)
-        ax.annotate(str(n), tuple(p), xytext=off, textcoords="offset points", ha="center", va="center",
-                    fontsize=SIZE - 1, zorder=8,
-                    bbox={"boxstyle": "circle,pad=0.18", "fc": "white", "ec": GREY, "lw": 0.9})
+    # The decisions on the map: their windows as dots joined by arrows, each numbered beside its dot.
+    for gb, chains in CHAINS.items():
+        col = GREY if gb else BLACK
+        for _, chain in chains:
+            steps = [xy[by_id[wid]] for wid, *_ in chain]
+            for (wid, *_), p0, p1 in zip(chain, steps, steps[1:]):
+                ax.add_patch(FancyArrowPatch(tuple(p0), tuple(p1), arrowstyle="-|>", mutation_scale=6, color=col,
+                                             lw=1.0, shrinkA=3, shrinkB=3, zorder=6,
+                                             connectionstyle=f"arc3,rad={BEND.get(wid, -0.25)}"))
+            for n, ((wid, *_), p) in enumerate(zip(chain, steps), 1):
+                ax.plot(*p, "o", ms=3.5, color=col, mec="white", mew=0.6, zorder=7)
+                ax.annotate(str(n), tuple(p), xytext=BADGE_AT[wid], textcoords="offset points", ha="center",
+                            va="center", fontsize=SIZE - 1, zorder=8,
+                            bbox={"boxstyle": "circle,pad=0.18", "fc": "white", "ec": col, "lw": 0.9})
 
+    # Beside the map, black box above grey box: each heading (with its dot, the panel's legend), then
+    # its decisions step by step. Parts are placed by their depth below the block's top.
     fh = frame.get_ylim()[1]
-    fig = frame.figure
-    renderer, dpi = fig.canvas.get_renderer(), fig.dpi  # type: ignore[attr-defined]
+    renderer, dpi = frame.figure.canvas.get_renderer(), frame.figure.dpi  # type: ignore[attr-defined]
     x = ax.get_position().x1 * W + 0.25
-    wrap = int(min(W - x - 0.25, 3.2) / 0.055)  # a column of text, not a line across the page
-
-    def heading(gb):
-        """A condition's dot and heading, which together are the panel's legend."""
-        t = frame.text(x + 0.12, 0, HEADINGS[gb], ha="left", va="top", fontsize=LABEL, **BOLD)
-        (dot,) = frame.plot([x + 0.04], [0], "o", ms=4.5, color=GREY if gb else BLACK, clip_on=False)
-        return [(t, 0.0, 0.12), (dot, 0.065, 0.04)]
+    wrap = int(min(W - x - 0.15, 3.9) / 0.055)  # a column of text, not a line across the page
 
     def height(text):
         return text.get_window_extent(renderer).height / dpi
 
-    # Grey box: the decision's steps, level with its first point where they fit.
-    grey_parts = heading(True)
-    grey_parts.append((frame.text(x, 0, "One MOF decision, step by step", ha="left", va="top", **BOLD),
-                       0.2, 0.0))
-    dy = 0.38
-    for n, (_, step, quote) in enumerate(CHAIN, 1):
-        body = frame.text(x + 0.17, 0, _quote(step, quote, wrap), ha="left", va="top", style="italic",
-                          linespacing=1.2)
-        grey_parts += [(body, dy, 0.17), (n, dy + 0.055, 0.06)]
-        dy += height(body) + 0.07
-    grey_h = dy - 0.07
-    # Black box: one sentence from the shared cloud, its point ringed and joined to it.
-    i = by_id[BLACK_QUOTE[0]]
-    ax.plot(*xy[i], "o", ms=4.2, mfc="white", mec=BLACK, mew=1.0, zorder=6)
-    body = frame.text(x, 0, _quote(TASK_NAMES[rows[i]["task"]], BLACK_QUOTE[1], wrap), ha="left", va="top",
-                      style="italic", linespacing=1.2)
-    ax.annotate("", xy=tuple(xy[i]), xytext=(0.0, 0.5), textcoords=body,
-                arrowprops={"arrowstyle": "-", "color": BLACK, "lw": 0.6, "shrinkA": 2, "shrinkB": 2.5})
-    black_parts = [*heading(False), (body, 0.2, 0.0)]
-    black_h = 0.2 + height(body)
+    blocks = []
+    for gb, chains in CHAINS.items():
+        col = GREY if gb else BLACK
+        t = frame.text(x + 0.12, 0, HEADINGS[gb], ha="left", va="top", fontsize=LABEL, **BOLD)
+        (dot,) = frame.plot([x + 0.04], [0], "o", ms=4.5, color=col, clip_on=False)
+        parts, d = [(t, 0.0, 0.12), (dot, 0.065, 0.04)], 0.22
+        for title, chain in chains:
+            parts.append((frame.text(x, 0, title, ha="left", va="top", **BOLD), d, 0.0))
+            d += 0.17
+            for n, (_, step, quote) in enumerate(chain, 1):
+                body = frame.text(x + 0.17, 0, _quote(step, quote, wrap), ha="left", va="top", style="italic",
+                                  linespacing=1.2)
+                parts += [(body, d, 0.17), ((n, col), d + 0.055, 0.06)]
+                d += height(body) + 0.06
+            d += 0.06
+        blocks.append((parts, d - 0.12))
 
-    top = min(max(ax.transData.transform(steps[0])[1] / dpi + grey_h / 2, grey_h + black_h + 0.4), fh)
-    low = min(ax.transData.transform(xy[i])[1] / dpi + black_h / 2, top - grey_h - 0.3)
-    for parts, y in ((grey_parts, top), (black_parts, max(low, black_h + 0.02))):
+    gap = 0.3
+    y = (fh + sum(h for _, h in blocks) + gap) / 2
+    for parts, h in blocks:
         for art, d, dx in parts:
-            if isinstance(art, int):
-                _badge(frame, x + dx, y - d, art, GREY)
+            if isinstance(art, tuple):
+                _badge(frame, x + dx, y - d, *art)
             elif isinstance(art, Line2D):
                 art.set_data([x + dx], [y - d])
             else:
                 art.set_position((x + dx, y - d))
+        y -= h + gap
 
 
 def main(argv=None):
@@ -274,14 +292,14 @@ def main(argv=None):
 
     # Row 1: the cartoon beside the bars, their tops level; row 2: the embedding, the decision's
     # steps beside it.
-    top, wa, ha = 5.1, 3.85, 1.62
+    top, wa, ha = 6.2, 3.85, 1.62
     axa = inches(0.02, top - ha, wa, ha)
     axb = inches(4.85, top - 1.45, W - 4.9, 1.45)
-    hc = 3.1
+    hc = 4.2
     frame = inches(0, 0, W, hc)
     frame.set(xlim=(0, W), ylim=(0, hc))
     frame.set_axis_off()
-    axc = inches(0.3, 0.02, 3.3, hc - 0.32)
+    axc = inches(0.15, 0.22, 4.2, hc - 0.5)
 
     cartoon(axa, wa, ha)
     data, _ = fig4a.collect(a.results, a.pool)
