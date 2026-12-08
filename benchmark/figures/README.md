@@ -50,13 +50,16 @@ ratios over the 30 task-seed instances). SMAC and Shiwa are left out: CMA-ES bea
 .venv/bin/python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh --seeds 5 --out benchmark/figures/fig2
 ```
 
-`fig3/` is Figure 3 of the paper (`aobench.fig3_paper`): (a) every key decision's %
+`fig3/` is Figure 3 of the paper (`aobench.fig3_paper`), in the house style (Helvetica, one
+legend row above the panels), as SVG, PDF and PNG: (a) every key decision's %
 reduction in regret AUC against its counterfactual (`aobench.decision_auc`), one violin per
-planner; (b) one Opus xhigh decision (`few_evals_10d` seed 1, evaluation 120): the campaign's
+planner, with its median; (b) one Opus xhigh decision (`few_evals_10d` seed 1, evaluation 120): the campaign's
 regret with the decision's counterfactual and the best baseline, and its reasoning condensed
 from `decisions.md`; (c) the share of Opus high's evaluations in each optimizer family, by the
-budget it was told (`aobench.families`); (d) Opus high's scaled regret against the fraction of
-the full budget spent, one curve per budget (`aobench.fig3d`). A counterfactual rewinds the
+budget it was told (`aobench.families`), the families named on the right axis; (d) Opus high's scaled regret against the fraction of
+the full budget spent, one curve per budget, keyed by a colour bar, with the baselines'
+full-budget finals as dots (`aobench.fig3d`). The task (a 10-D sphere, 1% noise, 300
+evaluations) is for the caption. A counterfactual rewinds the
 campaign to the decision, replaying its noise draws, and runs the optimizer it replaced on to
 the end of the budget (`aobench.counterfactual`). It reads the AUC tables in
 `benchmark/runs/counterfactual_merged` and `benchmark/runs/counterfactual_xhigh`. To redraw:
