@@ -41,8 +41,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import phdstyle  # noqa: E402
 from matplotlib.cm import ScalarMappable  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, Normalize  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, Normalize, to_hex, to_rgb  # noqa: E402
 from matplotlib.gridspec import GridSpec  # noqa: E402
 
 from .figures import METHODS, STYLE, WIDTH, load  # noqa: E402
@@ -79,14 +80,11 @@ ONLY_CD: list[str] = []  # in panels c and d, not b
 METHODS_C = OPTIMIZERS + ONLY_CD + [m for m in PLANNERS if m != "agent"] + ["sobol", "agent"]
 AGENT = METHODS["agent"][1]
 EXTRA: list[str] = []  # other agent runs, drawn in panels c and d beside the agent (--extra)
-AGENT_TINT = "#F4EDF7"
-BAR = "#9AA3AD"
-BAR_WORST = "#4A525A"
+INK, GRID, REF = phdstyle.neutral["text"], phdstyle.neutral["grid"], phdstyle.neutral["reference"]
 # One scale for panels a and b: both show orders of magnitude above the best value, so a colour
-# means the same number of decades in either panel. It runs light and warm (at the best) to dark
-# (far behind), truncated so neither end is paper-white or ink-black; perceptually uniform, and
-# it survives greyscale printing.
-SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("magma_r")(np.linspace(0.10, 0.90, 256)))
+# means the same number of decades in either panel. It is the house sequential map, light (at the
+# best) to dark (far behind), truncated so the best end is not paper-white.
+SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("phd_sequential")(np.linspace(0.12, 1.0, 256)))
 LOSS_CMAP = SCALE
 LOSS_NORM = Normalize(0, 10)
 # Panel b: this method was the best on this task. The bottom of the scale, so a win is drawn
@@ -118,7 +116,7 @@ def noise_inset(ax, task, box=(0.58, 0.15, 0.38, 0.26)):
     seen = np.array([task.evaluate(x0 + s * u).y for s in t]) - task.f_opt
     ins = ax.inset_axes(list(box))
     ins.set_facecolor("white")
-    ins.plot(t, seen / true[0] - 1, ".", ms=1.6, color="0.45")
+    ins.plot(t, seen / true[0] - 1, ".", ms=1.6, color=phdstyle.secondary)
     ins.plot(t, true / true[0] - 1, "-", lw=0.9, color=AGENT)
     ins.set_xticks([])
     ins.set_yticks([])
@@ -140,14 +138,14 @@ def panel_a(fig, gs):
         lo, hi = np.percentile(z, [1, 99.5])
         ax.imshow(z, origin="lower", extent=(-5, 5, -5, 5), cmap=SCALE, vmin=lo, vmax=hi,
                   interpolation="nearest", rasterized=True)
-        ax.plot(xo[0], xo[1], marker="*", ms=7, mfc="white", mec="black", mew=0.5)
+        ax.plot(xo[0], xo[1], marker="*", ms=7, mfc="white", mec=INK, mew=0.5)
         if t in ("ill_conditioned_noisy", "few_evals_10d"):
             noise_inset(ax, task)
         spec = SPECS[t]
         name = SHORT[t].replace(", low budget", ",\nlow budget") if len(SHORT[t]) > 18 else SHORT[t]
         ax.set_title(f"$\\mathbf{{{k + 1}}}$  {name}", pad=9, fontsize=7.5, linespacing=1.0)
         ax.text(0.5, 1.015, LANDSCAPE[t], transform=ax.transAxes, ha="center", va="bottom",
-                fontsize=6, color="0.3")
+                fontsize=6, color=INK)
         ax.set_xticks([])
         ax.set_yticks([])
         for s in ax.spines.values():
@@ -193,12 +191,10 @@ def panel_b(fig, gs, loss):
             err = loss[m].std(1, ddof=1) / np.sqrt(loss[m].shape[1])  # s.e. over seeds
             agent = m == "agent"
             colours = LOSS_CMAP(LOSS_NORM(v))
-            if agent:
-                ax.set_facecolor(AGENT_TINT)
             ax.bar(x, v, width=0.72, color=colours, zorder=2)
             best = v < 0.15  # best, or within a rounding of it: a stub, so the win is visible
             ax.bar(x[best], np.full(best.sum(), 0.45), width=0.72, color=BEST, zorder=3)
-            ax.errorbar(x, v, yerr=err, fmt="none", ecolor="0.25", elinewidth=0.6, capsize=1.3,
+            ax.errorbar(x, v, yerr=err, fmt="none", ecolor=INK, elinewidth=0.6, capsize=1.3,
                         capthick=0.5, zorder=4, clip_on=False)
             ax.set_ylim(0, YMAX)
             ax.set_xlim(0.4, len(TASKS) + 0.6)
@@ -207,14 +203,14 @@ def panel_b(fig, gs, loss):
             ax.tick_params(length=0, pad=1.5, labelsize=6)
             if c not in (0, lc):  # y tick labels on each block's first column only
                 ax.set_yticklabels([])
-            ax.grid(axis="y", lw=0.3, color="0.85", zorder=0)
+            ax.grid(axis="y", lw=0.3, color=GRID, zorder=0)
             ax.spines["left"].set_visible(False)
             ax.spines["bottom"].set_linewidth(0.5)
-            colour = AGENT if agent else "black"
+            colour = AGENT if agent else INK
             ax.set_title(KIND.get(m, METHODS[m][0]), fontsize=7.5, pad=11, color=colour,
                          fontweight="bold" if agent else "normal")
             ax.text(0.5, 1.02, f"({SUBTITLE.get(m, METHODS[m][0])})", transform=ax.transAxes,
-                    ha="center", va="bottom", fontsize=5.5, color=AGENT if agent else "0.3")
+                    ha="center", va="bottom", fontsize=5.5, color=AGENT if agent else INK)
     return axes
 
 
@@ -231,13 +227,13 @@ def panel_c(ax, loss):
     order = sorted(METHODS_C, key=mean.get)
     for y, m in enumerate(order):
         agent = m == "agent"
-        colour = AGENT if agent else (METHODS[m][1] if m in EXTRA else ("#D5D9DD" if m == "sobol" else BAR))
+        colour = METHODS[m][1]
         ax.barh(y, mean[m], height=0.66, color=colour, zorder=2)
-        ax.errorbar(mean[m], y, xerr=se[m], fmt="none", ecolor="0.25", elinewidth=0.7, capsize=1.6,
+        ax.errorbar(mean[m], y, xerr=se[m], fmt="none", ecolor=INK, elinewidth=0.7, capsize=1.6,
                     capthick=0.6, zorder=3)
         end = mean[m] + se[m]
         ax.text(end + 0.2, y, f"{mean[m]:.1f}", va="center", fontsize=6.5,
-                color=AGENT if agent else "0.25", fontweight="bold" if agent else "normal")
+                color=AGENT if agent else INK, fontweight="bold" if agent else "normal")
     labels = [METHODS[m][0] for m in order]
     ax.set_yticks(range(len(order)), labels)
     for lab, m in zip(ax.get_yticklabels(), order):
@@ -250,7 +246,7 @@ def panel_c(ax, loss):
     ax.set_xlim(0, 11)
     ax.set_xticks([0, 2, 4, 6, 8, 10])
     ax.tick_params(axis="y", length=0)
-    ax.grid(axis="x", lw=0.3, color="0.85", zorder=0)
+    ax.grid(axis="x", lw=0.3, color=GRID, zorder=0)
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("Final Log$_{10}$ Regret Ratio")
     return mean, se
@@ -268,12 +264,12 @@ def panel_c_spread(ax, loss, kind="box"):
     se = {m: v.std(ddof=1) / np.sqrt(len(TASKS)) for m, v in per_task.items()}
     order = sorted(METHODS_C, key=lambda m: per_task[m].max())
     data = [per_task[m] for m in order]
-    colours = [AGENT if m == "agent" else ("#D5D9DD" if m == "sobol" else BAR) for m in order]
+    colours = [METHODS[m][1] for m in order]
     ys = np.arange(len(order))
     if kind == "box":
         bp = ax.boxplot(data, positions=ys, vert=False, widths=0.6, whis=(0, 100), patch_artist=True,
                         showcaps=True, medianprops=dict(color="white", lw=1.2),
-                        whiskerprops=dict(color="0.35", lw=0.8), capprops=dict(color="0.35", lw=0.8))
+                        whiskerprops=dict(color=INK, lw=0.8), capprops=dict(color=INK, lw=0.8))
         for box, c in zip(bp["boxes"], colours):
             box.set(facecolor=c, edgecolor=c)
     else:
@@ -281,7 +277,7 @@ def panel_c_spread(ax, loss, kind="box"):
         for body, c in zip(vp["bodies"], colours):
             body.set(facecolor=c, edgecolor="none", alpha=1)
         for y, v in zip(ys, data):  # median tick and the range, so the worst task still reads
-            ax.plot([v.min(), v.max()], [y, y], color="0.25", lw=0.6, zorder=3)
+            ax.plot([v.min(), v.max()], [y, y], color=INK, lw=0.6, zorder=3)
             ax.plot([np.median(v)] * 2, [y - 0.18, y + 0.18], color="white", lw=1.4, zorder=4)
     ax.set_yticks(ys, [METHODS[m][0] for m in order])
     for lab, m in zip(ax.get_yticklabels(), order):
@@ -292,7 +288,7 @@ def panel_c_spread(ax, loss, kind="box"):
     ax.set_xlim(-0.5, YMAX)
     ax.set_xticks([0, 4, 8, 12])
     ax.tick_params(axis="y", length=0)
-    ax.grid(axis="x", lw=0.3, color="0.85", zorder=0)
+    ax.grid(axis="x", lw=0.3, color=GRID, zorder=0)
     ax.spines["left"].set_visible(False)
     ax.set_xlabel(r"Final Log$_{10}$ Regret Ratio per Task")
     return mean, se
@@ -345,7 +341,7 @@ def panel_d(ax, anytime):
     ax.set_ylim(0, 9.5)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0", "", "0.5", "", "1"])
     ax.set_yticks([0, 2, 4, 6, 8])
-    ax.grid(lw=0.3, color="0.88", zorder=0)
+    ax.grid(lw=0.3, color=GRID, zorder=0)
     ax.set_xlabel("Fraction of Budget")
     ax.set_ylabel(r"Log$_{10}$ Regret Ratio $\downarrow$")
     return {m: anytime[m].mean(1) for m in METHODS_C}
@@ -382,7 +378,7 @@ def panel_d_profile(ax, loss):
     ax.set_ylim(0, 1.02)
     ax.set_xticks([0, 2, 4, 6, 8, 10, 12, 14])
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", "", "0.5", "", "1"])
-    ax.grid(lw=0.3, color="0.88", zorder=0)
+    ax.grid(lw=0.3, color=GRID, zorder=0)
     ax.set_xlabel(r"Within $\tau$ Orders of Magnitude of the Best")
     ax.set_ylabel(f"Fraction of Instances ($n = {n}$) $\\uparrow$")
     return area
@@ -412,15 +408,15 @@ def colorbar(fig, rect, orientation, flip=False):
     if orientation == "vertical":  # the scale already puts the worst at the top
         x = rect[0] + rect[2] / 2
         fig.text(x, rect[1] + rect[3] + 0.006, worst, fontsize=6.5, va="bottom", ha="center",
-                 color="black")
-        fig.text(x, rect[1] - 0.006, best, fontsize=6.5, va="top", ha="center", color="black")
+                 color=INK)
+        fig.text(x, rect[1] - 0.006, best, fontsize=6.5, va="top", ha="center", color=INK)
     else:
         if flip:  # so the ramp runs the way the words read, worst on the left
             cb.ax.invert_xaxis()
         y = rect[1] + rect[3] / 2
-        fig.text(rect[0] - 0.008, y, worst, fontsize=6.5, va="center", ha="right", color="black")
+        fig.text(rect[0] - 0.008, y, worst, fontsize=6.5, va="center", ha="right", color=INK)
         fig.text(rect[0] + rect[2] + 0.008, y, best, fontsize=6.5, va="center", ha="left",
-                 color="black")
+                 color=INK)
     return cb
 
 
@@ -499,7 +495,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     # A dashed rule between the baselines and the planners, as tall as the two rows.
     gx = (box(axb[lc - 1])[1, 0] + box(axb[lc])[0, 0]) / 2
     fig.add_artist(plt.Line2D([gx, gx], [box(axb[nc])[0, 1], high], transform=fig.transFigure,
-                              ls=(0, (4, 3)), lw=0.7, color="0.5"))
+                              ls=(0, (4, 3)), lw=0.7, color=REF))
     fig.canvas.draw()
     # The shared key to panels a and b, in whichever of the tried places `cbar` names. It goes
     # under row b by default: the band there is the one empty strip in the figure, and the key
@@ -576,7 +572,8 @@ def main(argv=None):
     data = load([a.runs, a.agent], a.seeds)
     if a.agent_name:
         METHODS["agent"] = (a.agent_name,) + METHODS["agent"][1:]
-    shades = ["#C9A0D6", "#A55BBE", "#8E44AD"]
+    r, g, b = to_rgb(AGENT)
+    shades = [to_hex((f * r + 1 - f, f * g + 1 - f, f * b + 1 - f)) for f in (0.45, 0.7, 0.85)]  # agent tints
     for i, spec in enumerate(a.extra):
         key, name, folder = spec.split("=", 2)
         METHODS[key] = (name, shades[i % len(shades)], "-")

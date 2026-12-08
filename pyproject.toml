@@ -23,6 +23,8 @@ dependencies = [
 ]
 
 [tool.uv]
+# figures needs repo_guide over SSH; on Trillium sync with --no-group figures.
+default-groups = ["dev", "figures"]
 # Same optimizer versions as the skill's own constraints.
 constraint-dependencies = [
     "numpy==2.4.6",
@@ -39,6 +41,9 @@ constraint-dependencies = [
     "py-bobyqa==1.5.0",
 ]
 
+[tool.uv.sources]
+phdstyle = { git = "ssh://git@github.com/bhanum1/repo_guide.git", subdirectory = "style" }
+
 [tool.setuptools.packages.find]
 where = ["benchmark/src"]
 
@@ -48,4 +53,7 @@ dev = [
     "openai>=3.63.0",
     "tiktoken>=0.14.0",
     "umap-learn>=0.6.0",
+]
+figures = [
+    "phdstyle",
 ]

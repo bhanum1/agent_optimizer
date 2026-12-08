@@ -25,26 +25,33 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import phdstyle  # noqa: E402
 from scipy.stats import rankdata  # noqa: E402
 
 from .run import FLOOR  # noqa: E402
 from .tasks import SPECS  # noqa: E402
 
-# Display order, names and styles. Okabe-Ito colours (colour-blind safe); the two
-# selectors are dashed and the agent is drawn heavier.
+# Display order, names and styles. Colours from the house palette (phdstyle, "Violet & teal"):
+# the agent is the primary, then the planners and the baselines in the palette's order. Panel d
+# of Figure 2 draws eight methods besides Sobol, two more than the palette holds, so EXTRA_COLOURS
+# adds the two hues still distinct from all six (CIELAB dE >= 20 under normal vision and
+# simulated deuteranopia, protanopia and tritanopia, as the palette's own are). Sobol is the
+# random reference every method is measured against, so it is drawn as a reference mark.
+EXTRA_COLOURS = {"navy": "#1D3557", "ink": "#212121"}
+_C = phdstyle.colors
 METHODS = {
-    "sobol": ("Sobol", "#999999", "-"),
-    "lbfgsb": ("L-BFGS-B", "#E69F00", "-"),
-    "cobyla": ("COBYLA", "#56B4E9", "-"),
+    "sobol": ("Sobol", phdstyle.neutral["reference"], "-"),
+    "lbfgsb": ("L-BFGS-B", EXTRA_COLOURS["navy"], "-"),
+    "cobyla": ("COBYLA", EXTRA_COLOURS["ink"], "-"),
     "bobyqa": ("BOBYQA", "#999933", "-"),
-    "cma_es": ("CMA-ES", "#009E73", "-"),
+    "cma_es": ("CMA-ES", _C["blue"], "-"),
     "smac": ("SMAC", "#CC79A7", "-"),
-    "gpbo": ("GP-BO", "#D55E00", "-"),
+    "gpbo": ("GP-BO", _C["sage"], "-"),
     "shiwa": ("Shiwa", "#0072B2", "--"),
-    "ngopt": ("NGOpt", "#CC79A7", "-"),  # Nevergrad's default rule-based selector
-    "bandit": ("Bandit", "#000000", "--"),
-    "rldas": ("RL-DAS", "#0072B2", "-"),  # aobench.baselines.rldas, PPO policy on held-out BBOB
-    "agent": ("Agent", "#7B2D8E", "-"),
+    "ngopt": ("NGOpt", _C["teal"], "-"),  # Nevergrad's default rule-based selector
+    "bandit": ("Bandit", _C["amber"], "--"),
+    "rldas": ("RL-DAS", _C["raspberry"], "-"),  # aobench.baselines.rldas, PPO policy on held-out BBOB
+    "agent": ("Agent", phdstyle.primary, "-"),
     "hcma": ("HCMA (lq)", "#0072B2", "-"),
     "hcma_orig": ("HCMA (authors', no box)", "#9ED3F0", "-"),  # aobench.hcma_orig, as on BBOB
     "hcma_box": ("HCMA (authors')", "#0072B2", "-"),  # aobench.hcma_orig --box, kept in the box

@@ -1,6 +1,10 @@
 # Figures
 
-The benchmark's current figures, kept in git. Each folder has `regret` (mean log₁₀
+The paper's figures (2 to 4; Figure 1 is drawn elsewhere) and the supplementary benchmark
+figures, kept in git. Colours come from the house palette (`phdstyle`, "Violet & teal"; the
+`figures` dependency group), mapped to methods in `aobench.figures.METHODS`.
+
+Each supplementary folder has `regret` (mean log₁₀
 regret per task, ±1 standard error) and `rank` (average rank over tasks, with each
 task's rank behind it), as PDF and PNG.
 
@@ -18,14 +22,6 @@ compared on the same instances. To redraw them from the run folders:
 .venv/bin/python -m aobench.figures --runs benchmark/runs/main benchmark/runs/opus_high --out benchmark/figures/opus_high --seeds 5
 .venv/bin/python -m aobench.figures --runs benchmark/runs/main benchmark/runs/sonnet_medium --out benchmark/figures/sonnet_medium --seeds 3
 ```
-
-`counterfactual_ill_conditioned_noisy` is a one-off study of Opus high on
-`ill_conditioned_noisy`, seeds 0–5. At each block where the agent switched method or
-restarted, the campaign was replayed to that point and the optimizer it was using was
-run to the end of the budget instead. Each branch is a single noise draw, so
-differences under about two decades may be luck. "(approx.)" marks branches after the
-replay stopped matching the original run exactly. The script that made it is not in
-the repository.
 
 `fig2/` is Figure 2 of the paper, against seeds 0–4. The log₁₀ regret ratio is log₁₀ of
 a method's regret divided by the best method's on the same instance (0 = best). (a) A
@@ -54,20 +50,19 @@ ratios over the 30 task-seed instances). SMAC and Shiwa are left out: CMA-ES bea
 .venv/bin/python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh --seeds 5 --out benchmark/figures/fig2
 ```
 
-`fig3/` is Figure 3 of the paper: one campaign, Opus high on `few_evals_10d` seed 1 (a
-10-D sphere with 1% noise, 300 evaluations), chosen because the agent leads the best
-baseline from start to end. (a) The task, and the agent's two key decisions as one turn
-each of its loop: what it observed, what it inferred from that, and the optimizer it then
-designed (from its rationales), with what the decision bought; (b) regret against evaluations for
-the agent, the best baseline on that instance (Bandit), and one counterfactual per
-decision: what would have run had the agent not made it. A counterfactual rewinds the
-campaign to the decision, replaying its noise draws, and runs the agent's own previous
-optimizer on to the end of the budget (`aobench.counterfactual`). The branches live in
-`benchmark/runs/counterfactual`; the commands that make them are in the docstring of
-`aobench/fig3.py`. To redraw:
+`fig3/` is Figure 3 of the paper (`aobench.fig3_paper`): (a) every key decision's %
+reduction in regret AUC against its counterfactual (`aobench.decision_auc`), one violin per
+planner; (b) one Opus xhigh decision (`few_evals_10d` seed 1, evaluation 120): the campaign's
+regret with the decision's counterfactual and the best baseline, and its reasoning condensed
+from `decisions.md`; (c) the share of Opus high's evaluations in each optimizer family, by the
+budget it was told (`aobench.families`); (d) Opus high's scaled regret against the fraction of
+the full budget spent, one curve per budget (`aobench.fig3d`). A counterfactual rewinds the
+campaign to the decision, replaying its noise draws, and runs the optimizer it replaced on to
+the end of the budget (`aobench.counterfactual`). It reads the AUC tables in
+`benchmark/runs/counterfactual_merged` and `benchmark/runs/counterfactual_xhigh`. To redraw:
 
 ```bash
-.venv/bin/python -m aobench.fig3 --out benchmark/figures/fig3
+.venv/bin/python -m aobench.fig3_paper --out benchmark/figures/fig3/fig3_paper
 ```
 
 `fig4/` is Figure 4 of the paper: the same agent on real discovery pools, with and without
