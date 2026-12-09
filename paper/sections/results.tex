@@ -19,7 +19,7 @@ We hypothesized that an agent that analyses incoming data and designs optimizers
 
 To test this hypothesis, we constructed a benchmark of six tasks designed to induce failure in optimizers representative of four major families (Fig.~\ref{fig2}a): L-BFGS-B, a quasi-Newton method with finite-difference gradients\todo{cite: L-BFGS-B}; COBYLA, a derivative-free local method based on linear approximations\todo{cite: COBYLA}; CMA-ES, an evolution strategy\todo{cite: CMA-ES}; and Bayesian optimization with a Gaussian-process surrogate (GP-BO)\todo{cite: GP-BO}.
 The tasks are drawn from the BBOB suite\todo{cite: COCO/BBOB}, and each isolates a difficulty that defeats at least one baseline: ill-conditioning, evaluation noise, flat plateaus, a small evaluation budget or multimodality (Fig.~\ref{fig2}a; Methods).
-No baseline performs well on all six tasks (Fig.~\ref{fig2}b); L-BFGS-B, for instance, is the strongest baseline on the noise-free ellipsoid but finishes 13 orders of magnitude behind the best method when 1\% noise is introduced.
+No baseline performs well on all six tasks (Fig.~\ref{fig2}b); L-BFGS-B, for instance, is the strongest baseline on the ill-conditioned task but finishes 13 orders of magnitude behind the best method once 1\% noise is added to it.
 
 % DRAFT (Claude)
 We evaluated the four baselines, three adaptive methods that switch between optimizers during a campaign, and Cheapest Lunch, our agent, using Claude Opus 5.5 at reasoning effort xhigh.
