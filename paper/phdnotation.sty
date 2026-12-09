@@ -1,0 +1,13 @@
+% Shared notation for papers and thesis chapters. Source: repo_guide style/latex/.
+% Add a macro here when a symbol recurs across projects; copy this file into each paper.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{phdnotation}[2026-12-08]
+\RequirePackage{amsmath}
+\RequirePackage{siunitx}
+\sisetup{separate-uncertainty = true}
+
+% Units common in materials science.
+\DeclareSIUnit\atom{atom}
+\DeclareSIUnit\fu{f.u.}
+
+\endinput

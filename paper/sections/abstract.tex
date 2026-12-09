@@ -1,0 +1,32 @@
+\subsection{Key Contributions}
+
+\begin{enumerate}
+    \item \textbf{Adaptive search strategies for black-box optimization.}
+    Motivated by the No Free Lunch theorems, we introduce CheapestLunch, an agent powered by a pretrained LLMs that adapts its search strategy as objective evaluations accumulate.
+    We evaluate CheapestLunch with multiple pretrained LLMs under fixed and varying evaluation budgets on synthetic black-box functions and domain-specific tasks.
+    We select tasks to highlight differences in optimizer performance.
+    Each standalone optimizer ranks first among the standalone baselines on at least one task and performs poorly on at least one other.
+    Across the benchmark suite, CheapestLunch outperforms standalone numerical optimizers and alternative high-level strategists based on reinforcement learning, fixed rules, human-designed heuristics, and bandit algorithms.
+    
+    \item \textbf{Adaptation without optimization-specific training.}
+    CheapestLunch uses a pretrained LLM with frozen weights.
+    The agent adapts in context, using the problem description and the accumulating evaluation history to guide its decisions.
+    It requires no optimization-specific reinforcement learning, fine-tuning, or other post-training.
+
+    \item \textbf{Open-ended optimizer design.}
+    CheapestLunch starts with a library of optimizers and can also propose new variants or combinations.
+    The agent uses the problem structure and feedback from objective evaluations to decide when to revise its search strategy.
+
+    \item \textbf{Domain-informed control of the optimization process.}
+    The agent acts as a semantic controller and treats domain-specific optimization as a gray-box problem: the objective function remains accessible only through evaluations, while domain knowledge provides partial information about the problem's structure.
+    As a domain expert would, the agent interprets textual descriptions of the objective, decision variables, and constraints to guide its initial choices about how to represent the problem and search the feasible space.
+    As objective evaluations accumulate, it uses the observed results to reassess and, when warranted, revise those choices.
+        \item \textbf{LLM reasoning coupled with numerical optimization.}
+    When an LLM proposes candidates directly, it can overexploit regions around the best observed solutions and leave promising regions unexplored.
+    CheapestLunch uses the LLM to guide the search strategy and numerical optimivzers to generate candidates, combining the agent's reasoning with algorithmic mechanisms for exploration and exploitation within a fixed evaluation budget.
+
+    \item \textbf{A reusable skill for practical optimization.}
+    We package CheapestLunch as a reusable skill that users can add to compatible
+    OpenAI and Claude environments to solve their own black-box optimization
+    problems.
+\end{enumerate}

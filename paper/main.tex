@@ -1,0 +1,71 @@
+% Build: tectonic -X compile paper/main.tex
+\documentclass{article}
+
+% The NeurIPS 2026 template; the track and status are chosen in the options.
+\usepackage[main, final]{neurips_2026}
+% This copy of the template comments out the track notice, which leaves \@trackname undefined;
+% an empty one keeps the footer blank without editing the template.
+\makeatletter\providecommand{\@trackname}{}\makeatother
+
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{gensymb}
+\usepackage{makecell}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{pifont}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{etoc}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{array}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{phdcolors}
+\usepackage{phdnotation}
+
+\title{There Is No Free Lunch in Optimization, but AI Can Find a Cheaper One}
+
+\author{
+  Seyed Mohamad Moosavi$^{*1,2}$\\
+  \\
+  $^{1}$ Chemical Engineering \& Applied Chemistry, University of Toronto, Toronto, ON, Canada.\\
+  $^{2}$ Vector Institute for Artificial Intelligence, Canada \\
+  $^{*}$ Corresponding author: \texttt{mohamad.moosavi@utoronto.ca}. \\
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/intro}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/methods}
+\input{sections/availability}
+
+\clearpage
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\input{sections/acknowledgements}
+
+\newpage
+\appendix
+\input{sections/appendix}
+
+\end{document}
