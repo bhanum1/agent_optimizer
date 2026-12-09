@@ -19,8 +19,10 @@ log10 regret of all methods, the agent included).
     the planners (the agent, NGOpt, the UCB bandit and RL-DAS) on the right; a short stub
     marks a task the method was best on (loss under 0.15).
 (c) The spread of each method's loss over the six tasks (each task's loss its mean over
-    seeds), as a box with whiskers to the best and worst task, sorted by the worst task
-    (--panel-c bars gives the mean over tasks +/- one standard error instead).
+    seeds), as one dot per task on a line from the best to the worst task with a tick at the
+    mean, tied tasks nudged apart vertically, sorted by the worst task
+    (--panel-c box draws boxes with whiskers to the best and worst task, violin draws violins,
+    and bars gives the mean over tasks +/- one standard error).
 (d) Each method's loss against the fraction of the budget spent: at each fraction, its
     log10 regret minus the lowest of all methods' at that fraction, averaged over tasks
     and seeds, each method with a band of one standard error over tasks. (--panel-d profile
@@ -254,13 +256,31 @@ def panel_c(ax, loss):
     return mean, se
 
 
-PANEL_C = "box"  # bars (mean over tasks), box or violin (the spread of a method's per-task losses)
+PANEL_C = "dots"  # bars (mean over tasks), dots, box or violin (the spread of a method's per-task losses)
+TIE = 0.2  # panel c dots: tasks closer than this in loss are nudged apart vertically, so all six show
+NUDGE = 0.17  # vertical step between nudged dots, in rows
 
 
-def panel_c_spread(ax, loss, kind="box"):
+def _nudge(v):
+    """Vertical offsets for dots at losses v: each run of losses closer than TIE is spread
+    symmetrically about the row, so ties (several tasks at 0) do not hide each other."""
+    order = np.argsort(v)
+    off = np.zeros(len(v))
+    run = [order[0]]
+    for i in list(order[1:]) + [None]:
+        if i is not None and v[i] - v[run[-1]] < TIE:
+            run.append(i)
+            continue
+        off[run] = (np.arange(len(run)) - (len(run) - 1) / 2) * NUDGE
+        run = [i]
+    return off
+
+
+def panel_c_spread(ax, loss, kind="dots"):
     """The spread of each method's loss over the six tasks (each task's loss its mean over seeds), as
-    a box (whiskers to the best and worst task) or a violin, sorted by the worst task: every method
-    but the agent has a task it loses badly on."""
+    dots on a best-to-worst line with a tick at the mean, a box (whiskers to the best and worst task)
+    or a violin, sorted by the worst task: every method but the agent has a task it loses badly on.
+    Six points are too few for quartiles to say much, hence dots by default."""
     per_task = {m: loss[m].mean(1) for m in METHODS_C}
     mean = {m: v.mean() for m, v in per_task.items()}
     se = {m: v.std(ddof=1) / np.sqrt(len(TASKS)) for m, v in per_task.items()}
@@ -268,7 +288,12 @@ def panel_c_spread(ax, loss, kind="box"):
     data = [per_task[m] for m in order]
     colours = [METHODS[m][1] for m in order]
     ys = np.arange(len(order))
-    if kind == "box":
+    if kind == "dots":
+        for y, v, c in zip(ys, data, colours):
+            ax.plot([v.min(), v.max()], [y, y], color=c, lw=0.8, zorder=2)
+            ax.scatter(v, y + _nudge(v), s=9, color=c, edgecolor="white", linewidth=0.4, zorder=3)
+            ax.plot([v.mean()] * 2, [y - 0.3, y + 0.3], color=INK, lw=1.0, zorder=4)
+    elif kind == "box":
         bp = ax.boxplot(data, positions=ys, vert=False, widths=0.6, whis=(0, 100), patch_artist=True,
                         showcaps=True, medianprops=dict(color="white", lw=1.2),
                         whiskerprops=dict(color=INK, lw=0.8), capprops=dict(color=INK, lw=0.8))
@@ -561,8 +586,8 @@ def main(argv=None):
                    help="which curves in panel d get a standard-error band")
     p.add_argument("--panel-d", default=PANEL_D, choices=["profile", "anytime"],
                    help="panel d: performance profile of the final losses, or the loss against the budget spent")
-    p.add_argument("--panel-c", default=PANEL_C, choices=["bars", "box", "violin"],
-                   help="panel c: mean over tasks as bars, or the spread over tasks as boxes or violins")
+    p.add_argument("--panel-c", default=PANEL_C, choices=["bars", "dots", "box", "violin"],
+                   help="panel c: mean over tasks as bars, or the spread over tasks as dots, boxes or violins")
     a = p.parse_args(argv)
     PANEL_C = a.panel_c
     PANEL_D = a.panel_d

@@ -40,9 +40,10 @@ the baselines on the left and the planners (the agent, NGOpt, the UCB bandit and
 on the right, split by a dashed rule, and a task a method was best on drawn as a short stub
 in the optimum's colour; (c) with the agent (Opus 5.5, effort xhigh) and Opus 5.5 at effort high
 (`--extra`, a lighter violet, which also joins the best-method reference), the spread of each
-method's final ratio over the six tasks (each task's ratio its mean over seeds) as a box with
-whiskers to the best and worst task, sorted by the worst task (`--panel-c bars` gives the mean
-over tasks ± one standard error instead); (d) the ratio against the fraction of the budget spent, averaged over
+method's final ratio over the six tasks (each task's ratio its mean over seeds) as one dot per
+task on a line from the best to the worst task, with a tick at the mean and tied tasks nudged apart
+vertically, sorted by the worst task (`--panel-c box` and `violin` draw boxes or violins instead, and
+`--panel-c bars` the mean over tasks ± one standard error); (d) the ratio against the fraction of the budget spent, averaged over
 tasks and seeds, each method with a band of one standard error over tasks (`--bands agent`
 keeps only the agent's; `--panel-d profile` draws instead a performance profile of the final
 ratios over the 30 task-seed instances). SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. To redraw:
