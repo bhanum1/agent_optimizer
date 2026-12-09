@@ -193,7 +193,7 @@ def main(argv=None):
 
     axa = inches(0.55, 2.75, 1.75, 1.45)
     axb = inches(3.0, 2.75, W - 3.05, 1.45)
-    axc = [inches(0.55, 0.4, 2.8, 1.45), inches(3.75, 0.4, 2.8, 1.45)]
+    axc = [inches(1.05, 0.4, 2.5, 1.45), inches(3.95, 0.4, 2.6, 1.45)]
     cax = inches(6.85, 0.4, 0.1, 1.05)
 
     rnd = random_search(a.pool, a.random_seeds)
@@ -204,6 +204,9 @@ def main(argv=None):
         meta = json.load(f)
     for ax, meth in zip(axc, METHODS):
         batches(ax, a.data / "exploration", meth, meta)
+    # The three rows, named once on the left; the LLM optimizer's run shares them.
+    axc[0].set_yticks([0.5, 2.15, 3.35], ["Acquired MOFs", "Designed\noptimizers", "Method"])
+    axc[0].tick_params(axis="y", length=0)
     sm = plt.cm.ScalarMappable(norm=NORM, cmap=SCALE)
     cb = fig.colorbar(sm, cax=cax, ticks=[0, 50, 75, 100])
     cb.ax.set_yticklabels(["0%", "50%", "75%", "100%"])
