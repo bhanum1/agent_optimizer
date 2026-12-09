@@ -33,7 +33,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, PowerNorm, to_rgb  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle  # noqa: E402
 
@@ -47,9 +47,10 @@ INK, REF, GRID = phdstyle.neutral["text"], phdstyle.neutral["reference"], phdsty
 F = phdstyle.palette["fonts"]
 SIZE, LABEL = F["size"], F["label_size"]
 # Exploration in panel c: the house sequential map, light (a tight batch) to dark (a spread one),
-# truncated so a tight batch is not paper-white.
+# truncated so a tight batch is not paper-white. A square-law norm keeps the dark end for the
+# widest batches: the median batch (45%) sits in the light half rather than mid-scale.
 SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("phd_sequential")(np.linspace(0.08, 0.9, 256)))
-NORM = Normalize(0, 100)
+NORM = PowerNorm(2, 0, 100)
 W, H = phdstyle.figsize("double", 1)[0], 4.6  # inches; the axes below are placed in inches
 
 
@@ -131,7 +132,7 @@ def cost(ax, folder: Path):
 def _ink(rgba):
     """Black or white text, whichever reads on this fill."""
     r, g, b = rgba[:3]
-    return INK if 0.299 * r + 0.587 * g + 0.114 * b > 0.6 else "white"
+    return INK if 0.299 * r + 0.587 * g + 0.114 * b > 0.5 else "white"
 
 
 def batches(ax, folder: Path, meth: str, meta: dict):
@@ -153,7 +154,8 @@ def batches(ax, folder: Path, meth: str, meta: dict):
             fill = SCALE(NORM(float(b["mean_exploration_pct"])))
             ax.add_patch(Rectangle((x0, 1.55), x1 - x0, 1.2, fc=fill, ec="white", lw=0.8))
             # Wrapped to the block's width: a 12-evaluation block takes about seven characters.
-            label = "\n".join(textwrap.fill(b[k], max(6, int(0.6 * (x1 - x0))), break_on_hyphens=False)
+            label = "\n".join(textwrap.fill(b[k], max(6, int(0.6 * (x1 - x0))), break_on_hyphens=False,
+                                            break_long_words=False)
                               for k in ("display_label_line_1", "display_label_line_2"))
             ax.text((x0 + x1) / 2, 2.15, label, ha="center", va="center", fontsize=SIZE - 1.5, color=_ink(fill),
                     linespacing=1.05)
@@ -203,8 +205,8 @@ def main(argv=None):
     for ax, meth in zip(axc, METHODS):
         batches(ax, a.data / "exploration", meth, meta)
     sm = plt.cm.ScalarMappable(norm=NORM, cmap=SCALE)
-    cb = fig.colorbar(sm, cax=cax, ticks=[0, 50, 100])
-    cb.ax.set_yticklabels(["0%", "50%", "100%"])
+    cb = fig.colorbar(sm, cax=cax, ticks=[0, 50, 75, 100])
+    cb.ax.set_yticklabels(["0%", "50%", "75%", "100%"])
     cb.set_label("Batch exploration")
     cb.outline.set_visible(False)
 
