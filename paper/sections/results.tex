@@ -7,23 +7,18 @@
 %       --out benchmark/figures/fig2 --extra "opus_high=Opus, high=benchmark/runs/opus_high"
 % Task definitions: benchmark/src/aobench/tasks.py (SPECS).
 
-% DRAFT (Claude)
-The No Free Lunch theorems state that, averaged over all possible objective functions, no optimization algorithm outperforms any other~\cite{no_free_lunch}.
-For a specific problem, performance is instead determined by how well an algorithm's assumptions match the structure of the objective.
-Quasi-Newton methods converge rapidly on smooth, ill-conditioned landscapes but degrade when noise corrupts finite-difference gradient estimates; Gaussian-process surrogates locate the global optimum of rugged, low-dimensional landscapes but scale poorly with the number of observations.
-In practice, the structure of the objective is rarely known in advance, and an optimizer is typically selected before the campaign begins and applied unchanged until the evaluation budget is exhausted.
+The No Free Lunch theorem states that, averaged over all possible objective functions, no optimization algorithm outperforms any other~\cite{no_free_lunch}.
+For ay given problem, performance is instead determined by how well an algorithm's assumptions match the structure of the objective.
+Some methods may converge rapidly on smooth landscapes but degrade when noise corrupts gradient estimates. Gaussian-process surrogates locate the global optimum of rugged, low-dimensional landscapes but scale poorly with the number of observations and dimensions.
+The difficulty is that, in practice, the structure of the objective is rarely known in advance, and an optimizer is typically selected before the campaign begins and applied unchanged until the evaluation budget is exhausted.
 
-% DRAFT (Claude)
-Each evaluation, however, provides information about the objective that was unavailable when the optimizer was selected.
+However, each evaluation provides information about the objective that was unavailable when the optimizer was selected.
 A strategy that revises the optimizer as evaluations accumulate can therefore track the problem's structure, approaching what we term a cheapest lunch: convergence toward the most effective optimization strategy for the problem at hand.
-This does not contradict the No Free Lunch theorems, which concern performance averaged over all problems rather than adaptation within a single problem.
 Agents built on frontier large language models (LLMs) are well suited to this task\todo{cite: LLM agents}, as they can analyse large evaluation histories rapidly and implement new optimizers rather than select among a fixed set.
 We hypothesized that an agent that analyses incoming data and designs optimizers in response would avoid the failure modes of individual optimizers and thereby outperform each of them across a diverse set of tasks.
 
-% DRAFT (Claude)
 To test this hypothesis, we constructed a benchmark of six tasks designed to induce failure in optimizers representative of four major families (Fig.~\ref{fig2}a): L-BFGS-B, a quasi-Newton method with finite-difference gradients\todo{cite: L-BFGS-B}; COBYLA, a derivative-free local method based on linear approximations\todo{cite: COBYLA}; CMA-ES, an evolution strategy\todo{cite: CMA-ES}; and Bayesian optimization with a Gaussian-process surrogate (GP-BO)\todo{cite: GP-BO}.
-All tasks are drawn from the BBOB suite\todo{cite: COCO/BBOB}: a five-dimensional ellipsoid with condition number $10^6$; the same ellipsoid with 1\% multiplicative noise; a sphere with noise of the same magnitude as the signal; a step ellipsoid composed of flat plateaus; a ten-dimensional sphere with 1\% noise and a budget of 300 evaluations; and a two-dimensional Gallagher function with 101 peaks and a budget of 60 evaluations.
-The remaining four tasks have a budget of 1500 evaluations.
+The tasks are drawn from the BBOB suite\todo{cite: COCO/BBOB}, and each isolates a difficulty that defeats at least one baseline: ill-conditioning, evaluation noise, flat plateaus, a small evaluation budget or multimodality (Fig.~\ref{fig2}a; Methods).
 No baseline performs well on all six tasks (Fig.~\ref{fig2}b); L-BFGS-B, for instance, is the strongest baseline on the noise-free ellipsoid but finishes 13 orders of magnitude behind the best method when 1\% noise is introduced.
 
 % DRAFT (Claude)
