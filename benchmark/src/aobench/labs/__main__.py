@@ -17,23 +17,24 @@ from pathlib import Path
 from ..agent import sandbox
 from ..agent.claude import TOOLS, WEB_TOOLS, agent_command, subscription_token, final_event, transcript
 from . import __doc__ as DOC
-from . import SEEDS_2026, energy, merit_factor, record, trillium
+from . import SEEDS_2026, energy, front_refs, merit_factor, record, trillium
 from .brief import brief
 
 MAX_IDLE = 3  # calls in a row with nothing running and nothing submitted before the campaign stops
 STRAGGLE = 300  # seconds past the deadline before a job still running is cancelled
 COLLECT_SECONDS = 120  # how often running jobs' claims are read while the agent waits
+INF = float("inf")
 NAME = re.compile(r"[A-Za-z0-9_-]{1,40}")
 
-PROMPT = """You are running a search campaign on LABS, N = {n}. `BRIEF.md` is the whole contract: read it on \
+PROMPT = """You are running a search campaign on LABS, {title}. `BRIEF.md` is the whole contract: read it on \
 your first call, and again whenever you need it. Decide what to do next, write `agent/request.json`, \
 `agent/decision.md` and `agent/context.md`, and stop. The harness carries out the request and calls you again \
 when your wake condition is met.
 
 Status (call {call}, {now}):
 - {clock}
-- Node-hours: {used:.2f}{budget} committed{gpu}; at most {max_nodes} nodes at once.
-- Best verified energy: {best}{target}; best found by your jobs: {found}. Verified distinct sequences: {count}.
+- {compute}
+- {progress}
 {jobs}{feedback}"""
 
 
@@ -44,7 +45,7 @@ class Job:
     nodes: int
     minutes: int
     partition: str | None
-    n: int
+    n: int | tuple[int, int]  # the length, or a frontier campaign's lowest and highest
     local: Path
     id: str = ""
     out: str = ""
@@ -59,6 +60,8 @@ class Job:
     mismatched: int = 0
     best: int | None = None
     gpus: int = 0  # per node
+    cores: int = 0  # on this machine: the cores it was given (Slurm jobs have whole nodes)
+    improved: int = 0  # claims that lowered the best energy the jobs had found at their length
 
     @property
     def active(self) -> bool:
@@ -84,26 +87,35 @@ def variants(bits: str) -> set[str]:
 
 
 class LabsCampaign:
-    def __init__(self, n: int, seed: int, out: Path, agent: str, model: str | None, effort: str | None,
+    def __init__(self, lengths: list[int], seed: int, out: Path, agent: str, model: str | None, effort: str | None,
                  hours: float, node_hours: float, max_nodes: int, call_timeout: float, max_calls: int,
                  reference: bool, executor):
-        self.n, self.seed, self.hours = n, seed, hours
+        self.lengths, self.seed, self.hours = lengths, seed, hours
+        self.n = lengths[0] if len(lengths) == 1 else None  # None: a frontier campaign, every length at once
+        self.label = str(self.n) if self.n else f"{lengths[0]}-{lengths[-1]}"
         self.agent, self.model, self.effort = agent, model, effort
         self.billing = "subscription"  # who pays for the agent's calls: see main's --billing
         self.node_budget, self.max_nodes = node_hours, max_nodes
         self.call_timeout, self.max_calls, self.executor = call_timeout, max_calls, executor
-        self.ref = record(n) if reference else None
+        if self.n:
+            ref = record(self.n) if reference else None
+            self.refs = {self.n: ref} if ref else {}
+        else:
+            self.refs = front_refs(lengths) if reference else {}
+        self.ref = self.refs.get(self.n) if self.n else None
         # A proven optimum can only be matched; a literature best is beaten by the next energy down (E mod 4 is fixed).
         self.target = (self.ref["energy"] if self.ref.get("proven") else self.ref["energy"] - 4) if self.ref else None
-        self.logs = out / f"labs{n}" / f"seed_{seed}"
+        self.logs = out / f"labs{self.label}" / f"seed_{seed}"
         # An opaque name: the host path appears in the sandbox command line, which the agent can read.
-        name = hashlib.sha256(f"{out.resolve()}|labs{n}|{seed}".encode()).hexdigest()[:16]
+        name = hashlib.sha256(f"{out.resolve()}|labs{self.label}|{seed}".encode()).hexdigest()[:16]
         self.workspace = (out / "workspaces").resolve() / name
         self.jobs: list[Job] = []
         self.seen: set[str] = set()  # verified sequences
-        self.best: tuple[int, str] | None = None
-        self.found: int | None = None  # best energy the jobs found: the reference and its symmetric copies don't count
-        self.copies = variants(self.ref["bits"]) if self.ref else set()
+        self.bests: dict[int, tuple[int, str]] = {}  # per length: the best verified energy and sequence
+        # Per length, the best the jobs found: references, seeds and their symmetric copies don't count.
+        self.founds: dict[int, tuple[int, str]] = {}
+        self.copies = set().union(*(variants(r["bits"]) for r in self.refs.values()))
+        self.gains = 0  # claims that lowered a length's best found: wait()'s `improve`
         self.paused = 0.0  # seconds the campaign only waited on the queue: they do not count
         self.stop_at_target = True  # see main's --keep-going
         self.gpu_budget: float | None = None  # see main's --gpu-hours
@@ -112,7 +124,41 @@ class LabsCampaign:
         self.start: dict | None = None  # see main's --start: a sequence from an earlier campaign
         self.seeds: list[dict] = []  # see main's --seed-file: known sequences, of this length or others
         self.usd_budget: float | None = None  # see main's --usd-budget: the campaign ends when the calls cost this
+        self.usd_cap: float | None = None  # see main's --usd-cap: the same, but the agent is not told
         self.spent = 0.0  # USD the agent's calls have cost (API prices, from each call's result event)
+
+    @property
+    def best(self) -> tuple[int, str] | None:
+        return self.bests.get(self.n) if self.n else None
+
+    @property
+    def found(self) -> int | None:
+        return self.founds[self.n][0] if self.n in self.founds else None
+
+    @property
+    def job_n(self) -> int | tuple[int, int]:
+        return self.n or (self.lengths[0], self.lengths[-1])
+
+    @property
+    def local(self) -> bool:
+        return isinstance(self.executor, trillium.Local)
+
+    def front(self) -> tuple[list[dict], dict]:
+        """A frontier campaign's table, one row per length (the published record, if any, and the jobs' best),
+        and its counts."""
+        rows = []
+        for n in self.lengths:
+            ref, own = self.refs.get(n), self.founds.get(n)
+            rows.append({
+                "n": n, "published_energy": ref and ref["energy"],
+                "published_merit_factor": ref and round(merit_factor(n, ref["energy"]), 4),
+                "your_energy": own and own[0], "your_merit_factor": own and round(merit_factor(n, own[0]), 4),
+                "gain": ref["energy"] - own[0] if ref and own else None,
+                "your_hex": own and format(int(own[1], 2), "x")})
+        counts = {"lengths": len(rows), "published": len(self.refs),
+                  "beaten": [r["n"] for r in rows if r["gain"] is not None and r["gain"] > 0],
+                  "yours": len(self.founds), "yours_unpublished": sum(n not in self.refs for n in self.founds)}
+        return rows, counts
 
     # ---- setup ----------------------------------------------------------------------------------
     def prepare(self) -> None:
@@ -125,7 +171,7 @@ class LabsCampaign:
             (self.workspace / d).mkdir(parents=True)
         (self.workspace / "BRIEF.md").write_text(brief(self))
         with open(self.workspace / "results" / "ledger.csv", "w") as f:
-            f.write("seconds,job,energy,hex\n")
+            f.write("seconds,job,energy,hex\n" if self.n else "seconds,job,n,energy,hex\n")
         (self.workspace / "decisions.md").write_text("# Decisions\n\n")
         if self.carry:
             shutil.copytree(self.carry / "work", self.workspace / "work", dirs_exist_ok=True)
@@ -136,17 +182,17 @@ class LabsCampaign:
                 elif (self.carry / rel).is_file():
                     prev.mkdir(exist_ok=True)
                     shutil.copy2(self.carry / rel, prev / rel)
-        if self.ref:
-            self.verify("reference", [self.ref["bits"]])
+        if self.refs:
+            self.verify("reference", [r["bits"] for r in self.refs.values()])
         if self.start:
             self.verify("earlier", [self.start["bits"]])
         if self.seeds:
             with open(self.workspace / "results" / "seeds.csv", "w") as f:
                 f.write("n,energy,merit_factor,hex,source\n")
-                for r in sorted(self.seeds, key=lambda r: (abs(r["n"] - self.n), r["n"])):
+                for r in sorted(self.seeds, key=lambda r: (abs(r["n"] - (self.n or 0)), r["n"])):
                     src = r["source"].replace('"', "'")
                     f.write(f'{r["n"]},{r["energy"]},{merit_factor(r["n"], r["energy"]):.4f},{r["hex"]},"{src}"\n')
-            self.verify("seed", [r["bits"] for r in self.seeds if r["n"] == self.n])
+            self.verify("seed", [r["bits"] for r in self.seeds if r["n"] in self.lengths])
 
     def restore(self) -> int:
         """Take up a campaign whose harness stopped between calls, from its files: the call log, the job
@@ -175,14 +221,15 @@ class LabsCampaign:
         (self.workspace / "BRIEF.md").write_text(brief(self))
         with open(self.workspace / "results" / "ledger.csv") as f:
             for row in csv.DictReader(f):
-                bits = format(int(row["hex"], 16), f"0{self.n}b")
+                n = int(row.get("n") or self.n)
+                bits = format(int(row["hex"], 16), f"0{n}b")
                 e = int(row["energy"])
                 self.seen.add(bits)
-                if self.best is None or e < self.best[0]:
-                    self.best = (e, bits)
+                if n not in self.bests or e < self.bests[n][0]:
+                    self.bests[n] = (e, bits)
                 if row["job"] not in ("reference", "earlier", "seed") and bits not in self.copies \
-                        and (self.found is None or e < self.found):
-                    self.found = e
+                        and (n not in self.founds or e < self.founds[n][0]):
+                    self.founds[n] = (e, bits)
         now = time.time()
         with open(self.workspace / "results" / "jobs.csv") as f:
             rows = {row["name"]: row for row in csv.DictReader(f)}
@@ -194,10 +241,10 @@ class LabsCampaign:
                      "minutes_limit": int(rows[name]["minutes_limit"]), "partition": None, "claims_verified": 0,
                      "new_distinct": 0, "invalid_lines": 0, "claimed_energy_wrong": 0, "best_energy": None,
                      "ran_seconds": 0, "queued_seconds": 0}
-            job = Job(name, m["command"], m["nodes"], m["minutes_limit"], m["partition"], self.n, local,
+            job = Job(name, m["command"], m["nodes"], m["minutes_limit"], m["partition"], self.job_n, local,
                       id=m["id"], gpus=m.get("gpus_per_node", 0), claims=m["claims_verified"],
                       new=m["new_distinct"], invalid=m["invalid_lines"], mismatched=m["claimed_energy_wrong"],
-                      best=m["best_energy"])
+                      best=m["best_energy"], cores=m.get("cores", 0), improved=m.get("improved", 0))
             if isinstance(self.executor, trillium.Slurm):
                 job.out = f"{self.executor.dir(self, job)}/out"
             claims = local / "out" / "claims.csv"
@@ -215,7 +262,8 @@ class LabsCampaign:
             self.jobs.append(job)
         self.write_status()
         print(f"resumed at call {last + 1}: {len(self.jobs)} jobs ({sum(j.active for j in self.jobs)} active), "
-              f"best {self.best and self.best[0]}, {self.left() / 3600:.2f} h left", flush=True)
+              f"best {self.best and self.best[0]}, {len(self.founds)} lengths found, {self.left() / 3600:.2f} h left",
+              flush=True)
         return last + 1
 
     # ---- time -----------------------------------------------------------------------------------
@@ -251,11 +299,12 @@ class LabsCampaign:
             entry = {"call": number, **self.call(number, self.prompt(number, feedback))}
             request, feedback = self.carry_out(number)
             entry |= {"request": request, "feedback": feedback}
-            if request.get("stop") and self.usd_budget is None:
+            if request.get("stop") and self.usd_budget is None and self.n:
                 self.log(entry)
                 return self.finish("stopped by the agent", cancel=True)
             if request.get("stop"):
-                feedback.append("stop refused: this campaign ends only when its USD budget is spent.")
+                feedback.append("stop refused: this campaign ends only when its "
+                                + ("USD budget is spent." if self.usd_budget is not None else "time is up."))
             if any(j.active for j in self.jobs):
                 idle = 0
                 feedback += self.wait(request.get("wake") or {})
@@ -274,6 +323,8 @@ class LabsCampaign:
     def done(self) -> str | None:
         if self.usd_budget is not None and self.spent >= self.usd_budget - 0.01:
             return "budget"
+        if self.usd_cap is not None and self.spent >= self.usd_cap - 0.01:
+            return "usd cap"
         if self.stop_at_target and self.target is not None and self.found is not None and self.found <= self.target:
             return "target"
         if self.left() <= 0:
@@ -286,19 +337,42 @@ class LabsCampaign:
         jobs = ""
         if rows:
             jobs = "- Jobs (newest first; all are in results/jobs.csv):\n" + "".join(
-                f"  - {j.name}: {j.state.removeprefix('ENDED:')}, {j.nodes} node(s), {j.minutes} min limit, "
-                f"{j.claims} claims, {j.new} new, best {j.best}\n" for j in rows)
+                f"  - {j.name}: {j.state.removeprefix('ENDED:')}, "
+                + (f"{j.cores} cores" if self.local else f"{j.nodes} node(s)") + f", {j.minutes} min limit, "
+                f"{j.claims} claims, {j.new} new, "
+                + (f"best {j.best}" if self.n else f"lowered your best at a length {j.improved} times") + "\n"
+                for j in rows)
         notes = "".join(f"- {line}\n" for line in feedback)
+        if self.n:
+            progress = (f"Best verified energy: {self.best[0] if self.best else 'none'}"
+                        + (f" (target: E <= {self.target})" if self.target is not None else "")
+                        + f"; best found by your jobs: {self.found if self.found is not None else 'none'}. "
+                          f"Verified distinct sequences: {len(self.seen)}.")
+        else:
+            _, f = self.front()
+            progress = (f"Front (results/front.csv): your sequences beat the published record at {len(f['beaten'])} "
+                        f"of the {f['published']} lengths that have one; you have sequences at {f['yours']} of the "
+                        f"{f['lengths']} lengths ({f['yours_unpublished']} with no published record). Verified "
+                        f"distinct sequences: {len(self.seen)}.")
         return PROMPT.format(
-            n=self.n, call=number, now=datetime.now().isoformat(timespec="seconds"), clock=self.clock(),
-            used=self.committed(now),
-            budget=f" of {self.node_budget:g}" if self.node_budget != float("inf") else "", max_nodes=self.max_nodes,
-            gpu=(f"; GPU-hours: {self.gpu_hours(now):.2f} of {self.gpu_budget:g} committed"
-                 if self.gpu_budget is not None else ""),
-            best=self.best[0] if self.best else "none", count=len(self.seen),
-            found=self.found if self.found is not None else "none",
-            target=f" (target: E <= {self.target})" if self.target is not None else "", jobs=jobs,
+            title=f"N = {self.n}" if self.n else f"every N from {self.lengths[0]} to {self.lengths[-1]}",
+            call=number, now=datetime.now().isoformat(timespec="seconds"), clock=self.clock(),
+            compute=self.compute(now), progress=progress, jobs=jobs,
             feedback=("Since your last call:\n" + notes) if notes else "")
+
+    def compute(self, now: float) -> str:
+        """The prompt's line on compute: node-hours (when limited, or on a cluster) and this machine's cores."""
+        parts = []
+        if self.node_budget != INF or not self.local:
+            parts.append(f"Node-hours: {self.committed(now):.2f}"
+                         + (f" of {self.node_budget:g}" if self.node_budget != INF else "") + " committed"
+                         + (f"; GPU-hours: {self.gpu_hours(now):.2f} of {self.gpu_budget:g} committed"
+                            if self.gpu_budget is not None else "")
+                         + ("" if self.local else f"; at most {self.max_nodes} nodes at once") + ".")
+        if self.local:
+            parts.append(f"Cores: {sum(j.cores for j in self.jobs if j.active)} of {self.executor.cores} in use "
+                         f"by your jobs.")
+        return " ".join(parts)
 
     def clock(self) -> str:
         """The prompt's line on what is left: time, money, or both."""
@@ -318,7 +392,7 @@ class LabsCampaign:
         (logs / "prompt.txt").write_text(prompt)
         command, env = agent_command(self.agent, self.model, self.effort, tools=TOOLS + WEB_TOOLS,
                                      billing=self.billing,
-                                     max_usd=None if self.usd_budget is None else self.usd_budget - self.spent)
+                                     max_usd=self.usd_left())
         if self.agent == "fake":
             command = [sys.executable, "-m", "aobench.labs.fake"]
         else:
@@ -346,13 +420,20 @@ class LabsCampaign:
         self.spend(number, report)
         return report
 
+    def usd_left(self) -> float | None:
+        """What the calls may still cost, under --usd-budget or --usd-cap; None: no limit."""
+        limits = [x for x in (self.usd_budget, self.usd_cap) if x is not None]
+        return min(limits) - self.spent if limits else None
+
     def spend(self, number: int, report: dict) -> None:
-        """Add the call's cost to the total, and a row to spend.csv (in the logs and the workspace)."""
+        """Add the call's cost to the total, and a row to spend.csv: in the logs, and in the workspace too when
+        the agent is told its budget."""
         cost = report.get("total_cost_usd") or 0.0
         self.spent += cost
         row = (f"{number},{datetime.now().isoformat(timespec='seconds')},{report['seconds']},"
                f"{report.get('num_turns') or ''},{cost:.4f},{self.spent:.4f}\n")
-        for path in (self.logs / "spend.csv", self.workspace / "results" / "spend.csv"):
+        for path in [self.logs / "spend.csv"] + ([self.workspace / "results" / "spend.csv"]
+                                                 if self.usd_budget is not None else []):
             if not path.is_file():
                 path.write_text("call,ended,seconds,turns,usd,usd_total\n")
             with open(path, "a") as f:
@@ -413,9 +494,12 @@ class LabsCampaign:
                     j.ended = time.time()
                     j.started = j.started or j.ended  # never seen running: it used next to nothing
                     self.collect(j)
-                    feedback.append(f"{j.name} ended ({j.state.removeprefix('ENDED:')}): {j.claims} claims, "
-                                    f"{j.new} new, best {j.best}.")
+                    feedback.append(self.ended(j))
         return feedback
+
+    def ended(self, j: Job) -> str:
+        return (f"{j.name} ended ({j.state.removeprefix('ENDED:')}): {j.claims} claims, {j.new} new, "
+                + (f"best {j.best}." if self.n else f"lowered your best at a length {j.improved} times."))
 
     def check_job(self, spec, number: int) -> Job:
         if not isinstance(spec, dict):
@@ -431,11 +515,21 @@ class LabsCampaign:
         nodes, minutes = spec.get("nodes", 1), spec.get("minutes")
         if not isinstance(nodes, int) or nodes < 1:
             raise ValueError("nodes: a positive integer")
-        if isinstance(self.executor, trillium.Local) and nodes != 1:
-            raise ValueError("this machine is one node")
-        busy = sum(j.nodes for j in self.jobs if j.active)
-        if busy + nodes > self.max_nodes:
-            raise ValueError(f"{busy} node(s) are in use or queued, and at most {self.max_nodes} are allowed at once")
+        cores = 0
+        if self.local:  # one node, shared: jobs run at once while their cores fit
+            if nodes != 1:
+                raise ValueError("this machine is one node")
+            free = self.executor.cores - sum(j.cores for j in self.jobs if j.active)
+            cores = spec.get("cores", free)
+            if not isinstance(cores, int) or cores < 1:
+                raise ValueError("cores: a positive integer")
+            if cores > free:
+                raise ValueError(f"{free} of this machine's {self.executor.cores} cores are free")
+        else:
+            busy = sum(j.nodes for j in self.jobs if j.active)
+            if busy + nodes > self.max_nodes:
+                raise ValueError(f"{busy} node(s) are in use or queued, and at most {self.max_nodes} are allowed "
+                                 "at once")
         if not isinstance(minutes, (int, float)) or minutes <= 0:
             raise ValueError("minutes: a positive number")
         minutes = int(min(minutes, trillium.MAX_JOB_MINUTES, max(1, self.left() / 60)))  # left() may be inf
@@ -457,7 +551,7 @@ class LabsCampaign:
                                  f"{minutes} min), and {left:.2f} are left")
         local = self.workspace / "jobs" / name
         local.mkdir(parents=True, exist_ok=True)  # exists if Slurm refused this name's earlier submission
-        return Job(name, command, nodes, minutes, partition, self.n, local, gpus=gpus)
+        return Job(name, command, nodes, minutes, partition, self.job_n, local, gpus=gpus, cores=cores)
 
     def committed(self, now: float) -> float:
         return sum(j.node_hours(now) for j in self.jobs)
@@ -472,7 +566,8 @@ class LabsCampaign:
         the target is reached; or the deadline. Running jobs' claims are read every few minutes all along, so
         an improvement or the target is seen while the jobs run, not only when they end."""
         on = wake.get("on") if wake.get("on") in ("any", "all", "improve", "time") else "any"
-        start_best = self.found
+        start_best, start_founds, start_gains = self.found, dict(self.founds), self.gains
+        start_beaten = len(self.front()[1]["beaten"]) if not self.n else 0
         every = min(COLLECT_SECONDS, 20 * self.executor.poll_seconds)
         collected = time.time()
         cap = wake.get("max_minutes")
@@ -493,8 +588,7 @@ class LabsCampaign:
                     j.started = j.started or last  # it ran between two polls
                     j.ended, ended = now, True
                     self.collect(j)
-                    feedback.append(f"{j.name} ended ({state.removeprefix('ENDED:')}): {j.claims} claims, "
-                                    f"{j.new} new, best {j.best}.")
+                    feedback.append(self.ended(j))
             still = [j for j in self.jobs if j.active]
             if now - collected >= every:  # read running jobs' claims so far
                 for j in still:
@@ -502,7 +596,7 @@ class LabsCampaign:
                         self.collect(j)
                 collected = now
                 self.write_status()
-            improved = self.found is not None and (start_best is None or self.found < start_best)
+            improved = self.gains > start_gains
             if still and all(j.state == "PENDING" for j in still):
                 self.paused += now - last  # only waiting on the queue: the clock stops
             last = now
@@ -518,9 +612,14 @@ class LabsCampaign:
             if j.active:
                 self.collect(j)
         self.write_status()
-        if self.found is not None and (start_best is None or self.found < start_best):
+        if self.n and self.found is not None and (start_best is None or self.found < start_best):
             feedback.append(f"best found by your jobs went from {start_best if start_best is not None else 'none'} "
                             f"to {self.found} while you waited.")
+        lowered = [n for n, (e, _) in self.founds.items() if n not in start_founds or e < start_founds[n][0]]
+        if not self.n and lowered:
+            beaten = len(self.front()[1]["beaten"])
+            feedback.append(f"your jobs lowered your best at {len(lowered)} length(s) while you waited; the published "
+                            f"record is beaten at {beaten} length(s) (was {start_beaten}).")
         if hit:
             feedback.append("the target was reached.")
         if now >= until:
@@ -542,7 +641,7 @@ class LabsCampaign:
                 parts = line.strip().split(",")
                 if not parts[0] or parts[0] == "sequence":
                     continue
-                if len(parts[0]) != self.n or set(parts[0]) - {"0", "1"}:
+                if not self.lengths[0] <= len(parts[0]) <= self.lengths[-1] or set(parts[0]) - {"0", "1"}:
                     job.invalid += 1
                     continue
                 sequences.append(parts[0])
@@ -557,7 +656,7 @@ class LabsCampaign:
         energies, rows = [], []
         job = next((j for j in self.jobs if j.name == source), None)
         for bits in sequences:
-            e = energy(bits)
+            n, e = len(bits), energy(bits)
             energies.append(e)
             if job and (job.best is None or e < job.best):
                 job.best = e
@@ -566,11 +665,13 @@ class LabsCampaign:
             self.seen.add(bits)
             if job:
                 job.new += 1
-            if self.best is None or e < self.best[0]:
-                self.best = (e, bits)
-            if job and bits not in self.copies and (self.found is None or e < self.found):
-                self.found = e
-            rows.append(f"{self.seconds():.1f},{source},{e},{int(bits, 2):x}\n")
+            if n not in self.bests or e < self.bests[n][0]:
+                self.bests[n] = (e, bits)
+            if job and bits not in self.copies and (n not in self.founds or e < self.founds[n][0]):
+                self.founds[n] = (e, bits)
+                self.gains += 1
+                job.improved += 1
+            rows.append(f"{self.seconds():.1f},{source}," + ("" if self.n else f"{n},") + f"{e},{int(bits, 2):x}\n")
         with open(self.workspace / "results" / "ledger.csv", "a") as f:
             f.writelines(rows)
         return energies
@@ -578,7 +679,8 @@ class LabsCampaign:
     def summarize(self, job: Job) -> None:
         (job.local / "summary.json").write_text(json.dumps({
             "name": job.name, "id": job.id, "state": job.state.removeprefix("ENDED:"), "command": job.command,
-            "nodes": job.nodes, "minutes_limit": job.minutes, "partition": job.partition, "gpus_per_node": job.gpus,
+            "nodes": job.nodes, "cores": job.cores, "minutes_limit": job.minutes, "partition": job.partition,
+            "gpus_per_node": job.gpus, "improved": job.improved,
             "queued_seconds": round((job.started or job.ended or time.time()) - job.submitted, 1),
             "ran_seconds": round((job.ended or time.time()) - job.started, 1) if job.started else 0,
             "claims_verified": job.claims, "new_distinct": job.new, "invalid_lines": job.invalid,
@@ -599,13 +701,21 @@ class LabsCampaign:
             best = {"energy": e, "merit_factor": merit_factor(self.n, e), "hex": format(int(bits, 2), "x"),
                     "bits": bits}
             (self.workspace / "results" / "best.json").write_text(json.dumps(best, indent=1))
+        if not self.n:
+            rows, counts = self.front()
+            with open(self.workspace / "results" / "front.csv", "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0]))
+                w.writeheader()
+                w.writerows(rows)
+            best = {"published_beaten": len(counts["beaten"]), "lengths_yours": counts["yours"]}
+        money = {"usd_spent": round(self.spent, 4), "usd_budget": self.usd_budget} if self.usd_budget is not None else {}
         (self.workspace / "status.json").write_text(json.dumps({
             "minutes_left": round(self.left() / 60, 1) if self.hours != float("inf") else None,
-            "deadline_unix": round(self.deadline) if self.hours != float("inf") else None,
-            "usd_spent": round(self.spent, 4), "usd_budget": self.usd_budget,
+            "deadline_unix": round(self.deadline) if self.hours != float("inf") else None, **money,
             "node_hours_committed": round(self.committed(now), 3), "node_hours_budget": self.node_budget if self.node_budget != float("inf") else None,
             "gpu_hours_committed": round(self.gpu_hours(now), 3), "gpu_hours_budget": self.gpu_budget,
-            "max_nodes": self.max_nodes, "best_energy": best and best["energy"], "target": self.target,
+            "max_nodes": self.max_nodes, **({"best_energy": best and best["energy"], "target": self.target}
+                                            if self.n else best),
             "verified_distinct": len(self.seen), "active_jobs": [j.name for j in self.jobs if j.active]}, indent=1))
 
     # ---- the end --------------------------------------------------------------------------------
@@ -617,7 +727,7 @@ class LabsCampaign:
                     self.executor.cancel(j)
             self.wait({"on": "all"})  # each job ends at its own time limit, at the latest
         self.write_status()
-        for name in ("ledger.csv", "jobs.csv", "best.json"):
+        for name in ("ledger.csv", "jobs.csv", "best.json", "front.csv"):
             src = self.workspace / "results" / name
             if src.is_file():
                 shutil.copyfile(src, self.logs / name)
@@ -627,7 +737,8 @@ class LabsCampaign:
             "jobs": len(self.jobs), "node_hours": round(self.committed(time.time()), 3),
             "gpu_hours": round(self.gpu_hours(time.time()), 3), "usd_spent": round(self.spent, 4),
             "hours": round((time.time() - self.t0) / 3600, 3),
-            "queue_hours_not_counted": round(self.paused / 3600, 3)}))
+            "queue_hours_not_counted": round(self.paused / 3600, 3),
+            **({} if self.n else {"front": self.front()[1]})}))
         return reason
 
 
@@ -635,7 +746,11 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="python -m aobench.labs", description=DOC,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--n", type=int, required=True, help="sequence length")
+    which = p.add_mutually_exclusive_group(required=True)
+    which.add_argument("--n", type=int, help="sequence length")
+    which.add_argument("--lengths", metavar="LO-HI",
+                       help="a frontier campaign: every length from LO to HI at once, against the published records "
+                            "in front_refs.csv; the agent cannot stop it")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--hours", type=float,
                    help="campaign wall-clock, agent calls included, queue excluded; default 2, or none with --usd-budget")
@@ -645,6 +760,9 @@ def main(argv=None):
                    help="end the campaign when the agent's calls have cost this many USD (API prices, as Claude Code "
                         "reports them; each call is capped at what is left). The agent cannot stop it, and it does "
                         "not end when idle; spend.csv logs every call's cost")
+    p.add_argument("--usd-cap", type=float,
+                   help="end the campaign when the agent's calls have cost this many USD, like --usd-budget, but the "
+                        "agent is not told and the clock and node-hours still apply; logs/spend.csv tracks the cost")
     p.add_argument("--gpu-hours", type=float,
                    help="most GPU-hours the jobs may commit in all (a GPU node-hour is 4 H100- or 8 B200-hours); "
                         "on top of --node-hours")
@@ -695,13 +813,23 @@ def main(argv=None):
     a.node_hours = a.node_hours if a.node_hours is not None else unlimited or 24
     if a.usd_budget is not None:
         a.max_calls = 10**6
-    c = LabsCampaign(a.n, a.seed, a.out, a.agent, a.model, a.effort, a.hours, a.node_hours, a.max_nodes,
+    if a.lengths:
+        m = re.fullmatch(r"(\d+)-(\d+)", a.lengths)
+        if not m or int(m.group(1)) >= int(m.group(2)):
+            p.error("--lengths: LO-HI, with LO < HI")
+        lengths = list(range(int(m.group(1)), int(m.group(2)) + 1))
+        if a.start:
+            p.error("--start needs --n")
+    else:
+        lengths = [a.n]
+    c = LabsCampaign(lengths, a.seed, a.out, a.agent, a.model, a.effort, a.hours, a.node_hours, a.max_nodes,
                      a.call_timeout, a.max_calls, not a.no_reference, executor)
     c.billing = a.billing
     c.stop_at_target = not a.keep_going
     c.gpu_budget = a.gpu_hours
     c.resume_note = a.resume_note
     c.usd_budget = a.usd_budget
+    c.usd_cap = a.usd_cap
     if a.carry:
         if not (a.carry / "work").is_dir():
             p.error(f"--carry: {a.carry} has no work/ folder")
@@ -728,8 +856,10 @@ def main(argv=None):
         reason = c.run(resume=a.resume)
     except trillium.Disconnected as e:
         reason = c.finish(f"disconnected: {e}")
-    print(f"labs{a.n} seed {a.seed}: {reason}, best {c.best[0] if c.best else None}, {len(c.seen)} verified, "
-          f"{len(c.jobs)} jobs, {(time.time() - c.t0) / 60:.1f} min", flush=True)
+    result = f"best {c.best[0] if c.best else None}" if c.n else \
+        f"published record beaten at {len(c.front()[1]['beaten'])} lengths, own sequences at {len(c.founds)}"
+    print(f"labs{c.label} seed {a.seed}: {reason}, {result}, {len(c.seen)} verified, {len(c.jobs)} jobs, "
+          f"{(time.time() - c.t0) / 60:.1f} min, ${c.spent:.2f}", flush=True)
 
 
 if __name__ == "__main__":

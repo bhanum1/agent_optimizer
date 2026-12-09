@@ -60,7 +60,9 @@ class Disconnected(RuntimeError):
 
 def job_env(job, python: str, cores: str) -> dict:
     """What a job's command finds in its environment (BRIEF.md lists it)."""
-    return {"LABS_N": str(job.n), "LABS_JOB": job.name, "LABS_OUT": job.out, "LABS_PYTHON": python,
+    n = {"LABS_N": str(job.n)} if isinstance(job.n, int) else \
+        {"LABS_N_MIN": str(job.n[0]), "LABS_N_MAX": str(job.n[1])}  # a frontier campaign: claims of any length
+    return {**n, "LABS_JOB": job.name, "LABS_OUT": job.out, "LABS_PYTHON": python,
             "LABS_NODES": str(job.nodes), "LABS_CORES": cores, "LABS_GPUS": str(job.gpus),
             "LABS_MINUTES": str(job.minutes), **THREADS}
 
@@ -199,7 +201,7 @@ class Slurm:
         self.sh(f"mkdir -p {remote}/code {remote}/out")
         self.rsync(f"{c.workspace / 'work'}/", self.remote(f"{remote}/code/"))
         env = job_env(job, f"{self.root}/venv/bin/python", "${SLURM_CPUS_ON_NODE:-$(nproc)}")
-        lines = ["#!/bin/bash", f"#SBATCH --job-name=labs{c.n}-{job.name}", f"#SBATCH --nodes={job.nodes}",
+        lines = ["#!/bin/bash", f"#SBATCH --job-name=labs{c.label}-{job.name}", f"#SBATCH --nodes={job.nodes}",
                  f"#SBATCH --time={job.minutes}", f"#SBATCH --signal=B:TERM@{warning(job.minutes)}", f"#SBATCH --output={remote}/slurm.out"]
         if job.partition:
             lines.append(f"#SBATCH --partition={job.partition}")
@@ -258,13 +260,14 @@ class Local:
         self.timers: dict[str, list[threading.Timer]] = {}
 
     def describe(self) -> str:
-        return f"Jobs run on this machine ({platform.system()} {platform.machine()}, {self.cores} cores): one node, one job at a time."
+        return (f"Jobs run on this machine ({platform.system()} {platform.machine()}, {self.cores} cores): one node, "
+                "shared by the jobs running at once.")
 
     def check(self) -> None:
         pass
 
     def gpus(self, partition: str | None) -> int:
-        return 0
+        return len(sandbox.gpus()) if self.sandboxed else 0  # the sandbox lets jobs use them; shared by all
 
     def submit(self, c, job) -> str:
         code, out = job.local / "code", job.local / "out"
@@ -272,7 +275,7 @@ class Local:
         out.mkdir(parents=True, exist_ok=True)
         job.out = str(out)
         python = str(skill_python())
-        env = job_env(job, python, str(self.cores))
+        env = job_env(job, python, str(job.cores or self.cores))
         env["LABS_DEADLINE"] = str(int(time.time() + job.minutes * 60))
         command = ["bash", "-c", job.command]
         if self.sandboxed:

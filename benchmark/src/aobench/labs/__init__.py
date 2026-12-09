@@ -6,9 +6,12 @@
     python -m aobench.labs --out benchmark/runs/labs_gpu --n 498 --hours 4 --slurm --gpu --node-hours 8 --max-nodes 2 \
         --seed-file benchmark/src/aobench/labs/seeds_2026.csv
     python -m aobench.labs --out benchmark/runs/labs_try --n 64 --hours 0.05 --agent fake      # no model, no cluster
+    python -m aobench.labs --out benchmark/runs/front --lengths 450-1010 --hours 24 --node-hours inf --usd-cap 200
 
 Find a +/-1 sequence s of length N with the lowest energy
 E(s) = sum_{k=1}^{N-1} C_k^2, C_k = sum_{i=1}^{N-k} s_i s_{i+k}.
+A frontier campaign (--lengths) asks for every length in a range at once, against the
+published records in front_refs.csv.
 
 The objective is known and cheap, so evaluations are not the budget. The agent runs the
 campaign itself, call after call (each a fresh, sandboxed `claude -p` on this machine):
@@ -48,6 +51,7 @@ A campaign that ended (end.json) is skipped; any other is started again from scr
 """
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -55,6 +59,7 @@ import numpy as np
 
 RECORDS = Path(__file__).with_name("records.json")
 SEEDS_2026 = Path(__file__).with_name("seeds_2026.csv")  # the 35 sequences of arXiv 2607.09688, Table 3
+FRONT_REFS = Path(__file__).with_name("front_refs.csv")  # the best published sequence per length, 450 to 1010
 
 
 def energy(bits: str) -> int:
@@ -74,3 +79,12 @@ def record(n: int) -> dict | None:
         if r["n"] == n:
             return {**r, "bits": format(int(r["hex"], 16), f"0{n}b")}
     return None
+
+
+def front_refs(lengths: list[int]) -> dict[int, dict]:
+    """The best published sequence of each length in `lengths` that has one: n, energy, bits, source."""
+    want = set(lengths)
+    with open(FRONT_REFS) as f:
+        rows = [r for r in csv.DictReader(f) if int(r["n"]) in want]
+    return {int(r["n"]): {"n": int(r["n"]), "energy": int(r["energy"]), "hex": r["hex"], "source": r["source"],
+                          "bits": format(int(r["hex"], 16), f"0{r['n']}b")} for r in rows}

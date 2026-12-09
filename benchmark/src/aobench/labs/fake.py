@@ -9,6 +9,8 @@ LABS_FAKE_CANCEL=1 also cancels every running or queued job in the same request.
 LABS_FAKE_COMMAND, if set, runs before the search in each job (e.g. a GPU check).
 LABS_FAKE_COST: the USD each call reports in its result event (default 0), to test --usd-budget.
 LABS_FAKE_STOP=1 also asks the harness to stop the campaign.
+LABS_FAKE_CORES: the job's `cores` (local jobs; default: all that are free).
+In a frontier campaign (--lengths) each restart of the search picks a random length.
 """
 import json
 import os
@@ -19,7 +21,9 @@ from pathlib import Path
 SEARCH = '''import os, random, signal, sys, time
 import numpy as np
 
-n, out = int(os.environ["LABS_N"]), os.environ["LABS_OUT"]
+out = os.environ["LABS_OUT"]
+lo = int(os.environ.get("LABS_N") or os.environ["LABS_N_MIN"])
+hi = int(os.environ.get("LABS_N") or os.environ["LABS_N_MAX"])
 seconds = float(sys.argv[1])
 stop = min(time.time() + seconds, float(os.environ["LABS_DEADLINE"]))
 signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
@@ -27,14 +31,15 @@ rng = random.Random(os.environ["LABS_JOB"])
 
 
 def energy(s):
-    c = np.correlate(s, s, "full")[n:]
+    c = np.correlate(s, s, "full")[len(s):]
     return int(np.dot(c, c))
 
 
 with open(os.path.join(out, "claims.csv"), "a") as claims:
     claims.write("sequence,energy\\n")
-    best = None
+    best = {}
     while time.time() < stop:
+        n = rng.randint(lo, hi)
         s = np.array([rng.choice((-1, 1)) for _ in range(n)], dtype=np.int64)
         e = energy(s)
         improved = True
@@ -47,8 +52,8 @@ with open(os.path.join(out, "claims.csv"), "a") as claims:
                     e, improved = e2, True
                 else:
                     s[i] = -s[i]
-        if best is None or e < best:
-            best = e
+        if n not in best or e < best[n]:
+            best[n] = e
             claims.write("".join("1" if v > 0 else "0" for v in s) + f",{e}\\n")
             claims.flush()
 '''
@@ -57,16 +62,19 @@ with open(os.path.join(out, "claims.csv"), "a") as claims:
 def main():
     prompt = sys.stdin.read()
     call = int(re.search(r"Status \(call (\d+)", prompt).group(1))
-    rows = Path("results/ledger.csv").read_text().splitlines()[1:]
-    best = min((int(r.split(",")[2]) for r in rows), default=None)
+    head, *rows = Path("results/ledger.csv").read_text().splitlines()
+    col = head.split(",").index("energy")
+    best = min((int(r.split(",")[col]) for r in rows), default=None)
     Path("work/search.py").write_text(SEARCH)
     seconds = float(os.environ.get("LABS_FAKE_SECONDS", 5))
     minutes = float(os.environ.get("LABS_FAKE_MINUTES", 1))
     command = f'"$LABS_PYTHON" search.py {seconds}'
     if os.environ.get("LABS_FAKE_COMMAND"):
         command = os.environ["LABS_FAKE_COMMAND"] + " && " + command
-    request = {"submit": [{"name": "flip", "command": command, "nodes": 1,
-                           "minutes": minutes}], "wake": {"on": os.environ.get("LABS_FAKE_WAKE", "any")}}
+    job = {"name": "flip", "command": command, "nodes": 1, "minutes": minutes}
+    if os.environ.get("LABS_FAKE_CORES"):
+        job["cores"] = int(os.environ["LABS_FAKE_CORES"])
+    request = {"submit": [job], "wake": {"on": os.environ.get("LABS_FAKE_WAKE", "any")}}
     if os.environ.get("LABS_FAKE_CANCEL"):  # replace the running job: tests a cancel and a submit together
         request["cancel"] = re.findall(r"^  - (\S+): (?:RUNNING|PENDING)", prompt, re.M)
     if "LABS_FAKE_MAX_MINUTES" in os.environ:  # wake while the job runs, to see its claims so far
