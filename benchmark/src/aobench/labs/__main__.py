@@ -438,7 +438,7 @@ class LabsCampaign:
             raise ValueError(f"{busy} node(s) are in use or queued, and at most {self.max_nodes} are allowed at once")
         if not isinstance(minutes, (int, float)) or minutes <= 0:
             raise ValueError("minutes: a positive number")
-        minutes = int(min(minutes, trillium.MAX_JOB_MINUTES, max(1, self.left() // 60)))
+        minutes = int(min(minutes, trillium.MAX_JOB_MINUTES, max(1, self.left() / 60)))  # left() may be inf
         if self.committed(time.time()) + nodes * minutes / 60 > self.node_budget + 1e-9:
             raise ValueError(f"it would commit {nodes * minutes / 60:.2f} node-hours, and "
                              f"{self.node_budget - self.committed(time.time()):.2f} are left")
