@@ -8,37 +8,36 @@
 % Task definitions: benchmark/src/aobench/tasks.py (SPECS).
 
 % DRAFT (Claude)
-When nothing is known about the problem, there is no single best optimizer: averaged over all possible objectives, every optimizer performs equally well~\cite{no_free_lunch}.
-In practice, an optimizer's performance depends on how well its assumptions match the problem it is applied to.
-A quasi-Newton method converges quickly on a smooth, ill-conditioned valley but fails once noise corrupts its finite-difference gradients, while a Gaussian-process model finds the best peak of a rugged low-dimensional landscape but scales poorly with the number of evaluations.
-Yet the optimizer for a campaign is usually chosen once, before any data are collected, and used unchanged until the budget runs out.
+The No Free Lunch theorems state that, averaged over all possible objective functions, no optimization algorithm outperforms any other~\cite{no_free_lunch}.
+For a specific problem, performance is instead determined by how well an algorithm's assumptions match the structure of the objective.
+Quasi-Newton methods converge rapidly on smooth, ill-conditioned landscapes but degrade when noise corrupts finite-difference gradient estimates; Gaussian-process surrogates locate the global optimum of rugged, low-dimensional landscapes but scale poorly with the number of observations.
+In practice, the structure of the objective is rarely known in advance, and an optimizer is typically selected before the campaign begins and applied unchanged until the evaluation budget is exhausted.
 
 % DRAFT (Claude)
-The measurements a campaign collects carry information about the problem that the initial choice could not use.
-Revising the optimizer as these measurements accumulate, and adapting it to them, lets the search use the optimizer suited to the problem actually being solved.
-This does not escape the No Free Lunch theorem, which concerns performance averaged over all problems, but it moves each campaign toward a cheapest lunch: the search strategy converges toward the best one for the problem at hand.
-Frontier large language models (LLMs), acting as agents, are well suited to this role\todo{cite: LLM agents}.
-An agent can reason over a large evaluation history quickly, and it can write its own optimizers rather than choose from a fixed menu.
-An agent that analyses the data as they arrive and designs optimizers in response can therefore outperform any single optimizer across many different tasks, because it avoids each optimizer's failure modes.
+Each evaluation, however, provides information about the objective that was unavailable when the optimizer was selected.
+A strategy that revises the optimizer as evaluations accumulate can therefore track the problem's structure, approaching what we term a cheapest lunch: convergence toward the most effective optimization strategy for the problem at hand.
+This does not contradict the No Free Lunch theorems, which concern performance averaged over all problems rather than adaptation within a single problem.
+Agents built on frontier large language models (LLMs) are well suited to this task\todo{cite: LLM agents}, as they can analyse large evaluation histories rapidly and implement new optimizers rather than select among a fixed set.
+We hypothesized that an agent that analyses incoming data and designs optimizers in response would avoid the failure modes of individual optimizers and thereby outperform each of them across a diverse set of tasks.
 
 % DRAFT (Claude)
-To test this, we built a benchmark of six tasks on which optimizers representative of four major families fail (Fig.~\ref{fig2}a).
-The four baselines are L-BFGS-B, a gradient-based quasi-Newton method using finite differences\todo{cite: L-BFGS-B}; COBYLA, a derivative-free local solver based on linear models\todo{cite: COBYLA}; CMA-ES, an evolution strategy\todo{cite: CMA-ES}; and Bayesian optimization with a Gaussian-process surrogate (GP-BO)\todo{cite: GP-BO}.
-Each task is a function from the BBOB suite\todo{cite: COCO/BBOB} chosen to break at least one of them: a five-dimensional ellipsoid with condition number $10^6$, the same ellipsoid with 1\% multiplicative noise, a sphere whose noise is as large as the signal, a step ellipsoid made of flat plateaus, a ten-dimensional sphere with 1\% noise and a budget of only 300 evaluations, and a two-dimensional Gallagher function with 101 peaks and a budget of 60 evaluations.
-The first four tasks have a budget of 1500 evaluations.
-As intended, no baseline is best everywhere (Fig.~\ref{fig2}b): L-BFGS-B, for example, is the best baseline on the noise-free ellipsoid but finishes 13 orders of magnitude behind the best method once 1\% noise is added.
+To test this hypothesis, we constructed a benchmark of six tasks designed to induce failure in optimizers representative of four major families (Fig.~\ref{fig2}a): L-BFGS-B, a quasi-Newton method with finite-difference gradients\todo{cite: L-BFGS-B}; COBYLA, a derivative-free local method based on linear approximations\todo{cite: COBYLA}; CMA-ES, an evolution strategy\todo{cite: CMA-ES}; and Bayesian optimization with a Gaussian-process surrogate (GP-BO)\todo{cite: GP-BO}.
+All tasks are drawn from the BBOB suite\todo{cite: COCO/BBOB}: a five-dimensional ellipsoid with condition number $10^6$; the same ellipsoid with 1\% multiplicative noise; a sphere with noise of the same magnitude as the signal; a step ellipsoid composed of flat plateaus; a ten-dimensional sphere with 1\% noise and a budget of 300 evaluations; and a two-dimensional Gallagher function with 101 peaks and a budget of 60 evaluations.
+The remaining four tasks have a budget of 1500 evaluations.
+No baseline performs well on all six tasks (Fig.~\ref{fig2}b); L-BFGS-B, for instance, is the strongest baseline on the noise-free ellipsoid but finishes 13 orders of magnitude behind the best method when 1\% noise is introduced.
 
 % DRAFT (Claude)
-We compared the four baselines, three adaptive planning methods that switch between optimizers during a campaign, and our agent, Cheapest Lunch, run with Claude Opus 5.5 at reasoning effort xhigh.
-The planners are NGOpt, which selects optimizers by fixed rules\todo{cite: NGOpt/Nevergrad}; an upper-confidence-bound bandit over the four baselines\todo{cite: UCB}; and RL-DAS, a policy trained by reinforcement learning to switch algorithms\todo{cite: RL-DAS}.
-Quasi-random Sobol sampling serves as a reference.
-Every method ran on five seeds of each task, and we score a run by its final regret relative to the best method on the same instance, in orders of magnitude ($\log_{10}$ of the ratio of regrets, 0 for the best method).
+We evaluated the four baselines, three adaptive methods that switch between optimizers during a campaign, and Cheapest Lunch, our agent, using Claude Opus 5.5 at reasoning effort xhigh.
+The adaptive methods are NGOpt, which selects optimizers according to fixed rules\todo{cite: NGOpt/Nevergrad}; an upper-confidence-bound (UCB) bandit over the four baselines\todo{cite: UCB}; and RL-DAS, a reinforcement-learning policy for dynamic algorithm selection\todo{cite: RL-DAS}.
+Quasi-random Sobol sampling is included as a reference.
+Each method was run on five seeds per task.
+Performance is reported as the regret ratio, the $\log_{10}$ ratio of a method's final regret to that of the best method on the same instance, such that the best method scores 0 and each unit corresponds to one order of magnitude.
 
 % DRAFT (Claude)
-Cheapest Lunch has the best average performance across the six tasks, $1.15 \pm 0.66$ orders of magnitude behind the best method on each instance (mean $\pm$ standard error over tasks), against $4.19 \pm 0.85$ for the best planner (the UCB bandit) and $5.25 \pm 0.76$ for the best baseline (CMA-ES) (Fig.~\ref{fig2}c).
-It also has the best worst case: on its hardest task, the Gallagher function, it finishes 3.9 orders of magnitude behind, while every baseline and planner falls at least 8.0 orders of magnitude behind on its own hardest task.
-The same agent at reasoning effort high also outperforms every baseline and planner, at $2.56 \pm 0.72$.
-The lead holds across the budget rather than only at the end (Fig.~\ref{fig2}d): after 10\%, 25\% and 50\% of the evaluations, Cheapest Lunch is 0.73, 0.64 and 1.46 orders of magnitude behind the best method, against 0.83, 2.11 and 4.68 for the best baseline or planner at each point (GP-BO, GP-BO and the UCB bandit, respectively).
+Cheapest Lunch achieved the lowest mean regret ratio across tasks, $1.15 \pm 0.66$ (mean $\pm$ standard error over tasks), compared with $4.19 \pm 0.85$ for the strongest adaptive method (the UCB bandit) and $5.25 \pm 0.76$ for the strongest baseline (CMA-ES) (Fig.~\ref{fig2}c).
+It also achieved the lowest worst-case regret ratio, 3.9 on the Gallagher function, whereas every baseline and adaptive method exceeded 8.0 on its most difficult task.
+With reasoning effort reduced to high, the agent still outperformed all baselines and adaptive methods ($2.56 \pm 0.72$).
+This advantage was maintained throughout the campaign rather than only at its end (Fig.~\ref{fig2}d): after 10\%, 25\% and 50\% of the budget, Cheapest Lunch had regret ratios of 0.73, 0.64 and 1.46, compared with 0.83, 2.11 and 4.68 for the strongest baseline or adaptive method at each point (GP-BO, GP-BO and the UCB bandit, respectively).
 
 \begin{figure}[h]
     \centering
