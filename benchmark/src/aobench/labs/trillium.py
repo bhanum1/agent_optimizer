@@ -279,6 +279,10 @@ class Local:
         env["LABS_DEADLINE"] = str(int(time.time() + job.minutes * 60))
         command = ["bash", "-c", job.command]
         if self.sandboxed:
+            # on Linux the workspace is mounted at /work and the box starts there: use the paths it sees
+            inside = sandbox.root(c.workspace)
+            env["LABS_OUT"] = str(inside / out.relative_to(c.workspace))
+            command = ["bash", "-c", f"cd {shlex.quote(str(inside / code.relative_to(c.workspace)))} && {job.command}"]
             command, base = sandbox.sandboxed(c.workspace, command, {}, gpu=True)
             env["LABS_PYTHON"] = base["AOPT_PYTHON"]
         else:
