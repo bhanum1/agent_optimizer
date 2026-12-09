@@ -144,20 +144,20 @@ class LabsCampaign:
         return isinstance(self.executor, trillium.Local)
 
     def front(self) -> tuple[list[dict], dict]:
-        """A frontier campaign's table, one row per length (the published record, if any, and the jobs' best),
+        """A frontier campaign's table, one row per length (the best public sequence, if any, and the jobs' best),
         and its counts."""
         rows = []
         for n in self.lengths:
             ref, own = self.refs.get(n), self.founds.get(n)
             rows.append({
-                "n": n, "published_energy": ref and ref["energy"],
-                "published_merit_factor": ref and round(merit_factor(n, ref["energy"]), 4),
+                "n": n, "public_energy": ref and ref["energy"],
+                "public_merit_factor": ref and round(merit_factor(n, ref["energy"]), 4),
                 "your_energy": own and own[0], "your_merit_factor": own and round(merit_factor(n, own[0]), 4),
                 "gain": ref["energy"] - own[0] if ref and own else None,
                 "your_hex": own and format(int(own[1], 2), "x")})
-        counts = {"lengths": len(rows), "published": len(self.refs),
+        counts = {"lengths": len(rows), "public": len(self.refs),
                   "beaten": [r["n"] for r in rows if r["gain"] is not None and r["gain"] > 0],
-                  "yours": len(self.founds), "yours_unpublished": sum(n not in self.refs for n in self.founds)}
+                  "yours": len(self.founds), "yours_without_public": sum(n not in self.refs for n in self.founds)}
         return rows, counts
 
     # ---- setup ----------------------------------------------------------------------------------
@@ -350,9 +350,10 @@ class LabsCampaign:
                           f"Verified distinct sequences: {len(self.seen)}.")
         else:
             _, f = self.front()
-            progress = (f"Front (results/front.csv): your sequences beat the published record at {len(f['beaten'])} "
-                        f"of the {f['published']} lengths that have one; you have sequences at {f['yours']} of the "
-                        f"{f['lengths']} lengths ({f['yours_unpublished']} with no published record). Verified "
+            progress = (f"Front (results/front.csv): your sequences beat the best public sequence at {len(f['beaten'])} "
+                        f"of the {f['public']} lengths that have one; you have sequences at {f['yours']} of the "
+                        f"{f['lengths']} lengths" + (f" ({f['yours_without_public']} with no public sequence)"
+                                                     if f['public'] < f['lengths'] else "") + ". Verified "
                         f"distinct sequences: {len(self.seen)}.")
         return PROMPT.format(
             title=f"N = {self.n}" if self.n else f"every N from {self.lengths[0]} to {self.lengths[-1]}",
@@ -618,8 +619,8 @@ class LabsCampaign:
         lowered = [n for n, (e, _) in self.founds.items() if n not in start_founds or e < start_founds[n][0]]
         if not self.n and lowered:
             beaten = len(self.front()[1]["beaten"])
-            feedback.append(f"your jobs lowered your best at {len(lowered)} length(s) while you waited; the published "
-                            f"record is beaten at {beaten} length(s) (was {start_beaten}).")
+            feedback.append(f"your jobs lowered your best at {len(lowered)} length(s) while you waited; the best public "
+                            f"sequence is beaten at {beaten} length(s) (was {start_beaten}).")
         if hit:
             feedback.append("the target was reached.")
         if now >= until:
@@ -707,7 +708,7 @@ class LabsCampaign:
                 w = csv.DictWriter(f, fieldnames=list(rows[0]))
                 w.writeheader()
                 w.writerows(rows)
-            best = {"published_beaten": len(counts["beaten"]), "lengths_yours": counts["yours"]}
+            best = {"public_beaten": len(counts["beaten"]), "lengths_yours": counts["yours"]}
         money = {"usd_spent": round(self.spent, 4), "usd_budget": self.usd_budget} if self.usd_budget is not None else {}
         (self.workspace / "status.json").write_text(json.dumps({
             "minutes_left": round(self.left() / 60, 1) if self.hours != float("inf") else None,
@@ -749,7 +750,7 @@ def main(argv=None):
     which = p.add_mutually_exclusive_group(required=True)
     which.add_argument("--n", type=int, help="sequence length")
     which.add_argument("--lengths", metavar="LO-HI",
-                       help="a frontier campaign: every length from LO to HI at once, against the published records "
+                       help="a frontier campaign: every length from LO to HI at once, against the best public sequences "
                             "in front_refs.csv; the agent cannot stop it")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--hours", type=float,
@@ -857,7 +858,7 @@ def main(argv=None):
     except trillium.Disconnected as e:
         reason = c.finish(f"disconnected: {e}")
     result = f"best {c.best[0] if c.best else None}" if c.n else \
-        f"published record beaten at {len(c.front()[1]['beaten'])} lengths, own sequences at {len(c.founds)}"
+        f"best public sequence beaten at {len(c.front()[1]['beaten'])} lengths, own sequences at {len(c.founds)}"
     print(f"labs{c.label} seed {a.seed}: {reason}, {result}, {len(c.seen)} verified, {len(c.jobs)} jobs, "
           f"{(time.time() - c.t0) / 60:.1f} min, ${c.spent:.2f}", flush=True)
 

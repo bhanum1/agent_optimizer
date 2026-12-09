@@ -6,6 +6,7 @@ import platform
 import re
 import shutil
 import subprocess
+from collections import Counter
 
 from ..agent import sandbox
 from . import merit_factor
@@ -37,19 +38,24 @@ def brief(c) -> str:
     lo, hi = c.lengths[0], c.lengths[-1]
     local = isinstance(c.executor, Local)
     if not n:
-        sources = sorted({r["source"] for r in c.refs.values()})
+        held = Counter(r["source"] for r in c.refs.values())
+        gaps = len(c.lengths) - len(c.refs)
         known = (
-            (f"Published records are known to the harness at {len(c.refs)} of these {len(c.lengths)} lengths "
-             f"({spans(c.refs)}): for each, the lowest energy in {'; '.join(sources)}, re-scored by the harness. "
-             "They are rows of the ledger (job `reference`) and do not count as yours. "
-             f"The other {len(c.lengths) - len(c.refs)} lengths have no published record that the harness knows of."
-             if c.refs else "No published records are given for these lengths.")
-            + "\n\n`results/front.csv` has one row per length: the published record (if any) and the best sequence "
-              "your jobs have found, updated as their claims are verified.\n\n"
-              "**The goal.** Lower the best known energy at as many lengths as you can. A length with a published "
-              "record counts when you beat it (E has the same value modulo 4 for every sequence of a length, so "
-              "beating it means at least 4 lower). A length with none counts when you set one, judged by its merit "
-              "factor. Where to spend effort is yours to decide. The campaign runs until its time is up (see Limits); "
+            (f"The best public sequences are known to the harness at {len(c.refs)} of these {len(c.lengths)} lengths"
+             + (f" ({spans(c.refs)})" if gaps else "") + ": for each, the lowest energy found in peer-reviewed papers, "
+             "public deposits that were not peer reviewed, and the Legendre construction, re-scored by the harness "
+             "(a tie goes to the earliest source). Where each holds the best:\n\n"
+             + "".join(f"- {src}: {k} lengths\n" for src, k in held.most_common())
+             + "\nThey are rows of the ledger (job `reference`) and do not count as yours."
+             + (f" The other {gaps} lengths have no public sequence that the harness knows of." if gaps else "")
+             if c.refs else "No public sequences are given for these lengths.")
+            + "\n\n`results/front.csv` has one row per length: the best public sequence (if any) and the best "
+              "sequence your jobs have found, updated as their claims are verified.\n\n"
+              "**The goal.** Lower the best known energy at as many lengths as you can. A length counts when you beat "
+              "its best public sequence (E has the same value modulo 4 for every sequence of a length, so beating it "
+              "means at least 4 lower)"
+            + (". A length with none counts when you set one, judged by its merit factor" if gaps else "")
+            + ". Where to spend effort is yours to decide. The campaign runs until its time is up (see Limits); "
               "you cannot end it early.")
     elif c.ref:
         head = (f"The best known sequence (to the harness) has E = {c.ref['energy']} (merit factor "
@@ -128,8 +134,8 @@ def brief(c) -> str:
     seeds_row = ("| `results/seeds.csv` | known good sequences, any length: `n,energy,merit_factor,hex,source` | harness |\n"
                  if c.seeds else "")
     best_row = ("| `results/best.json` | the best verified sequence | harness |\n" if n else
-                "| `results/front.csv` | one row per length: `n,published_energy,published_merit_factor,your_energy,"
-                "your_merit_factor,gain,your_hex` (gain = published - yours: above 0 beats it) | harness |\n")
+                "| `results/front.csv` | one row per length: `n,public_energy,public_merit_factor,your_energy,"
+                "your_merit_factor,gain,your_hex` (gain = public - yours: above 0 beats it) | harness |\n")
     ledger = (f"`seconds,job,energy,hex` (hex left-pads to {n} bits)" if n else
               "`seconds,job,n,energy,hex` (hex left-pads to n bits)")
     target_end = (", and ends the campaign as soon as the target is verified"

@@ -11,7 +11,7 @@
 Find a +/-1 sequence s of length N with the lowest energy
 E(s) = sum_{k=1}^{N-1} C_k^2, C_k = sum_{i=1}^{N-k} s_i s_{i+k}.
 A frontier campaign (--lengths) asks for every length in a range at once, against the
-published records in front_refs.csv.
+best public sequences in front_refs.csv (papers, unreviewed deposits and the Legendre construction).
 
 The objective is known and cheap, so evaluations are not the budget. The agent runs the
 campaign itself, call after call (each a fresh, sandboxed `claude -p` on this machine):
