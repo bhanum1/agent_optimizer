@@ -38,7 +38,8 @@ up the strip it stands in, so the key's words end where every other row does; `-
 it: `right_b`, `below_b`, `below_a`, `wide`, `right_a`, `corner`) -- its
 the baselines on the left and the planners (the agent, NGOpt, the UCB bandit and RL-DAS)
 on the right, split by a dashed rule, and a task a method was best on drawn as a short stub
-in the optimum's colour; (c) with the agent (Opus 5.5, effort xhigh), the spread of each
+in the optimum's colour; (c) with the agent (Opus 5.5, effort xhigh) and Opus 5.5 at effort high
+(`--extra`, a lighter violet, which also joins the best-method reference), the spread of each
 method's final ratio over the six tasks (each task's ratio its mean over seeds) as a box with
 whiskers to the best and worst task, sorted by the worst task (`--panel-c bars` gives the mean
 over tasks ± one standard error instead); (d) the ratio against the fraction of the budget spent, averaged over
@@ -47,7 +48,8 @@ keeps only the agent's; `--panel-d profile` draws instead a performance profile 
 ratios over the 30 task-seed instances). SMAC and Shiwa are left out: CMA-ES beats SMAC on every task. To redraw:
 
 ```bash
-.venv/bin/python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh --seeds 5 --out benchmark/figures/fig2
+.venv/bin/python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh --seeds 5 --out benchmark/figures/fig2 \
+    --extra "opus_high=Opus, high=benchmark/runs/opus_high"
 ```
 
 `fig3/` is Figure 3 of the paper (`aobench.fig3_paper`), in the house style (Helvetica; panel b

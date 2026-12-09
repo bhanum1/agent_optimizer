@@ -2,7 +2,7 @@
 each method loses on them.
 
   python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh \
-      --seeds 5 --out benchmark/figures/fig2
+      --seeds 5 --out benchmark/figures/fig2 --extra "opus_high=Opus, high=benchmark/runs/opus_high"
 
 Loss: on each instance (task, seed), how many orders of magnitude a method's final
 regret is behind the best method's on that instance (log10 regret minus the lowest
@@ -576,7 +576,7 @@ def main(argv=None):
     if a.agent_name:
         METHODS["agent"] = (a.agent_name,) + METHODS["agent"][1:]
     r, g, b = to_rgb(AGENT)
-    shades = [to_hex((f * r + 1 - f, f * g + 1 - f, f * b + 1 - f)) for f in (0.45, 0.7, 0.85)]  # agent tints
+    shades = [to_hex((f * r + 1 - f, f * g + 1 - f, f * b + 1 - f)) for f in (0.6, 0.4, 0.8)]  # agent tints, the first dark enough to read as text
     for i, spec in enumerate(a.extra):
         key, name, folder = spec.split("=", 2)
         METHODS[key] = (name, shades[i % len(shades)], "-")
