@@ -1,0 +1,42 @@
+{
+  "figure": "mat5_batch_acceleration_by_mode.pdf",
+  "dataset": "mat_5_25",
+  "threshold_source": "data/mat_5_25/main.csv",
+  "candidate_pool_size": 8540,
+  "target_percentile": 99,
+  "target_uptake_mol_per_kg": 6.554484099130012,
+  "evaluations_per_run": 100,
+  "evaluations_per_batch": 4,
+  "random_baseline": {
+    "seed_count": 3,
+    "mean_evaluations": 73.33333333333333,
+    "se_evaluations": 26.666666666666668
+  },
+  "x_axis": {
+    "category_order": [
+      "Black box",
+      "Gray box"
+    ],
+    "center_ticks": [
+      0,
+      1
+    ]
+  },
+  "legend_order": [
+    "CheapestLunch",
+    "LLM optimizer"
+  ],
+  "y_axis": {
+    "scale": "log",
+    "limits": [
+      0.6,
+      5
+    ],
+    "ticks": [
+      1,
+      2,
+      5
+    ],
+    "reference_line": 1
+  }
+}

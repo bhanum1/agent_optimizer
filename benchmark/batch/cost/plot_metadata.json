@@ -1,0 +1,168 @@
+{
+  "figure": "mat5_performance_cost.pdf",
+  "dataset": "mat_5_25",
+  "reference_pool_size": 8540,
+  "reference_max_uptake_mol_per_kg": 9.318190936,
+  "metrics": {
+    "regret": "reference maximum uptake minus best observed uptake",
+    "shading": "mean \u00b1 one standard error across seeds",
+    "step_alignment": "post",
+    "band_alpha": 0.14,
+    "line_width": 1.6
+  },
+  "source_runs": [
+    {
+      "model": "CheapestLunch",
+      "mode": "Black box",
+      "seed": 2,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-3lq1hmsa"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Gray box",
+      "seed": 0,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-7qi_m4dd"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Gray box",
+      "seed": 4,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-_9i88hdw"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Gray box",
+      "seed": 1,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-hg9bbv4g"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Black box",
+      "seed": 3,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-hwn63tv2"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Black box",
+      "seed": 1,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-l7ryp4k5"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Black box",
+      "seed": 0,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-qd2ndcph"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Gray box",
+      "seed": 2,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-sploj5ud"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Black box",
+      "seed": 4,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-ugkgwyx4"
+    },
+    {
+      "model": "CheapestLunch",
+      "mode": "Gray box",
+      "seed": 3,
+      "source": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-y3abqp2j"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Black box",
+      "seed": 0,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-6214qx8d"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Gray box",
+      "seed": 0,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-e1_gujsk"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Black box",
+      "seed": 4,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-eijo4_px"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Gray box",
+      "seed": 3,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-fl5i96gh"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Black box",
+      "seed": 1,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-gkjqhvbj"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Gray box",
+      "seed": 1,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-lohh5l_n"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Black box",
+      "seed": 2,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-pj_5071n"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Gray box",
+      "seed": 2,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-pz2lk4n4"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Black box",
+      "seed": 3,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-r6f1b5g2"
+    },
+    {
+      "model": "LLM optimizer",
+      "mode": "Gray box",
+      "seed": 4,
+      "source": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-uwvih_6q"
+    }
+  ],
+  "figure_size_inches": [
+    6.0,
+    3.45
+  ],
+  "x_label": "Cumulative model cost (USD)",
+  "y_label": "Regret \u2192",
+  "x_limits": [
+    0.0,
+    11.999460670000001
+  ],
+  "y_limits": [
+    0.0,
+    8.035718106285671
+  ],
+  "x_ticks_usd": [
+    0.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0
+  ],
+  "y_ticks_mol_per_kg": [
+    0.0,
+    1.0,
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0
+  ]
+}

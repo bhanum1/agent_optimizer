@@ -1,0 +1,206 @@
+"""Figure 5 of the paper: Cheapest Lunch against an LLM that picks every batch itself, on the
+batched MOF campaign (MAT-5, batches of four, 100 evaluations; data in benchmark/batch/).
+
+  python -m aobench.fig5_paper --out benchmark/figures/fig5/fig5_paper
+
+House style (phdstyle). Cheapest Lunch is the primary (violet) and the LLM optimizer amber, the
+comparator's colour in Figure 4; black box is a solid line and grey box a dashed one.
+
+(a) Acceleration factor over random search to a top-1% MOF (uptake at or above the pool's 99th
+    percentile), per mode: random search's mean evaluations over the method's, five seeds per
+    bar against three random-search runs, error bars the propagated standard errors.
+(b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
+    five seeds with a band of one standard error.
+(c) One grey-box run per method (seed 1): each batch coloured by how spread its four MOFs are in
+    descriptor space, as a share of that run's widest batch (exploration), with the best MOF's
+    batch starred. Cheapest Lunch's batches sit under the optimizer blocks it wrote, each block
+    coloured by its batches' mean.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import textwrap
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import phdstyle  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle  # noqa: E402
+
+DATA = Path("benchmark/batch")
+METHODS = {"CheapestLunch": ("Cheapest Lunch", phdstyle.primary),
+           "LLM optimizer": ("LLM optimizer", phdstyle.colors["amber"])}
+MODES = {"Black box": ("Black box", "-"), "Gray box": ("Grey box", "--")}
+INK, REF, GRID = phdstyle.neutral["text"], phdstyle.neutral["reference"], phdstyle.neutral["grid"]
+F = phdstyle.palette["fonts"]
+SIZE, LABEL = F["size"], F["label_size"]
+# Exploration in panel c: the house sequential map, light (a tight batch) to dark (a spread one),
+# truncated so a tight batch is not paper-white.
+SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("phd_sequential")(np.linspace(0.08, 0.9, 256)))
+NORM = Normalize(0, 100)
+W, H = phdstyle.figsize("double", 1)[0], 4.6  # inches; the axes below are placed in inches
+
+
+def _rows(path: Path) -> list[dict[str, str]]:
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def acceleration(folder: Path):
+    """(method, mode) -> (factor, error) from the runs' evaluations to a top-1% MOF."""
+    used = defaultdict(list)
+    for r in _rows(folder / "run_results.csv"):
+        used[r["model"], r["mode"]].append(float(r["evaluations_used_for_plot"]))
+    rnd = np.array(used.pop(("Random search", "Shared baseline")))
+    rm, rse = rnd.mean(), rnd.std(ddof=1) / np.sqrt(len(rnd))
+    out = {}
+    for key, v in used.items():
+        v = np.array(v)
+        m, se = v.mean(), v.std(ddof=1) / np.sqrt(len(v))
+        acc = rm / m
+        out[key] = (acc, acc * np.hypot(rse / rm, se / m))
+    return out
+
+
+def bars(ax, acc):
+    w = 0.34
+    for i, (meth, (_, col)) in enumerate(METHODS.items()):
+        for j, mode in enumerate(MODES):
+            v, e = acc[meth, mode]
+            x = j + (i - 0.5) * w
+            # Bars grow from 1x, the zero of a ratio, so one below the line points down.
+            ax.bar(x, v - 1, bottom=1, width=w * 0.9, color=col, lw=0, zorder=2)
+            ax.errorbar(x, v, yerr=[[min(e, v * 0.4)], [e]], fmt="none", ecolor=INK, elinewidth=0.7,
+                        capsize=1.6, capthick=0.7, zorder=3)
+    ax.set_yscale("log")
+    ax.axhline(1.0, color=REF, lw=0.8, zorder=1)
+    ax.set_ylim(0.6, 5)
+    ax.set_yticks([1, 2, 5], ["1×", "2×", "5×"])
+    ax.minorticks_off()
+    ax.set_ylabel("Acceleration factor\nto top-1% candidate")
+    ax.set_xticks(range(len(MODES)), [name for name, _ in MODES.values()])
+    ax.set_xlim(-0.6, len(MODES) - 0.4)
+    ax.tick_params(axis="x", length=0, pad=4)
+
+
+def cost(ax, folder: Path):
+    curves = defaultdict(list)
+    for r in _rows(folder / "plot_curves.csv"):
+        curves[r["model"], r["mode"]].append([float(r[k]) for k in ("cumulative_model_cost_usd",
+                                              "mean_best_regret_mol_per_kg", "lower_band_mol_per_kg",
+                                              "upper_band_mol_per_kg")])
+    for (meth, mode), pts in curves.items():
+        x, y, lo, hi = np.array(pts).T
+        col, ls = METHODS[meth][1], MODES[mode][1]
+        ax.fill_between(x, lo, hi, step="post", color=col, alpha=0.15, lw=0, zorder=1)
+        ax.step(x, y, where="post", color=col, ls=ls, lw=1.4, zorder=2)
+    ax.set_xlim(0, 12)
+    ax.set_ylim(0, 8)
+    ax.set_xticks(range(0, 13, 4), [f"${v}" for v in range(0, 13, 4)])
+    ax.set_yticks([0, 2, 4, 6, 8])
+    ax.set_xlabel("Cumulative model cost (USD)")
+    ax.set_ylabel("Regret (mol/kg)")
+
+
+def _ink(rgba):
+    """Black or white text, whichever reads on this fill."""
+    r, g, b = rgba[:3]
+    return INK if 0.299 * r + 0.587 * g + 0.114 * b > 0.6 else "white"
+
+
+def batches(ax, folder: Path, meth: str, meta: dict):
+    """One run: the batches as a strip, and above it what decided them."""
+    rows = [r for r in _rows(folder / "batches.csv") if r["model"] == meth]
+    for r in rows:
+        x0, x1 = float(r["x_start"]), float(r["x_end"])
+        ax.add_patch(Rectangle((x0, 0), x1 - x0, 1, fc=SCALE(NORM(float(r["exploration_pct"]))), ec="white",
+                               lw=0.6))
+        if r["mark_with_star"] == "1":
+            fill = SCALE(NORM(float(r["exploration_pct"])))
+            ax.plot(float(r["star_x"]), 0.5, "*", ms=5.5, color=_ink(fill), mew=0, zorder=4)
+    r, g, b = to_rgb(METHODS[meth][1])
+    box = {"boxstyle": "round,pad=0,rounding_size=0.12", "fc": (0.1 * r + 0.9, 0.1 * g + 0.9, 0.1 * b + 0.9)}
+    if meth == "CheapestLunch":
+        header = "LLM designs optimizer blocks"
+        for b in _rows(folder / "optimizer_blocks.csv"):
+            x0, x1 = float(b["x_start"]), float(b["x_end"])
+            fill = SCALE(NORM(float(b["mean_exploration_pct"])))
+            ax.add_patch(Rectangle((x0, 1.55), x1 - x0, 1.2, fc=fill, ec="white", lw=0.8))
+            # Wrapped to the block's width: a 12-evaluation block takes about seven characters.
+            label = "\n".join(textwrap.fill(b[k], max(6, int(0.6 * (x1 - x0))), break_on_hyphens=False)
+                              for k in ("display_label_line_1", "display_label_line_2"))
+            ax.text((x0 + x1) / 2, 2.15, label, ha="center", va="center", fontsize=SIZE - 1.5, color=_ink(fill),
+                    linespacing=1.05)
+        for x in meta["optimizer_block_guide_x"]:
+            ax.plot([x, x], [1.0, 1.55], ls=(0, (2, 2)), color=REF, lw=0.6)
+    else:
+        header = "LLM selects next batch"
+        ax.add_patch(FancyArrowPatch((50, 2.75), (50, 1.15), arrowstyle="-|>", mutation_scale=9,
+                                     color=REF, lw=1.0))
+    ax.add_patch(FancyBboxPatch((0, 3.0), 100, 0.7, ec=METHODS[meth][1], lw=0.8, **box))
+    ax.text(50, 3.35, header, ha="center", va="center", fontsize=SIZE)
+    best = meta["models"][meth]["best_uptake_mol_per_kg"]
+    ax.text(50, 3.95, f"{METHODS[meth][0]} (best: {best:.2f} mol/kg)", ha="center", va="bottom", fontsize=LABEL,
+            color=METHODS[meth][1], fontweight="bold")
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 3.75)
+    ax.set_xticks(range(0, 101, 20))
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xlabel("Evaluations")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    p.add_argument("--data", type=Path, default=DATA)
+    p.add_argument("--out", type=Path, default=Path("benchmark/figures/fig5/fig5_paper"))
+    a = p.parse_args(argv)
+    phdstyle.use()
+    fig = plt.figure(figsize=(W, H))
+
+    def inches(x, y, w, h):
+        return fig.add_axes((x / W, y / H, w / W, h / H))
+
+    axa = inches(0.55, 2.75, 1.75, 1.45)
+    axb = inches(3.0, 2.75, W - 3.05, 1.45)
+    axc = [inches(0.55, 0.4, 2.8, 1.45), inches(3.75, 0.4, 2.8, 1.45)]
+    cax = inches(6.85, 0.4, 0.1, 1.05)
+
+    acc = acceleration(a.data / "acceleration")
+    bars(axa, acc)
+    cost(axb, a.data / "cost")
+    with open(a.data / "exploration" / "plot_metadata.json") as f:
+        meta = json.load(f)
+    for ax, meth in zip(axc, METHODS):
+        batches(ax, a.data / "exploration", meth, meta)
+    sm = plt.cm.ScalarMappable(norm=NORM, cmap=SCALE)
+    cb = fig.colorbar(sm, cax=cax, ticks=[0, 50, 100])
+    cb.ax.set_yticklabels(["0%", "50%", "100%"])
+    cb.set_label("Batch exploration")
+    cb.outline.set_visible(False)
+
+    handles = [Patch(color=col, label=name) for name, col in METHODS.values()]
+    handles += [Line2D([], [], color=INK, ls=ls, lw=1.2, label=name) for name, ls in MODES.values()]
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.62, 4.38 / H), ncols=4, handlelength=1.6,
+               columnspacing=1.2, frameon=False)
+
+    size = F["letter_size"]
+    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=size, fontweight="bold", pad=14 if k == "c" else 6))  # type: ignore[attr-defined]
+                        for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]
+    phdstyle.save(fig, a.out)
+    print("acceleration to top-1% (factor, error):")
+    for (meth, mode), (v, e) in sorted(acc.items()):
+        print(f"  {meth:14s} {mode:9s} {v:.2f} ± {e:.2f}")
+    print(f"wrote {a.out} (.svg, .pdf and .png)")
+
+
+if __name__ == "__main__":
+    main()

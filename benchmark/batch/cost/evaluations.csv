@@ -1,0 +1,2001 @@
+model,mode,seed,model_call,evaluation,evaluation_id,batch,block,candidate_pool_index,mof_id,co2_uptake_mol_per_kg
+CheapestLunch,Black box,2,1,1,1,1,1,8016,mol_8017,2.084956039
+CheapestLunch,Black box,2,1,2,2,1,1,4436,mol_4437,2.100362912
+CheapestLunch,Black box,2,1,3,3,1,1,7632,mol_7633,1.98311709
+CheapestLunch,Black box,2,1,4,4,1,1,2058,mol_2059,3.832276308
+CheapestLunch,Black box,2,1,5,5,2,1,6647,mol_6648,4.708588919
+CheapestLunch,Black box,2,1,6,6,2,1,2614,mol_2615,0.524060608
+CheapestLunch,Black box,2,1,7,7,2,1,1245,mol_1246,0.208180914
+CheapestLunch,Black box,2,1,8,8,2,1,3663,mol_3664,3.27351404
+CheapestLunch,Black box,2,1,9,9,3,1,2877,mol_2878,0.546302562
+CheapestLunch,Black box,2,1,10,10,3,1,5284,mol_5285,1.618733732
+CheapestLunch,Black box,2,1,11,11,3,1,3813,mol_3814,4.11186047
+CheapestLunch,Black box,2,1,12,12,3,1,5411,mol_5412,2.414520664
+CheapestLunch,Black box,2,1,13,13,4,1,7402,mol_7403,1.354569883
+CheapestLunch,Black box,2,1,14,14,4,1,280,mol_281,2.56243211
+CheapestLunch,Black box,2,1,15,15,4,1,7490,mol_7491,3.305677636
+CheapestLunch,Black box,2,1,16,16,4,1,5923,mol_5924,6.442703971
+CheapestLunch,Black box,2,1,17,17,5,1,3003,mol_3004,0.161155425
+CheapestLunch,Black box,2,1,18,18,5,1,4601,mol_4602,3.234864467
+CheapestLunch,Black box,2,1,19,19,5,1,4348,mol_4349,2.114186893
+CheapestLunch,Black box,2,1,20,20,5,1,5893,mol_5894,0.827297535
+CheapestLunch,Black box,2,2,21,21,6,2,3610,mol_3611,1.336931022
+CheapestLunch,Black box,2,2,22,22,6,2,2813,mol_2814,0.100698958
+CheapestLunch,Black box,2,2,23,23,6,2,3953,mol_3954,4.674407058
+CheapestLunch,Black box,2,2,24,24,6,2,2561,mol_2562,1.426523271
+CheapestLunch,Black box,2,2,25,25,7,2,2706,mol_2707,2.991194809
+CheapestLunch,Black box,2,2,26,26,7,2,3620,mol_3621,1.591865935
+CheapestLunch,Black box,2,2,27,27,7,2,7532,mol_7533,3.627164483
+CheapestLunch,Black box,2,2,28,28,7,2,1239,mol_1240,2.253422523
+CheapestLunch,Black box,2,2,29,29,8,2,615,mol_616,4.621623993
+CheapestLunch,Black box,2,2,30,30,8,2,3415,mol_3416,0.758137534
+CheapestLunch,Black box,2,2,31,31,8,2,4669,mol_4670,5.451018026
+CheapestLunch,Black box,2,2,32,32,8,2,4727,mol_4728,4.07979727
+CheapestLunch,Black box,2,2,33,33,9,2,3491,mol_3492,0.096443909
+CheapestLunch,Black box,2,2,34,34,9,2,7711,mol_7712,0.605262184
+CheapestLunch,Black box,2,2,35,35,9,2,8187,mol_8188,0.880942088
+CheapestLunch,Black box,2,2,36,36,9,2,178,mol_179,2.263723556
+CheapestLunch,Black box,2,2,37,37,10,2,1310,mol_1311,3.057847345
+CheapestLunch,Black box,2,2,38,38,10,2,5027,mol_5028,4.903668286
+CheapestLunch,Black box,2,2,39,39,10,2,4529,mol_4530,3.432908728
+CheapestLunch,Black box,2,2,40,40,10,2,8533,mol_8534,1.417200964
+CheapestLunch,Black box,2,2,41,41,11,2,1860,mol_1861,2.697349326
+CheapestLunch,Black box,2,2,42,42,11,2,6755,mol_6756,2.472003841
+CheapestLunch,Black box,2,2,43,43,11,2,6761,mol_6762,1.134875681
+CheapestLunch,Black box,2,2,44,44,11,2,1406,mol_1407,2.898556622
+CheapestLunch,Black box,2,3,45,45,12,3,4893,mol_4894,2.170333043
+CheapestLunch,Black box,2,3,46,46,12,3,2219,mol_2220,3.454232412
+CheapestLunch,Black box,2,3,47,47,12,3,7901,mol_7902,2.845367967
+CheapestLunch,Black box,2,3,48,48,12,3,263,mol_264,2.124208973
+CheapestLunch,Black box,2,3,49,49,13,3,4509,mol_4510,5.296509238
+CheapestLunch,Black box,2,3,50,50,13,3,8055,mol_8056,5.524421011
+CheapestLunch,Black box,2,3,51,51,13,3,1621,mol_1622,0.493995852
+CheapestLunch,Black box,2,3,52,52,13,3,561,mol_562,2.442599335
+CheapestLunch,Black box,2,3,53,53,14,3,1336,mol_1337,5.064929911
+CheapestLunch,Black box,2,3,54,54,14,3,4651,mol_4652,0.685464509
+CheapestLunch,Black box,2,3,55,55,14,3,6192,mol_6193,3.750776904
+CheapestLunch,Black box,2,3,56,56,14,3,4830,mol_4831,4.007108746
+CheapestLunch,Black box,2,3,57,57,15,3,2886,mol_2887,2.623003017
+CheapestLunch,Black box,2,3,58,58,15,3,8310,mol_8311,2.652271823
+CheapestLunch,Black box,2,3,59,59,15,3,6657,mol_6658,4.942661813
+CheapestLunch,Black box,2,3,60,60,15,3,7588,mol_7589,2.6934913
+CheapestLunch,Black box,2,3,61,61,16,3,877,mol_878,2.719733777
+CheapestLunch,Black box,2,3,62,62,16,3,5347,mol_5348,0.347735344
+CheapestLunch,Black box,2,3,63,63,16,3,2498,mol_2499,2.274326573
+CheapestLunch,Black box,2,3,64,64,16,3,119,mol_120,1.64520076
+CheapestLunch,Black box,2,4,65,65,17,4,1858,mol_1859,5.120613379
+CheapestLunch,Black box,2,4,66,66,17,4,4013,mol_4014,4.141064909
+CheapestLunch,Black box,2,4,67,67,17,4,7869,mol_7870,3.226350261
+CheapestLunch,Black box,2,4,68,68,17,4,3123,mol_3124,3.410831818
+CheapestLunch,Black box,2,4,69,69,18,4,5036,mol_5037,5.43554359
+CheapestLunch,Black box,2,4,70,70,18,4,2009,mol_2010,5.867435744
+CheapestLunch,Black box,2,4,71,71,18,4,1749,mol_1750,5.050567122
+CheapestLunch,Black box,2,4,72,72,18,4,6084,mol_6085,4.953425828
+CheapestLunch,Black box,2,4,73,73,19,4,4308,mol_4309,5.10348349
+CheapestLunch,Black box,2,4,74,74,19,4,7330,mol_7331,4.684928954
+CheapestLunch,Black box,2,4,75,75,19,4,7888,mol_7889,4.059521839
+CheapestLunch,Black box,2,4,76,76,19,4,4612,mol_4613,0.35289338
+CheapestLunch,Black box,2,4,77,77,20,4,4450,mol_4451,6.597825091
+CheapestLunch,Black box,2,4,78,78,20,4,2559,mol_2560,2.262386884
+CheapestLunch,Black box,2,4,79,79,20,4,6717,mol_6718,4.255320554
+CheapestLunch,Black box,2,4,80,80,20,4,5030,mol_5031,3.738443647
+CheapestLunch,Black box,2,4,81,81,21,4,1191,mol_1192,0.844814842
+CheapestLunch,Black box,2,4,82,82,21,4,5763,mol_5764,1.454037122
+CheapestLunch,Black box,2,4,83,83,21,4,540,mol_541,0.67509136
+CheapestLunch,Black box,2,4,84,84,21,4,4391,mol_4392,1.922848116
+CheapestLunch,Black box,2,5,85,85,22,5,3656,mol_3657,9.318190936
+CheapestLunch,Black box,2,5,86,86,22,5,5841,mol_5842,4.027110924
+CheapestLunch,Black box,2,5,87,87,22,5,199,mol_200,4.063628859
+CheapestLunch,Black box,2,5,88,88,22,5,6655,mol_6656,4.837153157
+CheapestLunch,Black box,2,5,89,89,23,5,4121,mol_4122,3.688321858
+CheapestLunch,Black box,2,5,90,90,23,5,7940,mol_7941,3.745060244
+CheapestLunch,Black box,2,5,91,91,23,5,7475,mol_7476,1.292988385
+CheapestLunch,Black box,2,5,92,92,23,5,4312,mol_4313,3.902902773
+CheapestLunch,Black box,2,5,93,93,24,5,4225,mol_4226,1.141177932
+CheapestLunch,Black box,2,5,94,94,24,5,2836,mol_2837,0.762108165
+CheapestLunch,Black box,2,5,95,95,24,5,1193,mol_1194,3.934505571
+CheapestLunch,Black box,2,5,96,96,24,5,3828,mol_3829,0.565919497
+CheapestLunch,Black box,2,5,97,97,25,5,7634,mol_7635,3.023468223
+CheapestLunch,Black box,2,5,98,98,25,5,7329,mol_7330,0.544172859
+CheapestLunch,Black box,2,5,99,99,25,5,6635,mol_6636,0.162802774
+CheapestLunch,Black box,2,5,100,100,25,5,3608,mol_3609,0.045832105
+CheapestLunch,Gray box,0,1,1,1,1,1,4513,mol_4514,1.596478072
+CheapestLunch,Gray box,0,1,2,2,1,1,544,mol_545,2.183471455
+CheapestLunch,Gray box,0,1,3,3,1,1,6031,mol_6032,1.622370928
+CheapestLunch,Gray box,0,1,4,4,1,1,7041,mol_7042,2.684069554
+CheapestLunch,Gray box,0,1,5,5,2,1,7490,mol_7491,3.305677636
+CheapestLunch,Gray box,0,1,6,6,2,1,3730,mol_3731,0.515723844
+CheapestLunch,Gray box,0,1,7,7,2,1,280,mol_281,2.56243211
+CheapestLunch,Gray box,0,1,8,8,2,1,4825,mol_4826,1.443149094
+CheapestLunch,Gray box,0,1,9,9,3,1,3433,mol_3434,4.345858541
+CheapestLunch,Gray box,0,1,10,10,3,1,7840,mol_7841,4.813213536
+CheapestLunch,Gray box,0,1,11,11,3,1,4572,mol_4573,1.172742772
+CheapestLunch,Gray box,0,1,12,12,3,1,6037,mol_6038,0.17867648
+CheapestLunch,Gray box,0,2,13,13,4,2,4042,mol_4043,3.92722378
+CheapestLunch,Gray box,0,2,14,14,4,2,8038,mol_8039,0.34564071
+CheapestLunch,Gray box,0,2,15,15,4,2,3415,mol_3416,0.758137534
+CheapestLunch,Gray box,0,2,16,16,4,2,7446,mol_7447,3.97760696
+CheapestLunch,Gray box,0,2,17,17,5,2,8307,mol_8308,5.822445623
+CheapestLunch,Gray box,0,2,18,18,5,2,5594,mol_5595,4.299173196
+CheapestLunch,Gray box,0,2,19,19,5,2,8055,mol_8056,5.524421011
+CheapestLunch,Gray box,0,2,20,20,5,2,2511,mol_2512,2.69540175
+CheapestLunch,Gray box,0,2,21,21,6,2,562,mol_563,4.140160799
+CheapestLunch,Gray box,0,2,22,22,6,2,7752,mol_7753,0.30889758
+CheapestLunch,Gray box,0,2,23,23,6,2,1708,mol_1709,5.215456584
+CheapestLunch,Gray box,0,2,24,24,6,2,5957,mol_5958,2.958887045
+CheapestLunch,Gray box,0,2,25,25,7,2,7018,mol_7019,2.271759039
+CheapestLunch,Gray box,0,2,26,26,7,2,2942,mol_2943,0.503958872
+CheapestLunch,Gray box,0,2,27,27,7,2,6712,mol_6713,0.246962826
+CheapestLunch,Gray box,0,2,28,28,7,2,516,mol_517,5.112398594
+CheapestLunch,Gray box,0,2,29,29,8,2,784,mol_785,4.763205441
+CheapestLunch,Gray box,0,2,30,30,8,2,7622,mol_7623,3.11953583
+CheapestLunch,Gray box,0,2,31,31,8,2,3041,mol_3042,3.645320152
+CheapestLunch,Gray box,0,2,32,32,8,2,5841,mol_5842,4.027110924
+CheapestLunch,Gray box,0,3,33,33,9,3,5228,mol_5229,3.606234037
+CheapestLunch,Gray box,0,3,34,34,9,3,4907,mol_4908,7.158650562
+CheapestLunch,Gray box,0,3,35,35,9,3,3556,mol_3557,2.472371261
+CheapestLunch,Gray box,0,3,36,36,9,3,3582,mol_3583,4.08085961
+CheapestLunch,Gray box,0,3,37,37,10,3,4909,mol_4910,3.48837481
+CheapestLunch,Gray box,0,3,38,38,10,3,7374,mol_7375,3.268788657
+CheapestLunch,Gray box,0,3,39,39,10,3,4404,mol_4405,3.146376952
+CheapestLunch,Gray box,0,3,40,40,10,3,7889,mol_7890,4.240150266
+CheapestLunch,Gray box,0,3,41,41,11,3,5030,mol_5031,3.738443647
+CheapestLunch,Gray box,0,3,42,42,11,3,1134,mol_1135,4.815890972
+CheapestLunch,Gray box,0,3,43,43,11,3,3227,mol_3228,1.970987241
+CheapestLunch,Gray box,0,3,44,44,11,3,6248,mol_6249,4.629762325
+CheapestLunch,Gray box,0,3,45,45,12,3,1278,mol_1279,1.011856789
+CheapestLunch,Gray box,0,3,46,46,12,3,2529,mol_2530,0.957750551
+CheapestLunch,Gray box,0,3,47,47,12,3,1480,mol_1481,2.853031813
+CheapestLunch,Gray box,0,3,48,48,12,3,2860,mol_2861,0.719052191
+CheapestLunch,Gray box,0,3,49,49,13,3,1442,mol_1443,1.313714209
+CheapestLunch,Gray box,0,3,50,50,13,3,4773,mol_4774,5.300595134
+CheapestLunch,Gray box,0,3,51,51,13,3,4312,mol_4313,3.902902773
+CheapestLunch,Gray box,0,3,52,52,13,3,7529,mol_7530,2.003191187
+CheapestLunch,Gray box,0,3,53,53,14,3,1069,mol_1070,0.234998318
+CheapestLunch,Gray box,0,3,54,54,14,3,3922,mol_3923,2.538407813
+CheapestLunch,Gray box,0,3,55,55,14,3,6223,mol_6224,3.809527928
+CheapestLunch,Gray box,0,3,56,56,14,3,5767,mol_5768,5.328256689
+CheapestLunch,Gray box,0,4,57,57,15,4,2012,mol_2013,6.183414057
+CheapestLunch,Gray box,0,4,58,58,15,4,3780,mol_3781,2.606562577
+CheapestLunch,Gray box,0,4,59,59,15,4,2271,mol_2272,5.856423991
+CheapestLunch,Gray box,0,4,60,60,15,4,7383,mol_7384,5.547831698
+CheapestLunch,Gray box,0,4,61,61,16,4,5323,mol_5324,0.553237078
+CheapestLunch,Gray box,0,4,62,62,16,4,7579,mol_7580,0.070163519
+CheapestLunch,Gray box,0,4,63,63,16,4,7470,mol_7471,3.245765609
+CheapestLunch,Gray box,0,4,64,64,16,4,1423,mol_1424,0.468754834
+CheapestLunch,Gray box,0,4,65,65,17,4,6641,mol_6642,7.962529891
+CheapestLunch,Gray box,0,4,66,66,17,4,6083,mol_6084,2.464059652
+CheapestLunch,Gray box,0,4,67,67,17,4,3729,mol_3730,1.412841735
+CheapestLunch,Gray box,0,4,68,68,17,4,6188,mol_6189,2.249923228
+CheapestLunch,Gray box,0,4,69,69,18,4,454,mol_455,6.171032582
+CheapestLunch,Gray box,0,4,70,70,18,4,8290,mol_8291,1.867157658
+CheapestLunch,Gray box,0,4,71,71,18,4,3970,mol_3971,4.187569154
+CheapestLunch,Gray box,0,4,72,72,18,4,3173,mol_3174,0.925659449
+CheapestLunch,Gray box,0,4,73,73,19,4,581,mol_582,3.787312897
+CheapestLunch,Gray box,0,4,74,74,19,4,5141,mol_5142,6.329679984
+CheapestLunch,Gray box,0,4,75,75,19,4,8513,mol_8514,3.195280109
+CheapestLunch,Gray box,0,4,76,76,19,4,5115,mol_5116,0.814621388
+CheapestLunch,Gray box,0,5,77,77,20,5,2202,mol_2203,2.839175729
+CheapestLunch,Gray box,0,5,78,78,20,5,3077,mol_3078,4.051376034
+CheapestLunch,Gray box,0,5,79,79,20,5,2480,mol_2481,0.461120325
+CheapestLunch,Gray box,0,5,80,80,20,5,6514,mol_6515,3.912441563
+CheapestLunch,Gray box,0,5,81,81,21,5,8066,mol_8067,1.684537914
+CheapestLunch,Gray box,0,5,82,82,21,5,946,mol_947,4.709098354
+CheapestLunch,Gray box,0,5,83,83,21,5,2628,mol_2629,4.627384583
+CheapestLunch,Gray box,0,5,84,84,21,5,995,mol_996,3.676103135
+CheapestLunch,Gray box,0,5,85,85,22,5,837,mol_838,5.743681493
+CheapestLunch,Gray box,0,5,86,86,22,5,6953,mol_6954,1.296563458
+CheapestLunch,Gray box,0,5,87,87,22,5,8354,mol_8355,1.736021473
+CheapestLunch,Gray box,0,5,88,88,22,5,7054,mol_7055,6.862846954
+CheapestLunch,Gray box,0,6,89,89,23,6,7056,mol_7057,5.49353521
+CheapestLunch,Gray box,0,6,90,90,23,6,2919,mol_2920,4.583468667
+CheapestLunch,Gray box,0,6,91,91,23,6,3758,mol_3759,3.156062687
+CheapestLunch,Gray box,0,6,92,92,23,6,209,mol_210,3.816977394
+CheapestLunch,Gray box,0,6,93,93,24,6,162,mol_163,4.657241817
+CheapestLunch,Gray box,0,6,94,94,24,6,2027,mol_2028,6.61641355
+CheapestLunch,Gray box,0,6,95,95,24,6,6862,mol_6863,3.505576094
+CheapestLunch,Gray box,0,6,96,96,24,6,4115,mol_4116,4.44233762
+CheapestLunch,Gray box,0,6,97,97,25,6,445,mol_446,4.955407932
+CheapestLunch,Gray box,0,6,98,98,25,6,4995,mol_4996,2.020281381
+CheapestLunch,Gray box,0,6,99,99,25,6,1986,mol_1987,3.551557612
+CheapestLunch,Gray box,0,6,100,100,25,6,1244,mol_1245,3.210029927
+CheapestLunch,Gray box,4,1,1,1,1,1,4513,mol_4514,1.596478072
+CheapestLunch,Gray box,4,1,2,2,1,1,280,mol_281,2.56243211
+CheapestLunch,Gray box,4,1,3,3,1,1,7681,mol_7682,1.173261089
+CheapestLunch,Gray box,4,1,4,4,1,1,1491,mol_1492,1.43559445
+CheapestLunch,Gray box,4,1,5,5,2,1,3484,mol_3485,4.222238275
+CheapestLunch,Gray box,4,1,6,6,2,1,5323,mol_5324,0.553237078
+CheapestLunch,Gray box,4,1,7,7,2,1,3845,mol_3846,0.444169661
+CheapestLunch,Gray box,4,1,8,8,2,1,4825,mol_4826,1.443149094
+CheapestLunch,Gray box,4,1,9,9,3,1,2497,mol_2498,1.97017454
+CheapestLunch,Gray box,4,1,10,10,3,1,8362,mol_8363,1.253091419
+CheapestLunch,Gray box,4,1,11,11,3,1,6447,mol_6448,1.835831393
+CheapestLunch,Gray box,4,1,12,12,3,1,2908,mol_2909,0.808903989
+CheapestLunch,Gray box,4,2,13,13,4,2,5620,mol_5621,0.197728431
+CheapestLunch,Gray box,4,2,14,14,4,2,3429,mol_3430,8.07027666
+CheapestLunch,Gray box,4,2,15,15,4,2,2252,mol_2253,1.548147316
+CheapestLunch,Gray box,4,2,16,16,4,2,1752,mol_1753,3.420131075
+CheapestLunch,Gray box,4,2,17,17,5,2,7853,mol_7854,1.446671425
+CheapestLunch,Gray box,4,2,18,18,5,2,5755,mol_5756,0.135321133
+CheapestLunch,Gray box,4,2,19,19,5,2,518,mol_519,0.08878336
+CheapestLunch,Gray box,4,2,20,20,5,2,2135,mol_2136,6.479163031
+CheapestLunch,Gray box,4,2,21,21,6,2,3984,mol_3985,0.333243104
+CheapestLunch,Gray box,4,2,22,22,6,2,2422,mol_2423,3.974196306
+CheapestLunch,Gray box,4,2,23,23,6,2,7760,mol_7761,8.04008282
+CheapestLunch,Gray box,4,2,24,24,6,2,6663,mol_6664,0.522605326
+CheapestLunch,Gray box,4,2,25,25,7,2,8469,mol_8470,8.22709557
+CheapestLunch,Gray box,4,2,26,26,7,2,2528,mol_2529,9.05827442
+CheapestLunch,Gray box,4,2,27,27,7,2,344,mol_345,5.094781994
+CheapestLunch,Gray box,4,2,28,28,7,2,4818,mol_4819,1.571632661
+CheapestLunch,Gray box,4,2,29,29,8,2,194,mol_195,4.329264804
+CheapestLunch,Gray box,4,2,30,30,8,2,2976,mol_2977,0.936317559
+CheapestLunch,Gray box,4,2,31,31,8,2,5860,mol_5861,5.534885318
+CheapestLunch,Gray box,4,2,32,32,8,2,6082,mol_6083,1.753655499
+CheapestLunch,Gray box,4,2,33,33,9,2,228,mol_229,0.272754297
+CheapestLunch,Gray box,4,2,34,34,9,2,5476,mol_5477,3.931540992
+CheapestLunch,Gray box,4,2,35,35,9,2,7998,mol_7999,1.053199876
+CheapestLunch,Gray box,4,2,36,36,9,2,5385,mol_5386,0.794769991
+CheapestLunch,Gray box,4,3,37,37,10,3,7647,mol_7648,3.280914457
+CheapestLunch,Gray box,4,3,38,38,10,3,3406,mol_3407,3.024939479
+CheapestLunch,Gray box,4,3,39,39,10,3,7705,mol_7706,2.798571115
+CheapestLunch,Gray box,4,3,40,40,10,3,6412,mol_6413,6.69728889
+CheapestLunch,Gray box,4,3,41,41,11,3,7329,mol_7330,0.544172859
+CheapestLunch,Gray box,4,3,42,42,11,3,6797,mol_6798,6.454288621
+CheapestLunch,Gray box,4,3,43,43,11,3,7413,mol_7414,5.14133828
+CheapestLunch,Gray box,4,3,44,44,11,3,3052,mol_3053,3.567802582
+CheapestLunch,Gray box,4,3,45,45,12,3,1619,mol_1620,2.596829872
+CheapestLunch,Gray box,4,3,46,46,12,3,4669,mol_4670,5.451018026
+CheapestLunch,Gray box,4,3,47,47,12,3,6504,mol_6505,8.134981483
+CheapestLunch,Gray box,4,3,48,48,12,3,7769,mol_7770,1.021281095
+CheapestLunch,Gray box,4,3,49,49,13,3,7971,mol_7972,0.666383538
+CheapestLunch,Gray box,4,3,50,50,13,3,733,mol_734,1.520617414
+CheapestLunch,Gray box,4,3,51,51,13,3,4630,mol_4631,9.15848981
+CheapestLunch,Gray box,4,3,52,52,13,3,2712,mol_2713,5.674557144
+CheapestLunch,Gray box,4,3,53,53,14,3,4355,mol_4356,6.88057051
+CheapestLunch,Gray box,4,3,54,54,14,3,1670,mol_1671,0.336781874
+CheapestLunch,Gray box,4,3,55,55,14,3,7688,mol_7689,2.886494248
+CheapestLunch,Gray box,4,3,56,56,14,3,3953,mol_3954,4.674407058
+CheapestLunch,Gray box,4,4,57,57,15,4,6630,mol_6631,4.826801514
+CheapestLunch,Gray box,4,4,58,58,15,4,1465,mol_1466,4.009021803
+CheapestLunch,Gray box,4,4,59,59,15,4,7869,mol_7870,3.226350261
+CheapestLunch,Gray box,4,4,60,60,15,4,1060,mol_1061,0.689115729
+CheapestLunch,Gray box,4,4,61,61,16,4,6180,mol_6181,4.419942592
+CheapestLunch,Gray box,4,4,62,62,16,4,6102,mol_6103,1.413738034
+CheapestLunch,Gray box,4,4,63,63,16,4,8491,mol_8492,2.434730808
+CheapestLunch,Gray box,4,4,64,64,16,4,5291,mol_5292,2.391358602
+CheapestLunch,Gray box,4,4,65,65,17,4,1472,mol_1473,3.574875616
+CheapestLunch,Gray box,4,4,66,66,17,4,2247,mol_2248,3.123411854
+CheapestLunch,Gray box,4,4,67,67,17,4,5160,mol_5161,3.954432795
+CheapestLunch,Gray box,4,4,68,68,17,4,4180,mol_4181,0.353769111
+CheapestLunch,Gray box,4,4,69,69,18,4,3130,mol_3131,5.921898583
+CheapestLunch,Gray box,4,4,70,70,18,4,1858,mol_1859,5.120613379
+CheapestLunch,Gray box,4,4,71,71,18,4,5694,mol_5695,0.133159313
+CheapestLunch,Gray box,4,4,72,72,18,4,7516,mol_7517,1.700704161
+CheapestLunch,Gray box,4,4,73,73,19,4,7927,mol_7928,4.091738287
+CheapestLunch,Gray box,4,4,74,74,19,4,7510,mol_7511,2.481464734
+CheapestLunch,Gray box,4,4,75,75,19,4,5298,mol_5299,2.546366825
+CheapestLunch,Gray box,4,4,76,76,19,4,4013,mol_4014,4.141064909
+CheapestLunch,Gray box,4,4,77,77,20,4,2894,mol_2895,5.420487099
+CheapestLunch,Gray box,4,4,78,78,20,4,4466,mol_4467,2.287513746
+CheapestLunch,Gray box,4,4,79,79,20,4,5949,mol_5950,1.0515795
+CheapestLunch,Gray box,4,4,80,80,20,4,4391,mol_4392,1.922848116
+CheapestLunch,Gray box,4,5,81,81,21,5,6505,mol_6506,8.461119419
+CheapestLunch,Gray box,4,5,82,82,21,5,2938,mol_2939,5.236755046
+CheapestLunch,Gray box,4,5,83,83,21,5,987,mol_988,4.137826446
+CheapestLunch,Gray box,4,5,84,84,21,5,4356,mol_4357,6.991930323
+CheapestLunch,Gray box,4,5,85,85,22,5,7550,mol_7551,0.100712075
+CheapestLunch,Gray box,4,5,86,86,22,5,8428,mol_8429,6.106453871
+CheapestLunch,Gray box,4,5,87,87,22,5,2295,mol_2296,2.907727759
+CheapestLunch,Gray box,4,5,88,88,22,5,4312,mol_4313,3.902902773
+CheapestLunch,Gray box,4,5,89,89,23,5,6634,mol_6635,4.141861567
+CheapestLunch,Gray box,4,5,90,90,23,5,3835,mol_3836,2.218293503
+CheapestLunch,Gray box,4,5,91,91,23,5,64,mol_65,1.780140056
+CheapestLunch,Gray box,4,5,92,92,23,5,2136,mol_2137,6.479915601
+CheapestLunch,Gray box,4,6,93,93,24,6,7763,mol_7764,7.338124039
+CheapestLunch,Gray box,4,6,94,94,24,6,3430,mol_3431,7.164352778
+CheapestLunch,Gray box,4,6,95,95,24,6,4629,mol_4630,6.406674694
+CheapestLunch,Gray box,4,6,96,96,24,6,4631,mol_4632,4.409087586
+CheapestLunch,Gray box,4,6,97,97,25,6,3431,mol_3432,6.889666972
+CheapestLunch,Gray box,4,6,98,98,25,6,3434,mol_3435,4.388385857
+CheapestLunch,Gray box,4,6,99,99,25,6,7759,mol_7760,7.55975566
+CheapestLunch,Gray box,4,6,100,100,25,6,3656,mol_3657,9.318190936
+CheapestLunch,Gray box,1,1,1,1,1,1,544,mol_545,2.183471455
+CheapestLunch,Gray box,1,1,2,2,1,1,3813,mol_3814,4.11186047
+CheapestLunch,Gray box,1,1,3,3,1,1,7777,mol_7778,2.345366858
+CheapestLunch,Gray box,1,1,4,4,1,1,6184,mol_6185,1.91342737
+CheapestLunch,Gray box,1,1,5,5,2,1,5940,mol_5941,1.935893248
+CheapestLunch,Gray box,1,1,6,6,2,1,3454,mol_3455,0.146360466
+CheapestLunch,Gray box,1,1,7,7,2,1,3730,mol_3731,0.515723844
+CheapestLunch,Gray box,1,1,8,8,2,1,4059,mol_4060,0.995529405
+CheapestLunch,Gray box,1,1,9,9,3,1,3120,mol_3121,1.191742776
+CheapestLunch,Gray box,1,1,10,10,3,1,6647,mol_6648,4.708588919
+CheapestLunch,Gray box,1,1,11,11,3,1,5284,mol_5285,1.618733732
+CheapestLunch,Gray box,1,1,12,12,3,1,1726,mol_1727,0.504583091
+CheapestLunch,Gray box,1,1,13,13,4,1,6393,mol_6394,0.484659353
+CheapestLunch,Gray box,1,1,14,14,4,1,5539,mol_5540,2.426470094
+CheapestLunch,Gray box,1,1,15,15,4,1,5967,mol_5968,1.534032265
+CheapestLunch,Gray box,1,1,16,16,4,1,4295,mol_4296,1.010342488
+CheapestLunch,Gray box,1,2,17,17,5,2,2513,mol_2514,1.876197069
+CheapestLunch,Gray box,1,2,18,18,5,2,1814,mol_1815,3.473843539
+CheapestLunch,Gray box,1,2,19,19,5,2,3817,mol_3818,0.403534603
+CheapestLunch,Gray box,1,2,20,20,5,2,5141,mol_5142,6.329679984
+CheapestLunch,Gray box,1,2,21,21,6,2,6786,mol_6787,5.091969491
+CheapestLunch,Gray box,1,2,22,22,6,2,8307,mol_8308,5.822445623
+CheapestLunch,Gray box,1,2,23,23,6,2,5979,mol_5980,4.740759404
+CheapestLunch,Gray box,1,2,24,24,6,2,4426,mol_4427,6.412034222
+CheapestLunch,Gray box,1,2,25,25,7,2,2556,mol_2557,2.28065405
+CheapestLunch,Gray box,1,2,26,26,7,2,1752,mol_1753,3.420131075
+CheapestLunch,Gray box,1,2,27,27,7,2,4381,mol_4382,5.283355132
+CheapestLunch,Gray box,1,2,28,28,7,2,8006,mol_8007,6.07103382
+CheapestLunch,Gray box,1,3,29,29,8,3,1220,mol_1221,1.21926537
+CheapestLunch,Gray box,1,3,30,30,8,3,6910,mol_6911,2.252079861
+CheapestLunch,Gray box,1,3,31,31,8,3,483,mol_484,0.280468839
+CheapestLunch,Gray box,1,3,32,32,8,3,5204,mol_5205,3.244893399
+CheapestLunch,Gray box,1,3,33,33,9,3,4917,mol_4918,1.14171306
+CheapestLunch,Gray box,1,3,34,34,9,3,3366,mol_3367,3.135001296
+CheapestLunch,Gray box,1,3,35,35,9,3,2961,mol_2962,3.13544458
+CheapestLunch,Gray box,1,3,36,36,9,3,2504,mol_2505,0.603118136
+CheapestLunch,Gray box,1,3,37,37,10,3,6811,mol_6812,1.520487304
+CheapestLunch,Gray box,1,3,38,38,10,3,3128,mol_3129,5.049814011
+CheapestLunch,Gray box,1,3,39,39,10,3,3252,mol_3253,4.891427432
+CheapestLunch,Gray box,1,3,40,40,10,3,4631,mol_4632,4.409087586
+CheapestLunch,Gray box,1,3,41,41,11,3,5876,mol_5877,2.845836165
+CheapestLunch,Gray box,1,3,42,42,11,3,6952,mol_6953,1.353950443
+CheapestLunch,Gray box,1,3,43,43,11,3,7162,mol_7163,4.7330014
+CheapestLunch,Gray box,1,3,44,44,11,3,6717,mol_6718,4.255320554
+CheapestLunch,Gray box,1,4,45,45,12,4,7504,mol_7505,3.395621528
+CheapestLunch,Gray box,1,4,46,46,12,4,4243,mol_4244,4.187248738
+CheapestLunch,Gray box,1,4,47,47,12,4,946,mol_947,4.709098354
+CheapestLunch,Gray box,1,4,48,48,12,4,6949,mol_6950,1.159195625
+CheapestLunch,Gray box,1,4,49,49,13,4,5879,mol_5880,4.031952043
+CheapestLunch,Gray box,1,4,50,50,13,4,4171,mol_4172,2.399994591
+CheapestLunch,Gray box,1,4,51,51,13,4,7336,mol_7337,3.683086527
+CheapestLunch,Gray box,1,4,52,52,13,4,1980,mol_1981,0.22473142
+CheapestLunch,Gray box,1,4,53,53,14,4,7446,mol_7447,3.97760696
+CheapestLunch,Gray box,1,4,54,54,14,4,7103,mol_7104,0.883637766
+CheapestLunch,Gray box,1,4,55,55,14,4,3535,mol_3536,3.12015438
+CheapestLunch,Gray box,1,4,56,56,14,4,5501,mol_5502,2.174410414
+CheapestLunch,Gray box,1,4,57,57,15,4,6248,mol_6249,4.629762325
+CheapestLunch,Gray box,1,4,58,58,15,4,420,mol_421,4.520930204
+CheapestLunch,Gray box,1,4,59,59,15,4,6191,mol_6192,3.819512357
+CheapestLunch,Gray box,1,4,60,60,15,4,343,mol_344,1.201461234
+CheapestLunch,Gray box,1,5,61,61,16,5,6068,mol_6069,2.707750569
+CheapestLunch,Gray box,1,5,62,62,16,5,5721,mol_5722,6.171177325
+CheapestLunch,Gray box,1,5,63,63,16,5,4114,mol_4115,5.239348629
+CheapestLunch,Gray box,1,5,64,64,16,5,4312,mol_4313,3.902902773
+CheapestLunch,Gray box,1,5,65,65,17,5,320,mol_321,7.597760894
+CheapestLunch,Gray box,1,5,66,66,17,5,5734,mol_5735,2.820545875
+CheapestLunch,Gray box,1,5,67,67,17,5,3435,mol_3436,5.136051011
+CheapestLunch,Gray box,1,5,68,68,17,5,583,mol_584,5.117380402
+CheapestLunch,Gray box,1,5,69,69,18,5,7055,mol_7056,6.461419675
+CheapestLunch,Gray box,1,5,70,70,18,5,2046,mol_2047,0.070584151
+CheapestLunch,Gray box,1,5,71,71,18,5,7842,mol_7843,4.681026224
+CheapestLunch,Gray box,1,5,72,72,18,5,2048,mol_2049,0.240487858
+CheapestLunch,Gray box,1,5,73,73,19,5,1468,mol_1469,4.879607059
+CheapestLunch,Gray box,1,5,74,74,19,5,5841,mol_5842,4.027110924
+CheapestLunch,Gray box,1,5,75,75,19,5,7828,mol_7829,4.352746656
+CheapestLunch,Gray box,1,5,76,76,19,5,5139,mol_5140,5.802968547
+CheapestLunch,Gray box,1,5,77,77,20,5,1967,mol_1968,5.606182937
+CheapestLunch,Gray box,1,5,78,78,20,5,4240,mol_4241,5.653081923
+CheapestLunch,Gray box,1,5,79,79,20,5,5276,mol_5277,0.71360184
+CheapestLunch,Gray box,1,5,80,80,20,5,4404,mol_4405,3.146376952
+CheapestLunch,Gray box,1,6,81,81,21,6,167,mol_168,5.112534218
+CheapestLunch,Gray box,1,6,82,82,21,6,7054,mol_7055,6.862846954
+CheapestLunch,Gray box,1,6,83,83,21,6,581,mol_582,3.787312897
+CheapestLunch,Gray box,1,6,84,84,21,6,794,mol_795,4.143633855
+CheapestLunch,Gray box,1,6,85,85,22,6,7574,mol_7575,5.764089154
+CheapestLunch,Gray box,1,6,86,86,22,6,1815,mol_1816,6.542166532
+CheapestLunch,Gray box,1,6,87,87,22,6,3760,mol_3761,5.863117442
+CheapestLunch,Gray box,1,6,88,88,22,6,7517,mol_7518,1.536072877
+CheapestLunch,Gray box,1,6,89,89,23,6,5591,mol_5592,4.594113722
+CheapestLunch,Gray box,1,6,90,90,23,6,7057,mol_7058,5.971804822
+CheapestLunch,Gray box,1,6,91,91,23,6,5594,mol_5595,4.299173196
+CheapestLunch,Gray box,1,6,92,92,23,6,4383,mol_4384,4.881807429
+CheapestLunch,Gray box,1,6,93,93,24,6,947,mol_948,5.331866898
+CheapestLunch,Gray box,1,6,94,94,24,6,5725,mol_5726,9.292830156
+CheapestLunch,Gray box,1,6,95,95,24,6,3759,mol_3760,6.789985996
+CheapestLunch,Gray box,1,6,96,96,24,6,1858,mol_1859,5.120613379
+CheapestLunch,Gray box,1,6,97,97,25,6,3431,mol_3432,6.889666972
+CheapestLunch,Gray box,1,6,98,98,25,6,3430,mol_3431,7.164352778
+CheapestLunch,Gray box,1,6,99,99,25,6,6084,mol_6085,4.953425828
+CheapestLunch,Gray box,1,6,100,100,25,6,3248,mol_3249,4.871401167
+CheapestLunch,Black box,3,1,1,1,1,1,5447,mol_5448,0.824194052
+CheapestLunch,Black box,3,1,2,2,1,1,544,mol_545,2.183471455
+CheapestLunch,Black box,3,1,3,3,1,1,4193,mol_4194,1.598273934
+CheapestLunch,Black box,3,1,4,4,1,1,3048,mol_3049,0.696178203
+CheapestLunch,Black box,3,1,5,5,2,1,1086,mol_1087,0.54711255
+CheapestLunch,Black box,3,1,6,6,2,1,5586,mol_5587,1.563057389
+CheapestLunch,Black box,3,1,7,7,2,1,1269,mol_1270,1.811854049
+CheapestLunch,Black box,3,1,8,8,2,1,3049,mol_3050,0.593619255
+CheapestLunch,Black box,3,1,9,9,3,1,8422,mol_8423,1.847327883
+CheapestLunch,Black box,3,1,10,10,3,1,7273,mol_7274,1.605733007
+CheapestLunch,Black box,3,1,11,11,3,1,3852,mol_3853,1.915879799
+CheapestLunch,Black box,3,1,12,12,3,1,4837,mol_4838,0.493826138
+CheapestLunch,Black box,3,1,13,13,4,1,6134,mol_6135,0.572393371
+CheapestLunch,Black box,3,1,14,14,4,1,2550,mol_2551,0.620269721
+CheapestLunch,Black box,3,1,15,15,4,1,2956,mol_2957,1.79161779
+CheapestLunch,Black box,3,1,16,16,4,1,2875,mol_2876,0.499432189
+CheapestLunch,Black box,3,1,17,17,5,1,5525,mol_5526,1.864416457
+CheapestLunch,Black box,3,1,18,18,5,1,3876,mol_3877,1.630942032
+CheapestLunch,Black box,3,1,19,19,5,1,6490,mol_6491,0.272327045
+CheapestLunch,Black box,3,1,20,20,5,1,4836,mol_4837,0.590882726
+CheapestLunch,Black box,3,2,21,21,6,2,2402,mol_2403,1.556590917
+CheapestLunch,Black box,3,2,22,22,6,2,8230,mol_8231,0.883798996
+CheapestLunch,Black box,3,2,23,23,6,2,3120,mol_3121,1.191742776
+CheapestLunch,Black box,3,2,24,24,6,2,6169,mol_6170,4.666017916
+CheapestLunch,Black box,3,2,25,25,7,2,5262,mol_5263,4.350167753
+CheapestLunch,Black box,3,2,26,26,7,2,5065,mol_5066,5.009782314
+CheapestLunch,Black box,3,2,27,27,7,2,8162,mol_8163,5.585150734
+CheapestLunch,Black box,3,2,28,28,7,2,7853,mol_7854,1.446671425
+CheapestLunch,Black box,3,2,29,29,8,2,903,mol_904,4.510933983
+CheapestLunch,Black box,3,2,30,30,8,2,5915,mol_5916,2.502054782
+CheapestLunch,Black box,3,2,31,31,8,2,1852,mol_1853,2.241379977
+CheapestLunch,Black box,3,2,32,32,8,2,2772,mol_2773,2.691696085
+CheapestLunch,Black box,3,2,33,33,9,2,2728,mol_2729,3.26857131
+CheapestLunch,Black box,3,2,34,34,9,2,7154,mol_7155,2.651632189
+CheapestLunch,Black box,3,2,35,35,9,2,4732,mol_4733,0.835222696
+CheapestLunch,Black box,3,2,36,36,9,2,2390,mol_2391,1.475661471
+CheapestLunch,Black box,3,2,37,37,10,2,718,mol_719,3.098272535
+CheapestLunch,Black box,3,2,38,38,10,2,420,mol_421,4.520930204
+CheapestLunch,Black box,3,2,39,39,10,2,981,mol_982,2.118962855
+CheapestLunch,Black box,3,2,40,40,10,2,1468,mol_1469,4.879607059
+CheapestLunch,Black box,3,2,41,41,11,2,8095,mol_8096,3.098966397
+CheapestLunch,Black box,3,2,42,42,11,2,1465,mol_1466,4.009021803
+CheapestLunch,Black box,3,2,43,43,11,2,5864,mol_5865,0.719672855
+CheapestLunch,Black box,3,2,44,44,11,2,901,mol_902,3.530584629
+CheapestLunch,Black box,3,2,45,45,12,2,1499,mol_1500,4.647114667
+CheapestLunch,Black box,3,2,46,46,12,2,998,mol_999,1.312910532
+CheapestLunch,Black box,3,2,47,47,12,2,874,mol_875,2.717931686
+CheapestLunch,Black box,3,2,48,48,12,2,6080,mol_6081,2.891945202
+CheapestLunch,Black box,3,2,49,49,13,2,1251,mol_1252,4.950477057
+CheapestLunch,Black box,3,2,50,50,13,2,2730,mol_2731,4.487328454
+CheapestLunch,Black box,3,2,51,51,13,2,469,mol_470,8.824602506
+CheapestLunch,Black box,3,2,52,52,13,2,4631,mol_4632,4.409087586
+CheapestLunch,Black box,3,3,53,53,14,3,4422,mol_4423,1.056543936
+CheapestLunch,Black box,3,3,54,54,14,3,6066,mol_6067,2.794263103
+CheapestLunch,Black box,3,3,55,55,14,3,256,mol_257,3.017573801
+CheapestLunch,Black box,3,3,56,56,14,3,470,mol_471,6.217725751
+CheapestLunch,Black box,3,3,57,57,15,3,557,mol_558,3.869483606
+CheapestLunch,Black box,3,3,58,58,15,3,2936,mol_2937,0.228833396
+CheapestLunch,Black box,3,3,59,59,15,3,4106,mol_4107,2.217189916
+CheapestLunch,Black box,3,3,60,60,15,3,2897,mol_2898,3.494744618
+CheapestLunch,Black box,3,3,61,61,16,3,8491,mol_8492,2.434730808
+CheapestLunch,Black box,3,3,62,62,16,3,364,mol_365,2.930563239
+CheapestLunch,Black box,3,3,63,63,16,3,2503,mol_2504,0.145195034
+CheapestLunch,Black box,3,3,64,64,16,3,2156,mol_2157,3.457977318
+CheapestLunch,Black box,3,3,65,65,17,3,781,mol_782,5.309160608
+CheapestLunch,Black box,3,3,66,66,17,3,3643,mol_3644,1.159502631
+CheapestLunch,Black box,3,3,67,67,17,3,6514,mol_6515,3.912441563
+CheapestLunch,Black box,3,3,68,68,17,3,5112,mol_5113,2.138354828
+CheapestLunch,Black box,3,3,69,69,18,3,4230,mol_4231,8.658307808
+CheapestLunch,Black box,3,3,70,70,18,3,471,mol_472,0.905967266
+CheapestLunch,Black box,3,3,71,71,18,3,2336,mol_2337,4.168491799
+CheapestLunch,Black box,3,3,72,72,18,3,5330,mol_5331,2.801545268
+CheapestLunch,Black box,3,3,73,73,19,3,4229,mol_4230,7.006144414
+CheapestLunch,Black box,3,3,74,74,19,3,7084,mol_7085,4.366595283
+CheapestLunch,Black box,3,3,75,75,19,3,2136,mol_2137,6.479915601
+CheapestLunch,Black box,3,3,76,76,19,3,159,mol_160,1.659154973
+CheapestLunch,Black box,3,4,77,77,20,4,7993,mol_7994,4.769252338
+CheapestLunch,Black box,3,4,78,78,20,4,5667,mol_5668,0.53685686
+CheapestLunch,Black box,3,4,79,79,20,4,3984,mol_3985,0.333243104
+CheapestLunch,Black box,3,4,80,80,20,4,8009,mol_8010,4.079240724
+CheapestLunch,Black box,3,4,81,81,21,4,5797,mol_5798,1.427673127
+CheapestLunch,Black box,3,4,82,82,21,4,8059,mol_8060,4.436768733
+CheapestLunch,Black box,3,4,83,83,21,4,3837,mol_3838,0.823027625
+CheapestLunch,Black box,3,4,84,84,21,4,3435,mol_3436,5.136051011
+CheapestLunch,Black box,3,4,85,85,22,4,189,mol_190,1.372199745
+CheapestLunch,Black box,3,4,86,86,22,4,3216,mol_3217,6.397465214
+CheapestLunch,Black box,3,4,87,87,22,4,1374,mol_1375,0.685679688
+CheapestLunch,Black box,3,4,88,88,22,4,5032,mol_5033,0.082647776
+CheapestLunch,Black box,3,5,89,89,23,5,4389,mol_4390,1.171991001
+CheapestLunch,Black box,3,5,90,90,23,5,5591,mol_5592,4.594113722
+CheapestLunch,Black box,3,5,91,91,23,5,8079,mol_8080,3.198209288
+CheapestLunch,Black box,3,5,92,92,23,5,5761,mol_5762,5.375854655
+CheapestLunch,Black box,3,5,93,93,24,5,1887,mol_1888,0.897500755
+CheapestLunch,Black box,3,5,94,94,24,5,4120,mol_4121,0.107413461
+CheapestLunch,Black box,3,5,95,95,24,5,3128,mol_3129,5.049814011
+CheapestLunch,Black box,3,5,96,96,24,5,7135,mol_7136,6.153221715
+CheapestLunch,Black box,3,5,97,97,25,5,3431,mol_3432,6.889666972
+CheapestLunch,Black box,3,5,98,98,25,5,4240,mol_4241,5.653081923
+CheapestLunch,Black box,3,5,99,99,25,5,7030,mol_7031,1.528550543
+CheapestLunch,Black box,3,5,100,100,25,5,5418,mol_5419,1.806936793
+CheapestLunch,Black box,1,1,1,1,1,1,4193,mol_4194,1.598273934
+CheapestLunch,Black box,1,1,2,2,1,1,5733,mol_5734,1.111116723
+CheapestLunch,Black box,1,1,3,3,1,1,4195,mol_4196,1.626177452
+CheapestLunch,Black box,1,1,4,4,1,1,3813,mol_3814,4.11186047
+CheapestLunch,Black box,1,1,5,5,2,1,6845,mol_6846,1.754367625
+CheapestLunch,Black box,1,1,6,6,2,1,2182,mol_2183,2.7510256
+CheapestLunch,Black box,1,1,7,7,2,1,6817,mol_6818,2.371758128
+CheapestLunch,Black box,1,1,8,8,2,1,4288,mol_4289,0.322136629
+CheapestLunch,Black box,1,1,9,9,3,1,544,mol_545,2.183471455
+CheapestLunch,Black box,1,1,10,10,3,1,5284,mol_5285,1.618733732
+CheapestLunch,Black box,1,1,11,11,3,1,3003,mol_3004,0.161155425
+CheapestLunch,Black box,1,1,12,12,3,1,6134,mol_6135,0.572393371
+CheapestLunch,Black box,1,1,13,13,4,1,7632,mol_7633,1.98311709
+CheapestLunch,Black box,1,1,14,14,4,1,6167,mol_6168,3.126942037
+CheapestLunch,Black box,1,1,15,15,4,1,4572,mol_4573,1.172742772
+CheapestLunch,Black box,1,1,16,16,4,1,3856,mol_3857,0.523289292
+CheapestLunch,Black box,1,1,17,17,5,1,2887,mol_2888,2.869343295
+CheapestLunch,Black box,1,1,18,18,5,1,7368,mol_7369,3.750191471
+CheapestLunch,Black box,1,1,19,19,5,1,5923,mol_5924,6.442703971
+CheapestLunch,Black box,1,1,20,20,5,1,3000,mol_3001,3.903707454
+CheapestLunch,Black box,1,2,21,21,6,2,4448,mol_4449,6.967570106
+CheapestLunch,Black box,1,2,22,22,6,2,6782,mol_6783,3.411701039
+CheapestLunch,Black box,1,2,23,23,6,2,5763,mol_5764,1.454037122
+CheapestLunch,Black box,1,2,24,24,6,2,615,mol_616,4.621623993
+CheapestLunch,Black box,1,2,25,25,7,2,1192,mol_1193,1.251669525
+CheapestLunch,Black box,1,2,26,26,7,2,4789,mol_4790,3.295526221
+CheapestLunch,Black box,1,2,27,27,7,2,1239,mol_1240,2.253422523
+CheapestLunch,Black box,1,2,28,28,7,2,2838,mol_2839,1.751757766
+CheapestLunch,Black box,1,2,29,29,8,2,4370,mol_4371,1.40599695
+CheapestLunch,Black box,1,2,30,30,8,2,7936,mol_7937,0.150352406
+CheapestLunch,Black box,1,2,31,31,8,2,4526,mol_4527,4.87406368
+CheapestLunch,Black box,1,2,32,32,8,2,7537,mol_7538,3.87939651
+CheapestLunch,Black box,1,2,33,33,9,2,2804,mol_2805,1.978811674
+CheapestLunch,Black box,1,2,34,34,9,2,6953,mol_6954,1.296563458
+CheapestLunch,Black box,1,2,35,35,9,2,8232,mol_8233,1.360077809
+CheapestLunch,Black box,1,2,36,36,9,2,8514,mol_8515,0.178326628
+CheapestLunch,Black box,1,2,37,37,10,2,4451,mol_4452,6.166062524
+CheapestLunch,Black box,1,2,38,38,10,2,3123,mol_3124,3.410831818
+CheapestLunch,Black box,1,2,39,39,10,2,6645,mol_6646,1.319181635
+CheapestLunch,Black box,1,2,40,40,10,2,4459,mol_4460,2.560662425
+CheapestLunch,Black box,1,2,41,41,11,2,1604,mol_1605,0.946201159
+CheapestLunch,Black box,1,2,42,42,11,2,6044,mol_6045,0.323013669
+CheapestLunch,Black box,1,2,43,43,11,2,3588,mol_3589,1.428778229
+CheapestLunch,Black box,1,2,44,44,11,2,4574,mol_4575,6.429917869
+CheapestLunch,Black box,1,3,45,45,12,3,5800,mol_5801,0.54981056
+CheapestLunch,Black box,1,3,46,46,12,3,1948,mol_1949,2.799517017
+CheapestLunch,Black box,1,3,47,47,12,3,4622,mol_4623,2.210903936
+CheapestLunch,Black box,1,3,48,48,12,3,2322,mol_2323,4.58363124
+CheapestLunch,Black box,1,3,49,49,13,3,4669,mol_4670,5.451018026
+CheapestLunch,Black box,1,3,50,50,13,3,3129,mol_3130,5.029275266
+CheapestLunch,Black box,1,3,51,51,13,3,4391,mol_4392,1.922848116
+CheapestLunch,Black box,1,3,52,52,13,3,358,mol_359,0.37416856
+CheapestLunch,Black box,1,3,53,53,14,3,5290,mol_5291,1.917124088
+CheapestLunch,Black box,1,3,54,54,14,3,6786,mol_6787,5.091969491
+CheapestLunch,Black box,1,3,55,55,14,3,6067,mol_6068,2.452911769
+CheapestLunch,Black box,1,3,56,56,14,3,6717,mol_6718,4.255320554
+CheapestLunch,Black box,1,3,57,57,15,3,7400,mol_7401,2.149889372
+CheapestLunch,Black box,1,3,58,58,15,3,292,mol_293,4.970321119
+CheapestLunch,Black box,1,3,59,59,15,3,7711,mol_7712,0.605262184
+CheapestLunch,Black box,1,3,60,60,15,3,3252,mol_3253,4.891427432
+CheapestLunch,Black box,1,3,61,61,16,3,3130,mol_3131,5.921898583
+CheapestLunch,Black box,1,3,62,62,16,3,3740,mol_3741,1.187771173
+CheapestLunch,Black box,1,3,63,63,16,3,6822,mol_6823,3.694947705
+CheapestLunch,Black box,1,3,64,64,16,3,3210,mol_3211,5.401715948
+CheapestLunch,Black box,1,3,65,65,17,3,541,mol_542,0.478899519
+CheapestLunch,Black box,1,3,66,66,17,3,6939,mol_6940,4.242638801
+CheapestLunch,Black box,1,3,67,67,17,3,1368,mol_1369,1.349458401
+CheapestLunch,Black box,1,3,68,68,17,3,7515,mol_7516,2.371543896
+CheapestLunch,Black box,1,4,69,69,18,4,3087,mol_3088,1.086001373
+CheapestLunch,Black box,1,4,70,70,18,4,7638,mol_7639,5.978673604
+CheapestLunch,Black box,1,4,71,71,18,4,4830,mol_4831,4.007108746
+CheapestLunch,Black box,1,4,72,72,18,4,2859,mol_2860,0.652378347
+CheapestLunch,Black box,1,4,73,73,19,4,4842,mol_4843,3.769467162
+CheapestLunch,Black box,1,4,74,74,19,4,583,mol_584,5.117380402
+CheapestLunch,Black box,1,4,75,75,19,4,2227,mol_2228,0.973420555
+CheapestLunch,Black box,1,4,76,76,19,4,7751,mol_7752,0.446656447
+CheapestLunch,Black box,1,4,77,77,20,4,4013,mol_4014,4.141064909
+CheapestLunch,Black box,1,4,78,78,20,4,4091,mol_4092,3.992241612
+CheapestLunch,Black box,1,4,79,79,20,4,581,mol_582,3.787312897
+CheapestLunch,Black box,1,4,80,80,20,4,7417,mol_7418,0.620932143
+CheapestLunch,Black box,1,4,81,81,21,4,5058,mol_5059,6.323970908
+CheapestLunch,Black box,1,4,82,82,21,4,7162,mol_7163,4.7330014
+CheapestLunch,Black box,1,4,83,83,21,4,4312,mol_4313,3.902902773
+CheapestLunch,Black box,1,4,84,84,21,4,3186,mol_3187,4.801696696
+CheapestLunch,Black box,1,5,85,85,22,5,784,mol_785,4.763205441
+CheapestLunch,Black box,1,5,86,86,22,5,5819,mol_5820,0.166539973
+CheapestLunch,Black box,1,5,87,87,22,5,3696,mol_3697,5.077762297
+CheapestLunch,Black box,1,5,88,88,22,5,4314,mol_4315,6.227541071
+CheapestLunch,Black box,1,5,89,89,23,5,6997,mol_6998,3.114961324
+CheapestLunch,Black box,1,5,90,90,23,5,165,mol_166,3.523564069
+CheapestLunch,Black box,1,5,91,91,23,5,684,mol_685,4.155217815
+CheapestLunch,Black box,1,5,92,92,23,5,3040,mol_3041,4.397580588
+CheapestLunch,Black box,1,5,93,93,24,5,1822,mol_1823,4.49408525
+CheapestLunch,Black box,1,5,94,94,24,5,5141,mol_5142,6.329679984
+CheapestLunch,Black box,1,5,95,95,24,5,4995,mol_4996,2.020281381
+CheapestLunch,Black box,1,5,96,96,24,5,6413,mol_6414,4.989879179
+CheapestLunch,Black box,1,5,97,97,25,5,2010,mol_2011,5.417963745
+CheapestLunch,Black box,1,5,98,98,25,5,4624,mol_4625,5.661059939
+CheapestLunch,Black box,1,5,99,99,25,5,1278,mol_1279,1.011856789
+CheapestLunch,Black box,1,5,100,100,25,5,2219,mol_2220,3.454232412
+CheapestLunch,Black box,0,1,1,1,1,1,1006,mol_1007,5.046651959
+CheapestLunch,Black box,0,1,2,2,1,1,544,mol_545,2.183471455
+CheapestLunch,Black box,0,1,3,3,1,1,3003,mol_3004,0.161155425
+CheapestLunch,Black box,0,1,4,4,1,1,95,mol_96,0.96047772
+CheapestLunch,Black box,0,1,5,5,2,1,3790,mol_3791,0.884968461
+CheapestLunch,Black box,0,1,6,6,2,1,3730,mol_3731,0.515723844
+CheapestLunch,Black box,0,1,7,7,2,1,375,mol_376,2.100584941
+CheapestLunch,Black box,0,1,8,8,2,1,4101,mol_4102,3.064577991
+CheapestLunch,Black box,0,1,9,9,3,1,5967,mol_5968,1.534032265
+CheapestLunch,Black box,0,1,10,10,3,1,4193,mol_4194,1.598273934
+CheapestLunch,Black box,0,1,11,11,3,1,7162,mol_7163,4.7330014
+CheapestLunch,Black box,0,1,12,12,3,1,280,mol_281,2.56243211
+CheapestLunch,Black box,0,2,13,13,4,2,6785,mol_6786,4.6681228
+CheapestLunch,Black box,0,2,14,14,4,2,4052,mol_4053,4.638415234
+CheapestLunch,Black box,0,2,15,15,4,2,4917,mol_4918,1.14171306
+CheapestLunch,Black box,0,2,16,16,4,2,3841,mol_3842,3.910645692
+CheapestLunch,Black box,0,2,17,17,5,2,3556,mol_3557,2.472371261
+CheapestLunch,Black box,0,2,18,18,5,2,5680,mol_5681,2.383279401
+CheapestLunch,Black box,0,2,19,19,5,2,1706,mol_1707,3.497150944
+CheapestLunch,Black box,0,2,20,20,5,2,7107,mol_7108,2.005733715
+CheapestLunch,Black box,0,2,21,21,6,2,4455,mol_4456,0.179925299
+CheapestLunch,Black box,0,2,22,22,6,2,6510,mol_6511,0.901551856
+CheapestLunch,Black box,0,2,23,23,6,2,6191,mol_6192,3.819512357
+CheapestLunch,Black box,0,2,24,24,6,2,4018,mol_4019,3.904680471
+CheapestLunch,Black box,0,2,25,25,7,2,1631,mol_1632,0.899805012
+CheapestLunch,Black box,0,2,26,26,7,2,6279,mol_6280,3.549367448
+CheapestLunch,Black box,0,2,27,27,7,2,5971,mol_5972,5.050024078
+CheapestLunch,Black box,0,2,28,28,7,2,4134,mol_4135,9.201984769
+CheapestLunch,Black box,0,2,29,29,8,2,3089,mol_3090,2.087143482
+CheapestLunch,Black box,0,2,30,30,8,2,5290,mol_5291,1.917124088
+CheapestLunch,Black box,0,2,31,31,8,2,6171,mol_6172,2.146925818
+CheapestLunch,Black box,0,2,32,32,8,2,582,mol_583,6.105444433
+CheapestLunch,Black box,0,2,33,33,9,2,2500,mol_2501,0.90767949
+CheapestLunch,Black box,0,2,34,34,9,2,2350,mol_2351,1.468914789
+CheapestLunch,Black box,0,2,35,35,9,2,6480,mol_6481,3.727033893
+CheapestLunch,Black box,0,2,36,36,9,2,2278,mol_2279,4.496297693
+CheapestLunch,Black box,0,3,37,37,10,3,1716,mol_1717,0.671745768
+CheapestLunch,Black box,0,3,38,38,10,3,6518,mol_6519,0.75435325
+CheapestLunch,Black box,0,3,39,39,10,3,6732,mol_6733,2.024563435
+CheapestLunch,Black box,0,3,40,40,10,3,6725,mol_6726,1.232415948
+CheapestLunch,Black box,0,3,41,41,11,3,3131,mol_3132,5.88908309
+CheapestLunch,Black box,0,3,42,42,11,3,1619,mol_1620,2.596829872
+CheapestLunch,Black box,0,3,43,43,11,3,5795,mol_5796,8.224129867
+CheapestLunch,Black box,0,3,44,44,11,3,5958,mol_5959,3.446007251
+CheapestLunch,Black box,0,3,45,45,12,3,1334,mol_1335,4.621978688
+CheapestLunch,Black box,0,3,46,46,12,3,4924,mol_4925,2.853147358
+CheapestLunch,Black box,0,3,47,47,12,3,1490,mol_1491,2.24894193
+CheapestLunch,Black box,0,3,48,48,12,3,7084,mol_7085,4.366595283
+CheapestLunch,Black box,0,3,49,49,13,3,4791,mol_4792,0.264779561
+CheapestLunch,Black box,0,3,50,50,13,3,502,mol_503,1.563399957
+CheapestLunch,Black box,0,3,51,51,13,3,5576,mol_5577,0.947282515
+CheapestLunch,Black box,0,3,52,52,13,3,2146,mol_2147,4.76697315
+CheapestLunch,Black box,0,3,53,53,14,3,2556,mol_2557,2.28065405
+CheapestLunch,Black box,0,3,54,54,14,3,2141,mol_2142,0.636469056
+CheapestLunch,Black box,0,3,55,55,14,3,5725,mol_5726,9.292830156
+CheapestLunch,Black box,0,3,56,56,14,3,5280,mol_5281,3.290803661
+CheapestLunch,Black box,0,4,57,57,15,4,3441,mol_3442,4.848668167
+CheapestLunch,Black box,0,4,58,58,15,4,5225,mol_5226,2.395559758
+CheapestLunch,Black box,0,4,59,59,15,4,7353,mol_7354,3.790336698
+CheapestLunch,Black box,0,4,60,60,15,4,6657,mol_6658,4.942661813
+CheapestLunch,Black box,0,4,61,61,16,4,3076,mol_3077,4.623502482
+CheapestLunch,Black box,0,4,62,62,16,4,4333,mol_4334,3.109207
+CheapestLunch,Black box,0,4,63,63,16,4,1818,mol_1819,3.280544393
+CheapestLunch,Black box,0,4,64,64,16,4,2056,mol_2057,1.560688821
+CheapestLunch,Black box,0,4,65,65,17,4,3420,mol_3421,3.803679009
+CheapestLunch,Black box,0,4,66,66,17,4,828,mol_829,1.552472599
+CheapestLunch,Black box,0,4,67,67,17,4,3984,mol_3985,0.333243104
+CheapestLunch,Black box,0,4,68,68,17,4,7343,mol_7344,0.254468374
+CheapestLunch,Black box,0,4,69,69,18,4,8496,mol_8497,2.536991256
+CheapestLunch,Black box,0,4,70,70,18,4,6853,mol_6854,1.712573708
+CheapestLunch,Black box,0,4,71,71,18,4,2236,mol_2237,2.26042613
+CheapestLunch,Black box,0,4,72,72,18,4,2860,mol_2861,0.719052191
+CheapestLunch,Black box,0,4,73,73,19,4,3656,mol_3657,9.318190936
+CheapestLunch,Black box,0,4,74,74,19,4,4242,mol_4243,4.910671021
+CheapestLunch,Black box,0,4,75,75,19,4,291,mol_292,5.06022614
+CheapestLunch,Black box,0,4,76,76,19,4,6514,mol_6515,3.912441563
+CheapestLunch,Black box,0,4,77,77,20,4,6413,mol_6414,4.989879179
+CheapestLunch,Black box,0,4,78,78,20,4,3431,mol_3432,6.889666972
+CheapestLunch,Black box,0,4,79,79,20,4,1096,mol_1097,2.385984265
+CheapestLunch,Black box,0,4,80,80,20,4,898,mol_899,3.449747577
+CheapestLunch,Black box,0,5,81,81,21,5,2582,mol_2583,1.106782124
+CheapestLunch,Black box,0,5,82,82,21,5,5075,mol_5076,8.57011852
+CheapestLunch,Black box,0,5,83,83,21,5,8023,mol_8024,3.677452573
+CheapestLunch,Black box,0,5,84,84,21,5,3987,mol_3988,0.158193525
+CheapestLunch,Black box,0,5,85,85,22,5,7759,mol_7760,7.55975566
+CheapestLunch,Black box,0,5,86,86,22,5,2279,mol_2280,3.231524355
+CheapestLunch,Black box,0,5,87,87,22,5,3090,mol_3091,1.696652743
+CheapestLunch,Black box,0,5,88,88,22,5,3679,mol_3680,2.489602708
+CheapestLunch,Black box,0,5,89,89,23,5,8105,mol_8106,7.480881288
+CheapestLunch,Black box,0,5,90,90,23,5,5917,mol_5918,3.02700741
+CheapestLunch,Black box,0,5,91,91,23,5,7634,mol_7635,3.023468223
+CheapestLunch,Black box,0,5,92,92,23,5,6811,mol_6812,1.520487304
+CheapestLunch,Black box,0,5,93,93,24,5,1891,mol_1892,7.620111521
+CheapestLunch,Black box,0,5,94,94,24,5,5972,mol_5973,5.105366586
+CheapestLunch,Black box,0,5,95,95,24,5,4051,mol_4052,2.309500198
+CheapestLunch,Black box,0,5,96,96,24,5,209,mol_210,3.816977394
+CheapestLunch,Black box,0,5,97,97,25,5,2010,mol_2011,5.417963745
+CheapestLunch,Black box,0,5,98,98,25,5,6084,mol_6085,4.953425828
+CheapestLunch,Black box,0,5,99,99,25,5,6655,mol_6656,4.837153157
+CheapestLunch,Black box,0,5,100,100,25,5,1580,mol_1581,0.832177537
+CheapestLunch,Gray box,2,1,1,1,1,1,5828,mol_5829,0.555922256
+CheapestLunch,Gray box,2,1,2,2,1,1,6593,mol_6594,0.055259425
+CheapestLunch,Gray box,2,1,3,3,1,1,4021,mol_4022,0.875577096
+CheapestLunch,Gray box,2,1,4,4,1,1,1789,mol_1790,0.035286375
+CheapestLunch,Gray box,2,1,5,5,2,1,2102,mol_2103,0.644085208
+CheapestLunch,Gray box,2,1,6,6,2,1,1276,mol_1277,0.021586493
+CheapestLunch,Gray box,2,1,7,7,2,1,478,mol_479,7.923908439
+CheapestLunch,Gray box,2,1,8,8,2,1,1067,mol_1068,1.129302519
+CheapestLunch,Gray box,2,1,9,9,3,1,840,mol_841,0.909100486
+CheapestLunch,Gray box,2,1,10,10,3,1,87,mol_88,3.342722614
+CheapestLunch,Gray box,2,1,11,11,3,1,4844,mol_4845,0.110631387
+CheapestLunch,Gray box,2,1,12,12,3,1,3898,mol_3899,4.115091094
+CheapestLunch,Gray box,2,1,13,13,4,1,2982,mol_2983,0.038851654
+CheapestLunch,Gray box,2,1,14,14,4,1,3001,mol_3002,1.85166789
+CheapestLunch,Gray box,2,1,15,15,4,1,2865,mol_2866,0.256886592
+CheapestLunch,Gray box,2,1,16,16,4,1,7324,mol_7325,0.755641373
+CheapestLunch,Gray box,2,2,17,17,5,2,2247,mol_2248,3.123411854
+CheapestLunch,Gray box,2,2,18,18,5,2,8045,mol_8046,3.205294093
+CheapestLunch,Gray box,2,2,19,19,5,2,6038,mol_6039,2.271278918
+CheapestLunch,Gray box,2,2,20,20,5,2,8458,mol_8459,0.270854592
+CheapestLunch,Gray box,2,2,21,21,6,2,5817,mol_5818,0.248085782
+CheapestLunch,Gray box,2,2,22,22,6,2,850,mol_851,3.344216569
+CheapestLunch,Gray box,2,2,23,23,6,2,5386,mol_5387,1.375821863
+CheapestLunch,Gray box,2,2,24,24,6,2,1754,mol_1755,1.002149815
+CheapestLunch,Gray box,2,2,25,25,7,2,680,mol_681,4.587089666
+CheapestLunch,Gray box,2,2,26,26,7,2,8153,mol_8154,1.303365632
+CheapestLunch,Gray box,2,2,27,27,7,2,1535,mol_1536,0.350764134
+CheapestLunch,Gray box,2,2,28,28,7,2,2976,mol_2977,0.936317559
+CheapestLunch,Gray box,2,2,29,29,8,2,7185,mol_7186,0.452345164
+CheapestLunch,Gray box,2,2,30,30,8,2,839,mol_840,0.051949274
+CheapestLunch,Gray box,2,2,31,31,8,2,8114,mol_8115,1.669151148
+CheapestLunch,Gray box,2,2,32,32,8,2,1980,mol_1981,0.22473142
+CheapestLunch,Gray box,2,2,33,33,9,2,8418,mol_8419,1.107944657
+CheapestLunch,Gray box,2,2,34,34,9,2,5519,mol_5520,5.270135847
+CheapestLunch,Gray box,2,2,35,35,9,2,1727,mol_1728,0.978746818
+CheapestLunch,Gray box,2,2,36,36,9,2,1928,mol_1929,0.820529546
+CheapestLunch,Gray box,2,3,37,37,10,3,6789,mol_6790,0.142063728
+CheapestLunch,Gray box,2,3,38,38,10,3,4500,mol_4501,0.44981748
+CheapestLunch,Gray box,2,3,39,39,10,3,748,mol_749,4.790303541
+CheapestLunch,Gray box,2,3,40,40,10,3,7127,mol_7128,0.183826165
+CheapestLunch,Gray box,2,3,41,41,11,3,2711,mol_2712,3.142945452
+CheapestLunch,Gray box,2,3,42,42,11,3,7975,mol_7976,2.81386787
+CheapestLunch,Gray box,2,3,43,43,11,3,948,mol_949,3.249891805
+CheapestLunch,Gray box,2,3,44,44,11,3,18,mol_19,3.661652706
+CheapestLunch,Gray box,2,3,45,45,12,3,194,mol_195,4.329264804
+CheapestLunch,Gray box,2,3,46,46,12,3,5666,mol_5667,0.618046095
+CheapestLunch,Gray box,2,3,47,47,12,3,901,mol_902,3.530584629
+CheapestLunch,Gray box,2,3,48,48,12,3,4604,mol_4605,1.119284964
+CheapestLunch,Gray box,2,3,49,49,13,3,5598,mol_5599,4.710649641
+CheapestLunch,Gray box,2,3,50,50,13,3,2473,mol_2474,2.96080583
+CheapestLunch,Gray box,2,3,51,51,13,3,1346,mol_1347,2.875962394
+CheapestLunch,Gray box,2,3,52,52,13,3,2528,mol_2529,9.05827442
+CheapestLunch,Gray box,2,3,53,53,14,3,518,mol_519,0.08878336
+CheapestLunch,Gray box,2,3,54,54,14,3,7869,mol_7870,3.226350261
+CheapestLunch,Gray box,2,3,55,55,14,3,1344,mol_1345,3.134647584
+CheapestLunch,Gray box,2,3,56,56,14,3,3636,mol_3637,1.593062743
+CheapestLunch,Gray box,2,4,57,57,15,4,3408,mol_3409,1.753261766
+CheapestLunch,Gray box,2,4,58,58,15,4,7760,mol_7761,8.04008282
+CheapestLunch,Gray box,2,4,59,59,15,4,1619,mol_1620,2.596829872
+CheapestLunch,Gray box,2,4,60,60,15,4,1382,mol_1383,0.430813083
+CheapestLunch,Gray box,2,4,61,61,16,4,6797,mol_6798,6.454288621
+CheapestLunch,Gray box,2,4,62,62,16,4,1472,mol_1473,3.574875616
+CheapestLunch,Gray box,2,4,63,63,16,4,6068,mol_6069,2.707750569
+CheapestLunch,Gray box,2,4,64,64,16,4,3878,mol_3879,4.242783296
+CheapestLunch,Gray box,2,4,65,65,17,4,1785,mol_1786,3.426605344
+CheapestLunch,Gray box,2,4,66,66,17,4,4704,mol_4705,4.014844929
+CheapestLunch,Gray box,2,4,67,67,17,4,2690,mol_2691,2.359146623
+CheapestLunch,Gray box,2,4,68,68,17,4,3669,mol_3670,1.572437175
+CheapestLunch,Gray box,2,4,69,69,18,4,4789,mol_4790,3.295526221
+CheapestLunch,Gray box,2,4,70,70,18,4,7313,mol_7314,1.297829702
+CheapestLunch,Gray box,2,4,71,71,18,4,5092,mol_5093,1.953853147
+CheapestLunch,Gray box,2,4,72,72,18,4,3668,mol_3669,8.0155629
+CheapestLunch,Gray box,2,4,73,73,19,4,5795,mol_5796,8.224129867
+CheapestLunch,Gray box,2,4,74,74,19,4,4815,mol_4816,3.133669989
+CheapestLunch,Gray box,2,4,75,75,19,4,4427,mol_4428,1.532998576
+CheapestLunch,Gray box,2,4,76,76,19,4,4943,mol_4944,3.414401143
+CheapestLunch,Gray box,2,4,77,77,20,4,8036,mol_8037,2.501932905
+CheapestLunch,Gray box,2,4,78,78,20,4,6630,mol_6631,4.826801514
+CheapestLunch,Gray box,2,4,79,79,20,4,7475,mol_7476,1.292988385
+CheapestLunch,Gray box,2,4,80,80,20,4,3672,mol_3673,3.301889005
+CheapestLunch,Gray box,2,5,81,81,21,5,5372,mol_5373,2.442921046
+CheapestLunch,Gray box,2,5,82,82,21,5,1941,mol_1942,1.304299291
+CheapestLunch,Gray box,2,5,83,83,21,5,6274,mol_6275,2.290984638
+CheapestLunch,Gray box,2,5,84,84,21,5,22,mol_23,0.14028769
+CheapestLunch,Gray box,2,5,85,85,22,5,2808,mol_2809,6.333012857
+CheapestLunch,Gray box,2,5,86,86,22,5,345,mol_346,5.403735861
+CheapestLunch,Gray box,2,5,87,87,22,5,4671,mol_4672,1.287131176
+CheapestLunch,Gray box,2,5,88,88,22,5,1249,mol_1250,0.409022456
+CheapestLunch,Gray box,2,5,89,89,23,5,529,mol_530,1.751346601
+CheapestLunch,Gray box,2,5,90,90,23,5,5522,mol_5523,1.936687196
+CheapestLunch,Gray box,2,5,91,91,23,5,4630,mol_4631,9.15848981
+CheapestLunch,Gray box,2,5,92,92,23,5,2295,mol_2296,2.907727759
+CheapestLunch,Gray box,2,5,93,93,24,5,7759,mol_7760,7.55975566
+CheapestLunch,Gray box,2,5,94,94,24,5,7763,mol_7764,7.338124039
+CheapestLunch,Gray box,2,5,95,95,24,5,5624,mol_5625,4.752613191
+CheapestLunch,Gray box,2,5,96,96,24,5,7757,mol_7758,2.065693743
+CheapestLunch,Gray box,2,5,97,97,25,5,7446,mol_7447,3.97760696
+CheapestLunch,Gray box,2,5,98,98,25,5,2691,mol_2692,1.281650204
+CheapestLunch,Gray box,2,5,99,99,25,5,6967,mol_6968,2.870366465
+CheapestLunch,Gray box,2,5,100,100,25,5,2897,mol_2898,3.494744618
+CheapestLunch,Black box,4,1,1,1,1,1,7841,mol_7842,4.845947332
+CheapestLunch,Black box,4,1,2,2,1,1,2011,mol_2012,2.023404127
+CheapestLunch,Black box,4,1,3,3,1,1,3048,mol_3049,0.696178203
+CheapestLunch,Black box,4,1,4,4,1,1,1210,mol_1211,3.004041765
+CheapestLunch,Black box,4,1,5,5,2,1,8016,mol_8017,2.084956039
+CheapestLunch,Black box,4,1,6,6,2,1,6817,mol_6818,2.371758128
+CheapestLunch,Black box,4,1,7,7,2,1,544,mol_545,2.183471455
+CheapestLunch,Black box,4,1,8,8,2,1,280,mol_281,2.56243211
+CheapestLunch,Black box,4,1,9,9,3,1,7490,mol_7491,3.305677636
+CheapestLunch,Black box,4,1,10,10,3,1,4572,mol_4573,1.172742772
+CheapestLunch,Black box,4,1,11,11,3,1,2908,mol_2909,0.808903989
+CheapestLunch,Black box,4,1,12,12,3,1,5923,mol_5924,6.442703971
+CheapestLunch,Black box,4,1,13,13,4,1,4047,mol_4048,1.065704854
+CheapestLunch,Black box,4,1,14,14,4,1,3003,mol_3004,0.161155425
+CheapestLunch,Black box,4,1,15,15,4,1,3120,mol_3121,1.191742776
+CheapestLunch,Black box,4,1,16,16,4,1,4513,mol_4514,1.596478072
+CheapestLunch,Black box,4,2,17,17,5,2,4450,mol_4451,6.597825091
+CheapestLunch,Black box,4,2,18,18,5,2,1310,mol_1311,3.057847345
+CheapestLunch,Black box,4,2,19,19,5,2,6645,mol_6646,1.319181635
+CheapestLunch,Black box,4,2,20,20,5,2,600,mol_601,1.749973426
+CheapestLunch,Black box,4,2,21,21,6,2,5036,mol_5037,5.43554359
+CheapestLunch,Black box,4,2,22,22,6,2,2706,mol_2707,2.991194809
+CheapestLunch,Black box,4,2,23,23,6,2,4013,mol_4014,4.141064909
+CheapestLunch,Black box,4,2,24,24,6,2,1978,mol_1979,0.29259324
+CheapestLunch,Black box,4,2,25,25,7,2,4830,mol_4831,4.007108746
+CheapestLunch,Black box,4,2,26,26,7,2,3620,mol_3621,1.591865935
+CheapestLunch,Black box,4,2,27,27,7,2,4893,mol_4894,2.170333043
+CheapestLunch,Black box,4,2,28,28,7,2,7330,mol_7331,4.684928954
+CheapestLunch,Black box,4,2,29,29,8,2,6567,mol_6568,2.03322169
+CheapestLunch,Black box,4,2,30,30,8,2,4202,mol_4203,1.483195505
+CheapestLunch,Black box,4,2,31,31,8,2,8298,mol_8299,4.941307668
+CheapestLunch,Black box,4,2,32,32,8,2,6939,mol_6940,4.242638801
+CheapestLunch,Black box,4,2,33,33,9,2,6634,mol_6635,4.141861567
+CheapestLunch,Black box,4,2,34,34,9,2,1858,mol_1859,5.120613379
+CheapestLunch,Black box,4,2,35,35,9,2,2219,mol_2220,3.454232412
+CheapestLunch,Black box,4,2,36,36,9,2,7304,mol_7305,1.634807022
+CheapestLunch,Black box,4,3,37,37,10,3,7516,mol_7517,1.700704161
+CheapestLunch,Black box,4,3,38,38,10,3,6416,mol_6417,1.657396821
+CheapestLunch,Black box,4,3,39,39,10,3,339,mol_340,2.803215175
+CheapestLunch,Black box,4,3,40,40,10,3,51,mol_52,1.406211438
+CheapestLunch,Black box,4,3,41,41,11,3,6272,mol_6273,7.41007817
+CheapestLunch,Black box,4,3,42,42,11,3,5914,mol_5915,3.594494766
+CheapestLunch,Black box,4,3,43,43,11,3,2997,mol_2998,5.827061873
+CheapestLunch,Black box,4,3,44,44,11,3,1534,mol_1535,0.83931743
+CheapestLunch,Black box,4,3,45,45,12,3,4028,mol_4029,0.698727631
+CheapestLunch,Black box,4,3,46,46,12,3,6154,mol_6155,0.935256644
+CheapestLunch,Black box,4,3,47,47,12,3,2009,mol_2010,5.867435744
+CheapestLunch,Black box,4,3,48,48,12,3,2849,mol_2850,0.245746172
+CheapestLunch,Black box,4,3,49,49,13,3,8037,mol_8038,2.182591754
+CheapestLunch,Black box,4,3,50,50,13,3,6504,mol_6505,8.134981483
+CheapestLunch,Black box,4,3,51,51,13,3,4097,mol_4098,3.261550708
+CheapestLunch,Black box,4,3,52,52,13,3,1891,mol_1892,7.620111521
+CheapestLunch,Black box,4,3,53,53,14,3,1580,mol_1581,0.832177537
+CheapestLunch,Black box,4,3,54,54,14,3,7763,mol_7764,7.338124039
+CheapestLunch,Black box,4,3,55,55,14,3,6505,mol_6506,8.461119419
+CheapestLunch,Black box,4,3,56,56,14,3,5834,mol_5835,1.116344311
+CheapestLunch,Black box,4,4,57,57,15,4,174,mol_175,0.535064242
+CheapestLunch,Black box,4,4,58,58,15,4,4630,mol_4631,9.15848981
+CheapestLunch,Black box,4,4,59,59,15,4,1722,mol_1723,5.44781826
+CheapestLunch,Black box,4,4,60,60,15,4,2136,mol_2137,6.479915601
+CheapestLunch,Black box,4,4,61,61,16,4,7869,mol_7870,3.226350261
+CheapestLunch,Black box,4,4,62,62,16,4,2625,mol_2626,4.172906289
+CheapestLunch,Black box,4,4,63,63,16,4,1155,mol_1156,2.714409051
+CheapestLunch,Black box,4,4,64,64,16,4,5196,mol_5197,0.267470802
+CheapestLunch,Black box,4,4,65,65,17,4,671,mol_672,0.473075398
+CheapestLunch,Black box,4,4,66,66,17,4,6565,mol_6566,0.787307038
+CheapestLunch,Black box,4,4,67,67,17,4,518,mol_519,0.08878336
+CheapestLunch,Black box,4,4,68,68,17,4,2313,mol_2314,0.508652434
+CheapestLunch,Black box,4,4,69,69,18,4,6811,mol_6812,1.520487304
+CheapestLunch,Black box,4,4,70,70,18,4,3709,mol_3710,2.558844299
+CheapestLunch,Black box,4,4,71,71,18,4,7927,mol_7928,4.091738287
+CheapestLunch,Black box,4,4,72,72,18,4,199,mol_200,4.063628859
+CheapestLunch,Black box,4,4,73,73,19,4,1892,mol_1893,1.13915938
+CheapestLunch,Black box,4,4,74,74,19,4,713,mol_714,1.989871911
+CheapestLunch,Black box,4,4,75,75,19,4,111,mol_112,7.572518967
+CheapestLunch,Black box,4,4,76,76,19,4,57,mol_58,0.540676777
+CheapestLunch,Black box,4,4,77,77,20,4,1244,mol_1245,3.210029927
+CheapestLunch,Black box,4,4,78,78,20,4,7649,mol_7650,3.605094005
+CheapestLunch,Black box,4,4,79,79,20,4,7836,mol_7837,3.17366106
+CheapestLunch,Black box,4,4,80,80,20,4,6163,mol_6164,4.993898174
+CheapestLunch,Black box,4,5,81,81,21,5,4356,mol_4357,6.991930323
+CheapestLunch,Black box,4,5,82,82,21,5,987,mol_988,4.137826446
+CheapestLunch,Black box,4,5,83,83,21,5,6162,mol_6163,4.641114728
+CheapestLunch,Black box,4,5,84,84,21,5,7446,mol_7447,3.97760696
+CheapestLunch,Black box,4,5,85,85,22,5,5075,mol_5076,8.57011852
+CheapestLunch,Black box,4,5,86,86,22,5,4444,mol_4445,4.627179291
+CheapestLunch,Black box,4,5,87,87,22,5,5732,mol_5733,3.390615992
+CheapestLunch,Black box,4,5,88,88,22,5,622,mol_623,0.878504782
+CheapestLunch,Black box,4,5,89,89,23,5,4669,mol_4670,5.451018026
+CheapestLunch,Black box,4,5,90,90,23,5,4355,mol_4356,6.88057051
+CheapestLunch,Black box,4,5,91,91,23,5,8469,mol_8470,8.22709557
+CheapestLunch,Black box,4,5,92,92,23,5,7894,mol_7895,3.700554378
+CheapestLunch,Black box,4,5,93,93,24,5,2135,mol_2136,6.479163031
+CheapestLunch,Black box,4,5,94,94,24,5,4230,mol_4231,8.658307808
+CheapestLunch,Black box,4,5,95,95,24,5,557,mol_558,3.869483606
+CheapestLunch,Black box,4,5,96,96,24,5,6067,mol_6068,2.452911769
+CheapestLunch,Black box,4,5,97,97,25,5,1860,mol_1861,2.697349326
+CheapestLunch,Black box,4,5,98,98,25,5,2894,mol_2895,5.420487099
+CheapestLunch,Black box,4,5,99,99,25,5,7993,mol_7994,4.769252338
+CheapestLunch,Black box,4,5,100,100,25,5,1443,mol_1444,1.125068433
+CheapestLunch,Gray box,3,1,1,1,1,1,5967,mol_5968,1.534032265
+CheapestLunch,Gray box,3,1,2,2,1,1,4193,mol_4194,1.598273934
+CheapestLunch,Gray box,3,1,3,3,1,1,5284,mol_5285,1.618733732
+CheapestLunch,Gray box,3,1,4,4,1,1,280,mol_281,2.56243211
+CheapestLunch,Gray box,3,1,5,5,2,1,3048,mol_3049,0.696178203
+CheapestLunch,Gray box,3,1,6,6,2,1,7490,mol_7491,3.305677636
+CheapestLunch,Gray box,3,1,7,7,2,1,3120,mol_3121,1.191742776
+CheapestLunch,Gray box,3,1,8,8,2,1,2058,mol_2059,3.832276308
+CheapestLunch,Gray box,3,1,9,9,3,1,5411,mol_5412,2.414520664
+CheapestLunch,Gray box,3,1,10,10,3,1,11,mol_12,2.629417934
+CheapestLunch,Gray box,3,1,11,11,3,1,544,mol_545,2.183471455
+CheapestLunch,Gray box,3,1,12,12,3,1,7840,mol_7841,4.813213536
+CheapestLunch,Gray box,3,1,13,13,4,1,3003,mol_3004,0.161155425
+CheapestLunch,Gray box,3,1,14,14,4,1,56,mol_57,0.628206864
+CheapestLunch,Gray box,3,1,15,15,4,1,1166,mol_1167,1.189748528
+CheapestLunch,Gray box,3,1,16,16,4,1,5454,mol_5455,0.097563355
+CheapestLunch,Gray box,3,2,17,17,5,2,2172,mol_2173,5.309066224
+CheapestLunch,Gray box,3,2,18,18,5,2,6647,mol_6648,4.708588919
+CheapestLunch,Gray box,3,2,19,19,5,2,2659,mol_2660,3.679205045
+CheapestLunch,Gray box,3,2,20,20,5,2,1984,mol_1985,3.619185575
+CheapestLunch,Gray box,3,2,21,21,6,2,1554,mol_1555,0.687401635
+CheapestLunch,Gray box,3,2,22,22,6,2,6435,mol_6436,2.410362369
+CheapestLunch,Gray box,3,2,23,23,6,2,3822,mol_3823,2.781821979
+CheapestLunch,Gray box,3,2,24,24,6,2,5674,mol_5675,2.943728031
+CheapestLunch,Gray box,3,2,25,25,7,2,7622,mol_7623,3.11953583
+CheapestLunch,Gray box,3,2,26,26,7,2,920,mol_921,4.581936566
+CheapestLunch,Gray box,3,2,27,27,7,2,7098,mol_7099,4.24238342
+CheapestLunch,Gray box,3,2,28,28,7,2,1061,mol_1062,0.164021719
+CheapestLunch,Gray box,3,2,29,29,8,2,4140,mol_4141,2.596106586
+CheapestLunch,Gray box,3,2,30,30,8,2,1352,mol_1353,2.464973589
+CheapestLunch,Gray box,3,2,31,31,8,2,4507,mol_4508,0.327078013
+CheapestLunch,Gray box,3,2,32,32,8,2,6285,mol_6286,1.714419257
+CheapestLunch,Gray box,3,2,33,33,9,2,5141,mol_5142,6.329679984
+CheapestLunch,Gray box,3,2,34,34,9,2,3190,mol_3191,4.640051814
+CheapestLunch,Gray box,3,2,35,35,9,2,111,mol_112,7.572518967
+CheapestLunch,Gray box,3,2,36,36,9,2,3758,mol_3759,3.156062687
+CheapestLunch,Gray box,3,2,37,37,10,2,1244,mol_1245,3.210029927
+CheapestLunch,Gray box,3,2,38,38,10,2,1441,mol_1442,3.159320104
+CheapestLunch,Gray box,3,2,39,39,10,2,1858,mol_1859,5.120613379
+CheapestLunch,Gray box,3,2,40,40,10,2,8133,mol_8134,4.379902732
+CheapestLunch,Gray box,3,3,41,41,11,3,1326,mol_1327,0.25583531
+CheapestLunch,Gray box,3,3,42,42,11,3,4543,mol_4544,3.942026474
+CheapestLunch,Gray box,3,3,43,43,11,3,2582,mol_2583,1.106782124
+CheapestLunch,Gray box,3,3,44,44,11,3,4065,mol_4066,3.022720459
+CheapestLunch,Gray box,3,3,45,45,12,3,1860,mol_1861,2.697349326
+CheapestLunch,Gray box,3,3,46,46,12,3,4113,mol_4114,5.593956839
+CheapestLunch,Gray box,3,3,47,47,12,3,7748,mol_7749,2.622531504
+CheapestLunch,Gray box,3,3,48,48,12,3,5814,mol_5815,1.156133586
+CheapestLunch,Gray box,3,3,49,49,13,3,7446,mol_7447,3.97760696
+CheapestLunch,Gray box,3,3,50,50,13,3,1334,mol_1335,4.621978688
+CheapestLunch,Gray box,3,3,51,51,13,3,3094,mol_3095,3.494204436
+CheapestLunch,Gray box,3,3,52,52,13,3,7161,mol_7162,4.829798956
+CheapestLunch,Gray box,3,3,53,53,14,3,5298,mol_5299,2.546366825
+CheapestLunch,Gray box,3,3,54,54,14,3,7661,mol_7662,2.94877296
+CheapestLunch,Gray box,3,3,55,55,14,3,237,mol_238,3.988971805
+CheapestLunch,Gray box,3,3,56,56,14,3,3826,mol_3827,1.88678644
+CheapestLunch,Gray box,3,3,57,57,15,3,8037,mol_8038,2.182591754
+CheapestLunch,Gray box,3,3,58,58,15,3,5200,mol_5201,3.225592492
+CheapestLunch,Gray box,3,3,59,59,15,3,2928,mol_2929,3.724371742
+CheapestLunch,Gray box,3,3,60,60,15,3,5962,mol_5963,2.493503331
+CheapestLunch,Gray box,3,3,61,61,16,3,1021,mol_1022,5.152126549
+CheapestLunch,Gray box,3,3,62,62,16,3,290,mol_291,3.842707742
+CheapestLunch,Gray box,3,3,63,63,16,3,5142,mol_5143,3.080118146
+CheapestLunch,Gray box,3,3,64,64,16,3,6542,mol_6543,0.810162491
+CheapestLunch,Gray box,3,4,65,65,17,4,8055,mol_8056,5.524421011
+CheapestLunch,Gray box,3,4,66,66,17,4,666,mol_667,2.984934402
+CheapestLunch,Gray box,3,4,67,67,17,4,3448,mol_3449,2.238932984
+CheapestLunch,Gray box,3,4,68,68,17,4,7888,mol_7889,4.059521839
+CheapestLunch,Gray box,3,4,69,69,18,4,2771,mol_2772,3.311232541
+CheapestLunch,Gray box,3,4,70,70,18,4,2187,mol_2188,3.373845617
+CheapestLunch,Gray box,3,4,71,71,18,4,6655,mol_6656,4.837153157
+CheapestLunch,Gray box,3,4,72,72,18,4,2178,mol_2179,3.812588476
+CheapestLunch,Gray box,3,4,73,73,19,4,6656,mol_6657,5.37001975
+CheapestLunch,Gray box,3,4,74,74,19,4,7711,mol_7712,0.605262184
+CheapestLunch,Gray box,3,4,75,75,19,4,7889,mol_7890,4.240150266
+CheapestLunch,Gray box,3,4,76,76,19,4,4422,mol_4423,1.056543936
+CheapestLunch,Gray box,3,4,77,77,20,4,507,mol_508,1.98084747
+CheapestLunch,Gray box,3,4,78,78,20,4,3393,mol_3394,4.537941307
+CheapestLunch,Gray box,3,4,79,79,20,4,3611,mol_3612,1.073847518
+CheapestLunch,Gray box,3,4,80,80,20,4,7962,mol_7963,1.057875632
+CheapestLunch,Gray box,3,4,81,81,21,4,4382,mol_4383,4.846298728
+CheapestLunch,Gray box,3,4,82,82,21,4,3464,mol_3465,5.70562841
+CheapestLunch,Gray box,3,4,83,83,21,4,6786,mol_6787,5.091969491
+CheapestLunch,Gray box,3,4,84,84,21,4,4629,mol_4630,6.406674694
+CheapestLunch,Gray box,3,5,85,85,22,5,4314,mol_4315,6.227541071
+CheapestLunch,Gray box,3,5,86,86,22,5,505,mol_506,0.938124377
+CheapestLunch,Gray box,3,5,87,87,22,5,2947,mol_2948,0.150588451
+CheapestLunch,Gray box,3,5,88,88,22,5,4941,mol_4942,3.810860159
+CheapestLunch,Gray box,3,5,89,89,23,5,5269,mol_5270,0.239593412
+CheapestLunch,Gray box,3,5,90,90,23,5,7531,mol_7532,4.852892365
+CheapestLunch,Gray box,3,5,91,91,23,5,628,mol_629,2.140155532
+CheapestLunch,Gray box,3,5,92,92,23,5,3536,mol_3537,3.306960569
+CheapestLunch,Gray box,3,5,93,93,24,5,2528,mol_2529,9.05827442
+CheapestLunch,Gray box,3,5,94,94,24,5,7374,mol_7375,3.268788657
+CheapestLunch,Gray box,3,5,95,95,24,5,4240,mol_4241,5.653081923
+CheapestLunch,Gray box,3,5,96,96,24,5,5721,mol_5722,6.171177325
+CheapestLunch,Gray box,3,5,97,97,25,5,5979,mol_5980,4.740759404
+CheapestLunch,Gray box,3,5,98,98,25,5,4669,mol_4670,5.451018026
+CheapestLunch,Gray box,3,5,99,99,25,5,3255,mol_3256,2.758743795
+CheapestLunch,Gray box,3,5,100,100,25,5,7763,mol_7764,7.338124039
+LLM optimizer,Black box,0,1,1,1,1,1,8149,mol_8150,0.245465494
+LLM optimizer,Black box,0,1,2,2,1,1,410,mol_411,0.178933034
+LLM optimizer,Black box,0,1,3,3,1,1,1121,mol_1122,0.40522117
+LLM optimizer,Black box,0,1,4,4,1,1,87,mol_88,3.342722614
+LLM optimizer,Black box,0,2,5,5,2,2,88,mol_89,3.487538169
+LLM optimizer,Black box,0,2,6,6,2,2,1399,mol_1400,1.68603681
+LLM optimizer,Black box,0,2,7,7,2,2,910,mol_911,0.172542251
+LLM optimizer,Black box,0,2,8,8,2,2,3134,mol_3135,0.139485928
+LLM optimizer,Black box,0,3,9,9,3,3,4282,mol_4283,0.346638169
+LLM optimizer,Black box,0,3,10,10,3,3,4525,mol_4526,0.530298894
+LLM optimizer,Black box,0,3,11,11,3,3,6143,mol_6144,2.142455164
+LLM optimizer,Black box,0,3,12,12,3,3,5144,mol_5145,0.137977697
+LLM optimizer,Black box,0,4,13,13,4,4,4406,mol_4407,2.527263234
+LLM optimizer,Black box,0,4,14,14,4,4,1400,mol_1401,1.673981492
+LLM optimizer,Black box,0,4,15,15,4,4,1239,mol_1240,2.253422523
+LLM optimizer,Black box,0,4,16,16,4,4,2611,mol_2612,3.273650944
+LLM optimizer,Black box,0,5,17,17,5,5,1725,mol_1726,0.092288817
+LLM optimizer,Black box,0,5,18,18,5,5,6000,mol_6001,0.409572272
+LLM optimizer,Black box,0,5,19,19,5,5,3979,mol_3980,2.075729293
+LLM optimizer,Black box,0,5,20,20,5,5,682,mol_683,1.414275394
+LLM optimizer,Black box,0,6,21,21,6,6,8406,mol_8407,1.732391186
+LLM optimizer,Black box,0,6,22,22,6,6,2502,mol_2503,1.23313644
+LLM optimizer,Black box,0,6,23,23,6,6,628,mol_629,2.140155532
+LLM optimizer,Black box,0,6,24,24,6,6,1265,mol_1266,0.111318072
+LLM optimizer,Black box,0,7,25,25,7,7,2706,mol_2707,2.991194809
+LLM optimizer,Black box,0,7,26,26,7,7,4329,mol_4330,4.604820444
+LLM optimizer,Black box,0,7,27,27,7,7,8090,mol_8091,5.455257235
+LLM optimizer,Black box,0,7,28,28,7,7,5794,mol_5795,5.06884737
+LLM optimizer,Black box,0,8,29,29,8,8,754,mol_755,4.874069234
+LLM optimizer,Black box,0,8,30,30,8,8,3382,mol_3383,0.119579487
+LLM optimizer,Black box,0,8,31,31,8,8,4079,mol_4080,5.664054352
+LLM optimizer,Black box,0,8,32,32,8,8,7636,mol_7637,0.673961803
+LLM optimizer,Black box,0,9,33,33,9,9,7730,mol_7731,0.250158171
+LLM optimizer,Black box,0,9,34,34,9,9,4422,mol_4423,1.056543936
+LLM optimizer,Black box,0,9,35,35,9,9,1024,mol_1025,0.339233839
+LLM optimizer,Black box,0,9,36,36,9,9,7072,mol_7073,2.321936738
+LLM optimizer,Black box,0,10,37,37,10,10,6611,mol_6612,1.692082997
+LLM optimizer,Black box,0,10,38,38,10,10,8079,mol_8080,3.198209288
+LLM optimizer,Black box,0,10,39,39,10,10,5925,mol_5926,1.46194396
+LLM optimizer,Black box,0,10,40,40,10,10,1419,mol_1420,0.156726417
+LLM optimizer,Black box,0,11,41,41,11,11,1925,mol_1926,5.559445509
+LLM optimizer,Black box,0,11,42,42,11,11,5899,mol_5900,0.876034358
+LLM optimizer,Black box,0,11,43,43,11,11,6993,mol_6994,0.582048684
+LLM optimizer,Black box,0,11,44,44,11,11,3072,mol_3073,2.566796947
+LLM optimizer,Black box,0,12,45,45,12,12,1224,mol_1225,2.502052166
+LLM optimizer,Black box,0,12,46,46,12,12,4259,mol_4260,4.83821008
+LLM optimizer,Black box,0,12,47,47,12,12,3299,mol_3300,0.919776559
+LLM optimizer,Black box,0,12,48,48,12,12,3267,mol_3268,6.688509192
+LLM optimizer,Black box,0,13,49,49,13,13,1424,mol_1425,3.016275583
+LLM optimizer,Black box,0,13,50,50,13,13,2147,mol_2148,0.506045868
+LLM optimizer,Black box,0,13,51,51,13,13,6214,mol_6215,6.184984189
+LLM optimizer,Black box,0,13,52,52,13,13,8402,mol_8403,1.442199519
+LLM optimizer,Black box,0,14,53,53,14,14,7267,mol_7268,2.117789892
+LLM optimizer,Black box,0,14,54,54,14,14,302,mol_303,4.00329415
+LLM optimizer,Black box,0,14,55,55,14,14,907,mol_908,7.074610333
+LLM optimizer,Black box,0,14,56,56,14,14,6038,mol_6039,2.271278918
+LLM optimizer,Black box,0,15,57,57,15,15,908,mol_909,7.229103583
+LLM optimizer,Black box,0,15,58,58,15,15,6140,mol_6141,7.30516037
+LLM optimizer,Black box,0,15,59,59,15,15,739,mol_740,7.077578285
+LLM optimizer,Black box,0,15,60,60,15,15,1058,mol_1059,4.004005347
+LLM optimizer,Black box,0,16,61,61,16,16,8259,mol_8260,1.119846224
+LLM optimizer,Black box,0,16,62,62,16,16,8140,mol_8141,2.503667945
+LLM optimizer,Black box,0,16,63,63,16,16,7502,mol_7503,7.411380286
+LLM optimizer,Black box,0,16,64,64,16,16,1848,mol_1849,2.275478659
+LLM optimizer,Black box,0,17,65,65,17,17,2899,mol_2900,5.913885778
+LLM optimizer,Black box,0,17,66,66,17,17,2842,mol_2843,5.565772014
+LLM optimizer,Black box,0,17,67,67,17,17,7917,mol_7918,8.181715279
+LLM optimizer,Black box,0,17,68,68,17,17,140,mol_141,1.833398993
+LLM optimizer,Black box,0,18,69,69,18,18,5906,mol_5907,5.048155955
+LLM optimizer,Black box,0,18,70,70,18,18,240,mol_241,0.695346017
+LLM optimizer,Black box,0,18,71,71,18,18,838,mol_839,2.728831158
+LLM optimizer,Black box,0,18,72,72,18,18,4580,mol_4581,1.329150814
+LLM optimizer,Black box,0,19,73,73,19,19,2143,mol_2144,3.002451295
+LLM optimizer,Black box,0,19,74,74,19,19,2580,mol_2581,2.623700437
+LLM optimizer,Black box,0,19,75,75,19,19,538,mol_539,1.833673919
+LLM optimizer,Black box,0,19,76,76,19,19,861,mol_862,0.674334239
+LLM optimizer,Black box,0,20,77,77,20,20,4378,mol_4379,0.169762808
+LLM optimizer,Black box,0,20,78,78,20,20,7375,mol_7376,1.824609019
+LLM optimizer,Black box,0,20,79,79,20,20,633,mol_634,1.376303239
+LLM optimizer,Black box,0,20,80,80,20,20,843,mol_844,1.080428324
+LLM optimizer,Black box,0,21,81,81,21,21,4736,mol_4737,7.92665782
+LLM optimizer,Black box,0,21,82,82,21,21,2733,mol_2734,2.051192108
+LLM optimizer,Black box,0,21,83,83,21,21,3224,mol_3225,0.514501081
+LLM optimizer,Black box,0,21,84,84,21,21,1001,mol_1002,0.315212215
+LLM optimizer,Black box,0,22,85,85,22,22,7376,mol_7377,1.782786781
+LLM optimizer,Black box,0,22,86,86,22,22,3688,mol_3689,1.061009965
+LLM optimizer,Black box,0,22,87,87,22,22,2475,mol_2476,1.145767099
+LLM optimizer,Black box,0,22,88,88,22,22,3290,mol_3291,0.725386175
+LLM optimizer,Black box,0,24,89,89,23,23,1059,mol_1060,4.059635515
+LLM optimizer,Black box,0,24,90,90,23,23,4281,mol_4282,0.319231462
+LLM optimizer,Black box,0,24,91,91,23,23,4609,mol_4610,0.429342141
+LLM optimizer,Black box,0,24,92,92,23,23,1348,mol_1349,0.429180412
+LLM optimizer,Black box,0,25,93,93,24,24,7916,mol_7917,0.466441823
+LLM optimizer,Black box,0,25,94,94,24,24,6375,mol_6376,5.034348435
+LLM optimizer,Black box,0,25,95,95,24,24,5907,mol_5908,9.083030989
+LLM optimizer,Black box,0,25,96,96,24,24,6022,mol_6023,0.331385593
+LLM optimizer,Black box,0,26,97,97,25,25,7498,mol_7499,0.223920446
+LLM optimizer,Black box,0,26,98,98,25,25,2392,mol_2393,2.487036964
+LLM optimizer,Black box,0,26,99,99,25,25,4899,mol_4900,0.080211965
+LLM optimizer,Black box,0,26,100,100,25,25,755,mol_756,2.603555286
+LLM optimizer,Gray box,0,1,1,1,1,1,1380,mol_1381,2.637223766
+LLM optimizer,Gray box,0,1,2,2,1,1,417,mol_418,2.919069918
+LLM optimizer,Gray box,0,1,3,3,1,1,588,mol_589,0.427476394
+LLM optimizer,Gray box,0,1,4,4,1,1,400,mol_401,0.140669212
+LLM optimizer,Gray box,0,2,5,5,2,2,418,mol_419,2.215180208
+LLM optimizer,Gray box,0,2,6,6,2,2,1381,mol_1382,3.131807406
+LLM optimizer,Gray box,0,2,7,7,2,2,1067,mol_1068,1.129302519
+LLM optimizer,Gray box,0,2,8,8,2,2,496,mol_497,1.853541568
+LLM optimizer,Gray box,0,3,9,9,3,3,2803,mol_2804,0.640700783
+LLM optimizer,Gray box,0,3,10,10,3,3,4391,mol_4392,1.922848116
+LLM optimizer,Gray box,0,3,11,11,3,3,4460,mol_4461,0.668443621
+LLM optimizer,Gray box,0,3,12,12,3,3,3566,mol_3567,3.541068868
+LLM optimizer,Gray box,0,4,13,13,4,4,1383,mol_1384,1.385262503
+LLM optimizer,Gray box,0,4,14,14,4,4,2394,mol_2395,2.962285011
+LLM optimizer,Gray box,0,4,15,15,4,4,2053,mol_2054,0.815159947
+LLM optimizer,Gray box,0,4,16,16,4,4,229,mol_230,1.795716486
+LLM optimizer,Gray box,0,5,17,17,5,5,2804,mol_2805,1.978811674
+LLM optimizer,Gray box,0,5,18,18,5,5,525,mol_526,2.986456352
+LLM optimizer,Gray box,0,5,19,19,5,5,7439,mol_7440,2.376224823
+LLM optimizer,Gray box,0,5,20,20,5,5,5147,mol_5148,1.581203222
+LLM optimizer,Gray box,0,6,21,21,6,6,7658,mol_7659,3.741993478
+LLM optimizer,Gray box,0,6,22,22,6,6,4302,mol_4303,0.790731224
+LLM optimizer,Gray box,0,6,23,23,6,6,2251,mol_2252,3.694694151
+LLM optimizer,Gray box,0,6,24,24,6,6,7659,mol_7660,2.671703109
+LLM optimizer,Gray box,0,7,25,25,7,7,7854,mol_7855,2.858738404
+LLM optimizer,Gray box,0,7,26,26,7,7,1406,mol_1407,2.898556622
+LLM optimizer,Gray box,0,7,27,27,7,7,615,mol_616,4.621623993
+LLM optimizer,Gray box,0,7,28,28,7,7,2393,mol_2394,2.811226177
+LLM optimizer,Gray box,0,8,29,29,8,8,613,mol_614,3.670167986
+LLM optimizer,Gray box,0,8,30,30,8,8,7406,mol_7407,0.06410312
+LLM optimizer,Gray box,0,8,31,31,8,8,3279,mol_3280,0.892903232
+LLM optimizer,Gray box,0,8,32,32,8,8,4171,mol_4172,2.399994591
+LLM optimizer,Gray box,0,9,33,33,9,9,614,mol_615,2.545980601
+LLM optimizer,Gray box,0,9,34,34,9,9,4393,mol_4394,0.610682561
+LLM optimizer,Gray box,0,9,35,35,9,9,4394,mol_4395,7.062075082
+LLM optimizer,Gray box,0,9,36,36,9,9,4459,mol_4460,2.560662425
+LLM optimizer,Gray box,0,10,37,37,10,10,6302,mol_6303,3.092758257
+LLM optimizer,Gray box,0,10,38,38,10,10,526,mol_527,2.761731108
+LLM optimizer,Gray box,0,10,39,39,10,10,1385,mol_1386,0.706992039
+LLM optimizer,Gray box,0,10,40,40,10,10,5148,mol_5149,1.29320222
+LLM optimizer,Gray box,0,11,41,41,11,11,2495,mol_2496,4.304496839
+LLM optimizer,Gray box,0,11,42,42,11,11,1064,mol_1065,0.653496206
+LLM optimizer,Gray box,0,11,43,43,11,11,351,mol_352,3.467284605
+LLM optimizer,Gray box,0,11,44,44,11,11,5791,mol_5792,0.830044008
+LLM optimizer,Gray box,0,12,45,45,12,12,5854,mol_5855,5.046895226
+LLM optimizer,Gray box,0,12,46,46,12,12,1382,mol_1383,0.430813083
+LLM optimizer,Gray box,0,12,47,47,12,12,3001,mol_3002,1.85166789
+LLM optimizer,Gray box,0,12,48,48,12,12,6867,mol_6868,2.554312172
+LLM optimizer,Gray box,0,13,49,49,13,13,5853,mol_5854,5.972485066
+LLM optimizer,Gray box,0,13,50,50,13,13,5855,mol_5856,5.665650847
+LLM optimizer,Gray box,0,13,51,51,13,13,2145,mol_2146,5.334980302
+LLM optimizer,Gray box,0,13,52,52,13,13,3032,mol_3033,1.419272295
+LLM optimizer,Gray box,0,14,53,53,14,14,1853,mol_1854,3.800913913
+LLM optimizer,Gray box,0,14,54,54,14,14,1855,mol_1856,4.907932372
+LLM optimizer,Gray box,0,14,55,55,14,14,3067,mol_3068,1.245331491
+LLM optimizer,Gray box,0,14,56,56,14,14,1858,mol_1859,5.120613379
+LLM optimizer,Gray box,0,15,57,57,15,15,1854,mol_1855,3.13422538
+LLM optimizer,Gray box,0,15,58,58,15,15,1859,mol_1860,4.601321859
+LLM optimizer,Gray box,0,15,59,59,15,15,530,mol_531,1.25584417
+LLM optimizer,Gray box,0,15,60,60,15,15,2808,mol_2809,6.333012857
+LLM optimizer,Gray box,0,16,61,61,16,16,4374,mol_4375,1.415908676
+LLM optimizer,Gray box,0,16,62,62,16,16,2266,mol_2267,2.484904848
+LLM optimizer,Gray box,0,16,63,63,16,16,1860,mol_1861,2.697349326
+LLM optimizer,Gray box,0,16,64,64,16,16,2700,mol_2701,3.809485579
+LLM optimizer,Gray box,0,17,65,65,17,17,5856,mol_5857,5.532903132
+LLM optimizer,Gray box,0,17,66,66,17,17,398,mol_399,0.673857755
+LLM optimizer,Gray box,0,17,67,67,17,17,3631,mol_3632,0.948984447
+LLM optimizer,Gray box,0,17,68,68,17,17,6084,mol_6085,4.953425828
+LLM optimizer,Gray box,0,18,69,69,18,18,5858,mol_5859,1.455980279
+LLM optimizer,Gray box,0,18,70,70,18,18,5859,mol_5860,0.78272437
+LLM optimizer,Gray box,0,18,71,71,18,18,1205,mol_1206,5.689616589
+LLM optimizer,Gray box,0,18,72,72,18,18,111,mol_112,7.572518967
+LLM optimizer,Gray box,0,19,73,73,19,19,4002,mol_4003,5.778662574
+LLM optimizer,Gray box,0,19,74,74,19,19,5795,mol_5796,8.224129867
+LLM optimizer,Gray box,0,19,75,75,19,19,1183,mol_1184,2.643649166
+LLM optimizer,Gray box,0,19,76,76,19,19,3066,mol_3067,4.332193769
+LLM optimizer,Gray box,0,20,77,77,20,20,2722,mol_2723,0.793649442
+LLM optimizer,Gray box,0,20,78,78,20,20,2036,mol_2037,3.589194116
+LLM optimizer,Gray box,0,20,79,79,20,20,4127,mol_4128,0.661701336
+LLM optimizer,Gray box,0,20,80,80,20,20,4524,mol_4525,1.493260355
+LLM optimizer,Gray box,0,21,81,81,21,21,237,mol_238,3.988971805
+LLM optimizer,Gray box,0,21,82,82,21,21,1127,mol_1128,2.729899317
+LLM optimizer,Gray box,0,21,83,83,21,21,2183,mol_2184,2.867955176
+LLM optimizer,Gray box,0,21,84,84,21,21,353,mol_354,4.679538399
+LLM optimizer,Gray box,0,22,85,85,22,22,2182,mol_2183,2.7510256
+LLM optimizer,Gray box,0,22,86,86,22,22,7748,mol_7749,2.622531504
+LLM optimizer,Gray box,0,22,87,87,22,22,2721,mol_2722,0.801705857
+LLM optimizer,Gray box,0,22,88,88,22,22,280,mol_281,2.56243211
+LLM optimizer,Gray box,0,23,89,89,23,23,837,mol_838,5.743681493
+LLM optimizer,Gray box,0,23,90,90,23,23,3945,mol_3946,6.535557759
+LLM optimizer,Gray box,0,23,91,91,23,23,1303,mol_1304,3.725357734
+LLM optimizer,Gray box,0,23,92,92,23,23,2770,mol_2771,2.439604005
+LLM optimizer,Gray box,0,24,93,93,24,24,2293,mol_2294,0.988636168
+LLM optimizer,Gray box,0,24,94,94,24,24,2295,mol_2296,2.907727759
+LLM optimizer,Gray box,0,24,95,95,24,24,2370,mol_2371,4.902822046
+LLM optimizer,Gray box,0,24,96,96,24,24,289,mol_290,3.758305833
+LLM optimizer,Gray box,0,25,97,97,25,25,5945,mol_5946,0.558580491
+LLM optimizer,Gray box,0,25,98,98,25,25,1021,mol_1022,5.152126549
+LLM optimizer,Gray box,0,25,99,99,25,25,2771,mol_2772,3.311232541
+LLM optimizer,Gray box,0,25,100,100,25,25,1577,mol_1578,2.006412386
+LLM optimizer,Black box,4,1,1,1,1,1,6149,mol_6150,2.498819827
+LLM optimizer,Black box,4,1,2,2,1,1,410,mol_411,0.178933034
+LLM optimizer,Black box,4,1,3,3,1,1,269,mol_270,0.160478686
+LLM optimizer,Black box,4,1,4,4,1,1,4233,mol_4234,0.140292195
+LLM optimizer,Black box,4,2,5,5,2,2,2209,mol_2210,0.122117348
+LLM optimizer,Black box,4,2,6,6,2,2,2207,mol_2208,0.406813697
+LLM optimizer,Black box,4,2,7,7,2,2,2111,mol_2112,0.183698428
+LLM optimizer,Black box,4,2,8,8,2,2,8149,mol_8150,0.245465494
+LLM optimizer,Black box,4,3,9,9,3,3,8044,mol_8045,0.088944412
+LLM optimizer,Black box,4,3,10,10,3,3,7191,mol_7192,0.168759962
+LLM optimizer,Black box,4,3,11,11,3,3,7190,mol_7191,0.173848764
+LLM optimizer,Black box,4,3,12,12,3,3,5154,mol_5155,0.129211905
+LLM optimizer,Black box,4,4,13,13,4,4,6150,mol_6151,1.970708689
+LLM optimizer,Black box,4,4,14,14,4,4,6151,mol_6152,2.603105304
+LLM optimizer,Black box,4,4,15,15,4,4,8490,mol_8491,0.356534028
+LLM optimizer,Black box,4,4,16,16,4,4,2464,mol_2465,0.181185986
+LLM optimizer,Black box,4,5,17,17,5,5,868,mol_869,0.164205487
+LLM optimizer,Black box,4,5,18,18,5,5,867,mol_868,0.166440972
+LLM optimizer,Black box,4,5,19,19,5,5,7607,mol_7608,1.269141019
+LLM optimizer,Black box,4,5,20,20,5,5,4208,mol_4209,1.483040361
+LLM optimizer,Black box,4,6,21,21,6,6,3017,mol_3018,0.86522756
+LLM optimizer,Black box,4,6,22,22,6,6,517,mol_518,0.719963515
+LLM optimizer,Black box,4,6,23,23,6,6,4764,mol_4765,5.806042033
+LLM optimizer,Black box,4,6,24,24,6,6,2286,mol_2287,1.948558496
+LLM optimizer,Black box,4,7,25,25,7,7,2287,mol_2288,1.65739172
+LLM optimizer,Black box,4,7,26,26,7,7,7819,mol_7820,0.171828376
+LLM optimizer,Black box,4,7,27,27,7,7,4325,mol_4326,0.990479041
+LLM optimizer,Black box,4,7,28,28,7,7,223,mol_224,0.648491552
+LLM optimizer,Black box,4,8,29,29,8,8,8150,mol_8151,0.149159325
+LLM optimizer,Black box,4,8,30,30,8,8,7000,mol_7001,0.385267344
+LLM optimizer,Black box,4,8,31,31,8,8,1824,mol_1825,0.643019915
+LLM optimizer,Black box,4,8,32,32,8,8,8325,mol_8326,0.846784022
+LLM optimizer,Black box,4,9,33,33,9,9,4765,mol_4766,4.424036823
+LLM optimizer,Black box,4,9,34,34,9,9,6146,mol_6147,2.177607367
+LLM optimizer,Black box,4,9,35,35,9,9,6147,mol_6148,2.082807051
+LLM optimizer,Black box,4,9,36,36,9,9,6152,mol_6153,2.349978529
+LLM optimizer,Black box,4,10,37,37,10,10,3248,mol_3249,4.871401167
+LLM optimizer,Black box,4,10,38,38,10,10,3249,mol_3250,5.021934574
+LLM optimizer,Black box,4,10,39,39,10,10,4629,mol_4630,6.406674694
+LLM optimizer,Black box,4,10,40,40,10,10,2778,mol_2779,5.532463716
+LLM optimizer,Black box,4,11,41,41,11,11,2779,mol_2780,4.4976387
+LLM optimizer,Black box,4,11,42,42,11,11,4528,mol_4529,1.619558618
+LLM optimizer,Black box,4,11,43,43,11,11,3252,mol_3253,4.891427432
+LLM optimizer,Black box,4,11,44,44,11,11,4630,mol_4631,9.15848981
+LLM optimizer,Black box,4,12,45,45,12,12,344,mol_345,5.094781994
+LLM optimizer,Black box,4,12,46,46,12,12,4631,mol_4632,4.409087586
+LLM optimizer,Black box,4,12,47,47,12,12,7705,mol_7706,2.798571115
+LLM optimizer,Black box,4,12,48,48,12,12,518,mol_519,0.08878336
+LLM optimizer,Black box,4,13,49,49,13,13,5860,mol_5861,5.534885318
+LLM optimizer,Black box,4,13,50,50,13,13,2528,mol_2529,9.05827442
+LLM optimizer,Black box,4,13,51,51,13,13,1251,mol_1252,4.950477057
+LLM optimizer,Black box,4,13,52,52,13,13,3129,mol_3130,5.029275266
+LLM optimizer,Black box,4,14,53,53,14,14,3130,mol_3131,5.921898583
+LLM optimizer,Black box,4,14,54,54,14,14,1709,mol_1710,4.722972293
+LLM optimizer,Black box,4,14,55,55,14,14,3128,mol_3129,5.049814011
+LLM optimizer,Black box,4,14,56,56,14,14,4309,mol_4310,4.142756785
+LLM optimizer,Black box,4,15,57,57,15,15,7953,mol_7954,1.70722217
+LLM optimizer,Black box,4,15,58,58,15,15,5979,mol_5980,4.740759404
+LLM optimizer,Black box,4,15,59,59,15,15,8091,mol_8092,4.275253256
+LLM optimizer,Black box,4,15,60,60,15,15,4721,mol_4722,4.563313718
+LLM optimizer,Black box,4,16,61,61,16,16,2777,mol_2778,1.835763788
+LLM optimizer,Black box,4,16,62,62,16,16,7326,mol_7327,3.776523603
+LLM optimizer,Black box,4,16,63,63,16,16,3953,mol_3954,4.674407058
+LLM optimizer,Black box,4,16,64,64,16,16,615,mol_616,4.621623993
+LLM optimizer,Black box,4,17,65,65,17,17,3705,mol_3706,3.083391298
+LLM optimizer,Black box,4,17,66,66,17,17,4722,mol_4723,3.700968265
+LLM optimizer,Black box,4,17,67,67,17,17,4723,mol_4724,3.974213285
+LLM optimizer,Black box,4,17,68,68,17,17,2041,mol_2042,2.945470132
+LLM optimizer,Black box,4,18,69,69,18,18,3406,mol_3407,3.024939479
+LLM optimizer,Black box,4,18,70,70,18,18,5551,mol_5552,3.050533374
+LLM optimizer,Black box,4,18,71,71,18,18,5334,mol_5335,4.144633058
+LLM optimizer,Black box,4,18,72,72,18,18,230,mol_231,3.234727472
+LLM optimizer,Black box,4,19,73,73,19,19,4778,mol_4779,1.213888033
+LLM optimizer,Black box,4,19,74,74,19,19,7551,mol_7552,2.263764833
+LLM optimizer,Black box,4,19,75,75,19,19,3253,mol_3254,5.020588743
+LLM optimizer,Black box,4,19,76,76,19,19,3126,mol_3127,1.421706998
+LLM optimizer,Black box,4,20,77,77,20,20,4941,mol_4942,3.810860159
+LLM optimizer,Black box,4,20,78,78,20,20,3535,mol_3536,3.12015438
+LLM optimizer,Black box,4,20,79,79,20,20,5552,mol_5553,2.913397553
+LLM optimizer,Black box,4,20,80,80,20,20,2529,mol_2530,0.957750551
+LLM optimizer,Black box,4,21,81,81,21,21,4521,mol_4522,2.273510893
+LLM optimizer,Black box,4,21,82,82,21,21,4522,mol_4523,2.208548011
+LLM optimizer,Black box,4,21,83,83,21,21,4942,mol_4943,4.20557399
+LLM optimizer,Black box,4,21,84,84,21,21,4518,mol_4519,1.430544827
+LLM optimizer,Black box,4,23,85,85,22,22,6501,mol_6502,0.348077159
+LLM optimizer,Black box,4,23,86,86,22,22,7860,mol_7861,7.79809677
+LLM optimizer,Black box,4,23,87,87,22,22,5502,mol_5503,2.221700905
+LLM optimizer,Black box,4,23,88,88,22,22,2251,mol_2252,3.694694151
+LLM optimizer,Black box,4,24,89,89,23,23,4355,mol_4356,6.88057051
+LLM optimizer,Black box,4,24,90,90,23,23,1858,mol_1859,5.120613379
+LLM optimizer,Black box,4,24,91,91,23,23,5980,mol_5981,2.975335474
+LLM optimizer,Black box,4,24,92,92,23,23,3092,mol_3093,3.72342106
+LLM optimizer,Black box,4,25,93,93,24,24,5817,mol_5818,0.248085782
+LLM optimizer,Black box,4,25,94,94,24,24,4523,mol_4524,2.212062387
+LLM optimizer,Black box,4,25,95,95,24,24,3588,mol_3589,1.428778229
+LLM optimizer,Black box,4,25,96,96,24,24,4519,mol_4520,1.414476048
+LLM optimizer,Black box,4,26,97,97,25,25,4356,mol_4357,6.991930323
+LLM optimizer,Black box,4,26,98,98,25,25,6505,mol_6506,8.461119419
+LLM optimizer,Black box,4,26,99,99,25,25,4314,mol_4315,6.227541071
+LLM optimizer,Black box,4,26,100,100,25,25,1680,mol_1681,0.408282272
+LLM optimizer,Gray box,3,1,1,1,1,1,2809,mol_2810,0.311075807
+LLM optimizer,Gray box,3,1,2,2,1,1,2305,mol_2306,0.726503342
+LLM optimizer,Gray box,3,1,3,3,1,1,1057,mol_1058,0.092877801
+LLM optimizer,Gray box,3,1,4,4,1,1,3203,mol_3204,0.246321483
+LLM optimizer,Gray box,3,2,5,5,2,2,3001,mol_3002,1.85166789
+LLM optimizer,Gray box,3,2,6,6,2,2,6593,mol_6594,0.055259425
+LLM optimizer,Gray box,3,2,7,7,2,2,1380,mol_1381,2.637223766
+LLM optimizer,Gray box,3,2,8,8,2,2,2982,mol_2983,0.038851654
+LLM optimizer,Gray box,3,3,9,9,3,3,1381,mol_1382,3.131807406
+LLM optimizer,Gray box,3,3,10,10,3,3,2053,mol_2054,0.815159947
+LLM optimizer,Gray box,3,3,11,11,3,3,6867,mol_6868,2.554312172
+LLM optimizer,Gray box,3,3,12,12,3,3,7549,mol_7550,2.437874829
+LLM optimizer,Gray box,3,4,13,13,4,4,2803,mol_2804,0.640700783
+LLM optimizer,Gray box,3,4,14,14,4,4,3566,mol_3567,3.541068868
+LLM optimizer,Gray box,3,4,15,15,4,4,2394,mol_2395,2.962285011
+LLM optimizer,Gray box,3,4,16,16,4,4,1067,mol_1068,1.129302519
+LLM optimizer,Gray box,3,5,17,17,5,5,1383,mol_1384,1.385262503
+LLM optimizer,Gray box,3,5,18,18,5,5,2804,mol_2805,1.978811674
+LLM optimizer,Gray box,3,5,19,19,5,5,4460,mol_4461,0.668443621
+LLM optimizer,Gray box,3,5,20,20,5,5,229,mol_230,1.795716486
+LLM optimizer,Gray box,3,6,21,21,6,6,4391,mol_4392,1.922848116
+LLM optimizer,Gray box,3,6,22,22,6,6,4394,mol_4395,7.062075082
+LLM optimizer,Gray box,3,6,23,23,6,6,496,mol_497,1.853541568
+LLM optimizer,Gray box,3,6,24,24,6,6,5147,mol_5148,1.581203222
+LLM optimizer,Gray box,3,7,25,25,7,7,7439,mol_7440,2.376224823
+LLM optimizer,Gray box,3,7,26,26,7,7,5148,mol_5149,1.29320222
+LLM optimizer,Gray box,3,7,27,27,7,7,6621,mol_6622,1.33947647
+LLM optimizer,Gray box,3,7,28,28,7,7,1382,mol_1383,0.430813083
+LLM optimizer,Gray box,3,8,29,29,8,8,2393,mol_2394,2.811226177
+LLM optimizer,Gray box,3,8,30,30,8,8,4171,mol_4172,2.399994591
+LLM optimizer,Gray box,3,8,31,31,8,8,7658,mol_7659,3.741993478
+LLM optimizer,Gray box,3,8,32,32,8,8,615,mol_616,4.621623993
+LLM optimizer,Gray box,3,9,33,33,9,9,7457,mol_7458,1.882283467
+LLM optimizer,Gray box,3,9,34,34,9,9,4393,mol_4394,0.610682561
+LLM optimizer,Gray box,3,9,35,35,9,9,2251,mol_2252,3.694694151
+LLM optimizer,Gray box,3,9,36,36,9,9,3279,mol_3280,0.892903232
+LLM optimizer,Gray box,3,10,37,37,10,10,4302,mol_4303,0.790731224
+LLM optimizer,Gray box,3,10,38,38,10,10,1406,mol_1407,2.898556622
+LLM optimizer,Gray box,3,10,39,39,10,10,4459,mol_4460,2.560662425
+LLM optimizer,Gray box,3,10,40,40,10,10,525,mol_526,2.986456352
+LLM optimizer,Gray box,3,11,41,41,11,11,3385,mol_3386,0.207056884
+LLM optimizer,Gray box,3,11,42,42,11,11,6255,mol_6256,2.486059784
+LLM optimizer,Gray box,3,11,43,43,11,11,2931,mol_2932,3.291896396
+LLM optimizer,Gray box,3,11,44,44,11,11,7440,mol_7441,1.073596677
+LLM optimizer,Gray box,3,12,45,45,12,12,613,mol_614,3.670167986
+LLM optimizer,Gray box,3,12,46,46,12,12,614,mol_615,2.545980601
+LLM optimizer,Gray box,3,12,47,47,12,12,3145,mol_3146,0.095152273
+LLM optimizer,Gray box,3,12,48,48,12,12,3148,mol_3149,0.094569056
+LLM optimizer,Gray box,3,13,49,49,13,13,7659,mol_7660,2.671703109
+LLM optimizer,Gray box,3,13,50,50,13,13,1385,mol_1386,0.706992039
+LLM optimizer,Gray box,3,13,51,51,13,13,417,mol_418,2.919069918
+LLM optimizer,Gray box,3,13,52,52,13,13,3032,mol_3033,1.419272295
+LLM optimizer,Gray box,3,14,53,53,14,14,418,mol_419,2.215180208
+LLM optimizer,Gray box,3,14,54,54,14,14,526,mol_527,2.761731108
+LLM optimizer,Gray box,3,14,55,55,14,14,1384,mol_1385,1.281082125
+LLM optimizer,Gray box,3,14,56,56,14,14,4129,mol_4130,3.137283687
+LLM optimizer,Gray box,3,15,57,57,15,15,7275,mol_7276,2.712043713
+LLM optimizer,Gray box,3,15,58,58,15,15,7654,mol_7655,0.766295363
+LLM optimizer,Gray box,3,15,59,59,15,15,4458,mol_4459,1.217863533
+LLM optimizer,Gray box,3,15,60,60,15,15,6257,mol_6258,2.342626674
+LLM optimizer,Gray box,3,17,61,61,16,16,5439,mol_5440,0.203468279
+LLM optimizer,Gray box,3,17,62,62,16,16,6302,mol_6303,3.092758257
+LLM optimizer,Gray box,3,17,63,63,16,16,7854,mol_7855,2.858738404
+LLM optimizer,Gray box,3,17,64,64,16,16,5145,mol_5146,1.563625803
+LLM optimizer,Gray box,3,18,65,65,17,17,3276,mol_3277,0.800357707
+LLM optimizer,Gray box,3,18,66,66,17,17,2539,mol_2540,1.213321782
+LLM optimizer,Gray box,3,18,67,67,17,17,8330,mol_8331,1.016677385
+LLM optimizer,Gray box,3,18,68,68,17,17,5149,mol_5150,1.539193152
+LLM optimizer,Gray box,3,19,69,69,18,18,8118,mol_8119,0.758457115
+LLM optimizer,Gray box,3,19,70,70,18,18,8537,mol_8538,1.219604992
+LLM optimizer,Gray box,3,19,71,71,18,18,1754,mol_1755,1.002149815
+LLM optimizer,Gray box,3,19,72,72,18,18,8056,mol_8057,3.64521459
+LLM optimizer,Gray box,3,20,73,73,19,19,7885,mol_7886,2.380199029
+LLM optimizer,Gray box,3,20,74,74,19,19,4434,mol_4435,3.774280906
+LLM optimizer,Gray box,3,20,75,75,19,19,6114,mol_6115,0.957322147
+LLM optimizer,Gray box,3,20,76,76,19,19,2316,mol_2317,5.07733834
+LLM optimizer,Gray box,3,21,77,77,20,20,393,mol_394,0.686814044
+LLM optimizer,Gray box,3,21,78,78,20,20,398,mol_399,0.673857755
+LLM optimizer,Gray box,3,21,79,79,20,20,2314,mol_2315,5.052812441
+LLM optimizer,Gray box,3,21,80,80,20,20,2315,mol_2316,4.986617287
+LLM optimizer,Gray box,3,23,81,81,21,21,7279,mol_7280,6.794540618
+LLM optimizer,Gray box,3,23,82,82,21,21,7280,mol_7281,7.014969058
+LLM optimizer,Gray box,3,23,83,83,21,21,26,mol_27,0.742710956
+LLM optimizer,Gray box,3,23,84,84,21,21,2311,mol_2312,0.975615
+LLM optimizer,Gray box,3,24,85,85,22,22,7281,mol_7282,0.203627387
+LLM optimizer,Gray box,3,24,86,86,22,22,7283,mol_7284,0.047408252
+LLM optimizer,Gray box,3,24,87,87,22,22,7282,mol_7283,2.233428476
+LLM optimizer,Gray box,3,24,88,88,22,22,2310,mol_2311,1.024455907
+LLM optimizer,Gray box,3,27,89,89,23,23,7459,mol_7460,2.023315878
+LLM optimizer,Gray box,3,27,90,90,23,23,7460,mol_7461,1.860463953
+LLM optimizer,Gray box,3,27,91,91,23,23,7458,mol_7459,1.46387274
+LLM optimizer,Gray box,3,27,92,92,23,23,4461,mol_4462,0.546556005
+LLM optimizer,Gray box,3,28,93,93,24,24,1064,mol_1065,0.653496206
+LLM optimizer,Gray box,3,28,94,94,24,24,6942,mol_6943,1.186197757
+LLM optimizer,Gray box,3,28,95,95,24,24,524,mol_525,2.834740815
+LLM optimizer,Gray box,3,28,96,96,24,24,612,mol_613,3.762472474
+LLM optimizer,Gray box,3,29,97,97,25,25,73,mol_74,0.37055611
+LLM optimizer,Gray box,3,29,98,98,25,25,2894,mol_2895,5.420487099
+LLM optimizer,Gray box,3,29,99,99,25,25,4721,mol_4722,4.563313718
+LLM optimizer,Gray box,3,29,100,100,25,25,1709,mol_1710,4.722972293
+LLM optimizer,Black box,1,1,1,1,1,1,8149,mol_8150,0.245465494
+LLM optimizer,Black box,1,1,2,2,1,1,410,mol_411,0.178933034
+LLM optimizer,Black box,1,1,3,3,1,1,269,mol_270,0.160478686
+LLM optimizer,Black box,1,1,4,4,1,1,5154,mol_5155,0.129211905
+LLM optimizer,Black box,1,2,5,5,2,2,7191,mol_7192,0.168759962
+LLM optimizer,Black box,1,2,6,6,2,2,7190,mol_7191,0.173848764
+LLM optimizer,Black box,1,2,7,7,2,2,8145,mol_8146,0.106212415
+LLM optimizer,Black box,1,2,8,8,2,2,270,mol_271,0.15581759
+LLM optimizer,Black box,1,3,9,9,3,3,6044,mol_6045,0.323013669
+LLM optimizer,Black box,1,3,10,10,3,3,8146,mol_8147,0.410269023
+LLM optimizer,Black box,1,3,11,11,3,3,8151,mol_8152,0.236215377
+LLM optimizer,Black box,1,3,12,12,3,3,4233,mol_4234,0.140292195
+LLM optimizer,Black box,1,4,13,13,4,4,8147,mol_8148,0.429038071
+LLM optimizer,Black box,1,4,14,14,4,4,6037,mol_6038,0.17867648
+LLM optimizer,Black box,1,4,15,15,4,4,4898,mol_4899,0.078478247
+LLM optimizer,Black box,1,4,16,16,4,4,3062,mol_3063,0.053403599
+LLM optimizer,Black box,1,5,17,17,5,5,8148,mol_8149,0.944022246
+LLM optimizer,Black box,1,5,18,18,5,5,8150,mol_8151,0.149159325
+LLM optimizer,Black box,1,5,19,19,5,5,8152,mol_8153,0.105242145
+LLM optimizer,Black box,1,5,20,20,5,5,6036,mol_6037,0.156332542
+LLM optimizer,Black box,1,6,21,21,6,6,7225,mol_7226,0.947504388
+LLM optimizer,Black box,1,6,22,22,6,6,7226,mol_7227,0.883022756
+LLM optimizer,Black box,1,6,23,23,6,6,8231,mol_8232,0.812610117
+LLM optimizer,Black box,1,6,24,24,6,6,3686,mol_3687,0.742318887
+LLM optimizer,Black box,1,7,25,25,7,7,8233,mol_8234,0.870664767
+LLM optimizer,Black box,1,7,26,26,7,7,7224,mol_7225,0.852597924
+LLM optimizer,Black box,1,7,27,27,7,7,5450,mol_5451,0.746718062
+LLM optimizer,Black box,1,7,28,28,7,7,1047,mol_1048,0.656358016
+LLM optimizer,Black box,1,8,29,29,8,8,7227,mol_7228,0.846331101
+LLM optimizer,Black box,1,8,30,30,8,8,8234,mol_8235,0.853295386
+LLM optimizer,Black box,1,8,31,31,8,8,7223,mol_7224,0.845788631
+LLM optimizer,Black box,1,8,32,32,8,8,8239,mol_8240,0.839227324
+LLM optimizer,Black box,1,9,33,33,9,9,6231,mol_6232,2.123678745
+LLM optimizer,Black box,1,9,34,34,9,9,8235,mol_8236,0.848754135
+LLM optimizer,Black box,1,9,35,35,9,9,7222,mol_7223,0.860471493
+LLM optimizer,Black box,1,9,36,36,9,9,8237,mol_8238,0.849012454
+LLM optimizer,Black box,1,10,37,37,10,10,4231,mol_4232,0.152406305
+LLM optimizer,Black box,1,10,38,38,10,10,1258,mol_1259,0.14143853
+LLM optimizer,Black box,1,10,39,39,10,10,4870,mol_4871,0.155853149
+LLM optimizer,Black box,1,10,40,40,10,10,2369,mol_2370,0.158644111
+LLM optimizer,Black box,1,11,41,41,11,11,8027,mol_8028,1.115890427
+LLM optimizer,Black box,1,11,42,42,11,11,8026,mol_8027,0.718281738
+LLM optimizer,Black box,1,11,43,43,11,11,6382,mol_6383,0.1146319
+LLM optimizer,Black box,1,11,44,44,11,11,6534,mol_6535,0.079895727
+LLM optimizer,Black box,1,12,45,45,12,12,961,mol_962,0.691922801
+LLM optimizer,Black box,1,12,46,46,12,12,962,mol_963,0.588495325
+LLM optimizer,Black box,1,12,47,47,12,12,6021,mol_6022,1.221587344
+LLM optimizer,Black box,1,12,48,48,12,12,4099,mol_4100,2.285721066
+LLM optimizer,Black box,1,13,49,49,13,13,6232,mol_6233,4.445519551
+LLM optimizer,Black box,1,13,50,50,13,13,6233,mol_6234,0.912764259
+LLM optimizer,Black box,1,13,51,51,13,13,2033,mol_2034,0.523449275
+LLM optimizer,Black box,1,13,52,52,13,13,778,mol_779,1.239214756
+LLM optimizer,Black box,1,14,53,53,14,14,4232,mol_4233,0.205274469
+LLM optimizer,Black box,1,14,54,54,14,14,6585,mol_6586,2.700145945
+LLM optimizer,Black box,1,14,55,55,14,14,7236,mol_7237,1.377286279
+LLM optimizer,Black box,1,14,56,56,14,14,2034,mol_2035,0.611747884
+LLM optimizer,Black box,1,15,57,57,15,15,6583,mol_6584,1.099104656
+LLM optimizer,Black box,1,15,58,58,15,15,6584,mol_6585,1.126529212
+LLM optimizer,Black box,1,15,59,59,15,15,2958,mol_2959,2.41655061
+LLM optimizer,Black box,1,15,60,60,15,15,597,mol_598,0.976185076
+LLM optimizer,Black box,1,16,61,61,16,16,6230,mol_6231,4.845309246
+LLM optimizer,Black box,1,16,62,62,16,16,8099,mol_8100,1.462232461
+LLM optimizer,Black box,1,16,63,63,16,16,5201,mol_5202,0.393345426
+LLM optimizer,Black box,1,16,64,64,16,16,7707,mol_7708,0.446403279
+LLM optimizer,Black box,1,17,65,65,17,17,2809,mol_2810,0.311075807
+LLM optimizer,Black box,1,17,66,66,17,17,2305,mol_2306,0.726503342
+LLM optimizer,Black box,1,17,67,67,17,17,5485,mol_5486,0.91304362
+LLM optimizer,Black box,1,17,68,68,17,17,3304,mol_3305,0.17700913
+LLM optimizer,Black box,1,18,69,69,18,18,6955,mol_6956,1.180000742
+LLM optimizer,Black box,1,18,70,70,18,18,6956,mol_6957,0.157713354
+LLM optimizer,Black box,1,18,71,71,18,18,3605,mol_3606,2.224035362
+LLM optimizer,Black box,1,18,72,72,18,18,1308,mol_1309,0.194938862
+LLM optimizer,Black box,1,19,73,73,19,19,2698,mol_2699,1.293767077
+LLM optimizer,Black box,1,19,74,74,19,19,741,mol_742,2.350677296
+LLM optimizer,Black box,1,19,75,75,19,19,5547,mol_5548,0.631290628
+LLM optimizer,Black box,1,19,76,76,19,19,4778,mol_4779,1.213888033
+LLM optimizer,Black box,1,20,77,77,20,20,7937,mol_7938,0.373197499
+LLM optimizer,Black box,1,20,78,78,20,20,7936,mol_7937,0.150352406
+LLM optimizer,Black box,1,20,79,79,20,20,4235,mol_4236,3.617001255
+LLM optimizer,Black box,1,20,80,80,20,20,2117,mol_2118,2.582396707
+LLM optimizer,Black box,1,21,81,81,21,21,2621,mol_2622,0.063349666
+LLM optimizer,Black box,1,21,82,82,21,21,8017,mol_8018,0.933974789
+LLM optimizer,Black box,1,21,83,83,21,21,4031,mol_4032,1.790476461
+LLM optimizer,Black box,1,21,84,84,21,21,6593,mol_6594,0.055259425
+LLM optimizer,Black box,1,22,85,85,22,22,7356,mol_7357,0.579638592
+LLM optimizer,Black box,1,22,86,86,22,22,7355,mol_7356,1.376308325
+LLM optimizer,Black box,1,22,87,87,22,22,3483,mol_3484,2.22148407
+LLM optimizer,Black box,1,22,88,88,22,22,7939,mol_7940,2.918998205
+LLM optimizer,Black box,1,23,89,89,23,23,5024,mol_5025,1.866850659
+LLM optimizer,Black box,1,23,90,90,23,23,3783,mol_3784,0.7849245
+LLM optimizer,Black box,1,23,91,91,23,23,6253,mol_6254,0.039443925
+LLM optimizer,Black box,1,23,92,92,23,23,1754,mol_1755,1.002149815
+LLM optimizer,Black box,1,24,93,93,24,24,4038,mol_4039,3.510420855
+LLM optimizer,Black box,1,24,94,94,24,24,4470,mol_4471,3.945145809
+LLM optimizer,Black box,1,24,95,95,24,24,6698,mol_6699,5.639245376
+LLM optimizer,Black box,1,24,96,96,24,24,7136,mol_7137,1.471340621
+LLM optimizer,Black box,1,25,97,97,25,25,8001,mol_8002,1.567126183
+LLM optimizer,Black box,1,25,98,98,25,25,3188,mol_3189,3.882511365
+LLM optimizer,Black box,1,25,99,99,25,25,4479,mol_4480,2.286808338
+LLM optimizer,Black box,1,25,100,100,25,25,2591,mol_2592,0.948886545
+LLM optimizer,Gray box,1,1,1,1,1,1,400,mol_401,0.140669212
+LLM optimizer,Gray box,1,1,2,2,1,1,1057,mol_1058,0.092877801
+LLM optimizer,Gray box,1,1,3,3,1,1,2862,mol_2863,2.824951218
+LLM optimizer,Gray box,1,1,4,4,1,1,1653,mol_1654,4.684479252
+LLM optimizer,Gray box,1,2,5,5,2,2,588,mol_589,0.427476394
+LLM optimizer,Gray box,1,2,6,6,2,2,2982,mol_2983,0.038851654
+LLM optimizer,Gray box,1,2,7,7,2,2,6593,mol_6594,0.055259425
+LLM optimizer,Gray box,1,2,8,8,2,2,1371,mol_1372,0.409037053
+LLM optimizer,Gray box,1,3,9,9,3,3,7067,mol_7068,1.323991945
+LLM optimizer,Gray box,1,3,10,10,3,3,1013,mol_1014,2.848361106
+LLM optimizer,Gray box,1,3,11,11,3,3,2153,mol_2154,0.110790443
+LLM optimizer,Gray box,1,3,12,12,3,3,913,mol_914,1.002418535
+LLM optimizer,Gray box,1,4,13,13,4,4,2364,mol_2365,2.706068102
+LLM optimizer,Gray box,1,4,14,14,4,4,1014,mol_1015,1.88842461
+LLM optimizer,Gray box,1,4,15,15,4,4,2019,mol_2020,0.678891738
+LLM optimizer,Gray box,1,4,16,16,4,4,3001,mol_3002,1.85166789
+LLM optimizer,Gray box,1,5,17,17,5,5,7402,mol_7403,1.354569883
+LLM optimizer,Gray box,1,5,18,18,5,5,4809,mol_4810,3.103809934
+LLM optimizer,Gray box,1,5,19,19,5,5,4808,mol_4809,1.636558905
+LLM optimizer,Gray box,1,5,20,20,5,5,6867,mol_6868,2.554312172
+LLM optimizer,Gray box,1,6,21,21,6,6,4810,mol_4811,2.269456262
+LLM optimizer,Gray box,1,6,22,22,6,6,1800,mol_1801,1.5838467
+LLM optimizer,Gray box,1,6,23,23,6,6,417,mol_418,2.919069918
+LLM optimizer,Gray box,1,6,24,24,6,6,525,mol_526,2.986456352
+LLM optimizer,Gray box,1,7,25,25,7,7,418,mol_419,2.215180208
+LLM optimizer,Gray box,1,7,26,26,7,7,2394,mol_2395,2.962285011
+LLM optimizer,Gray box,1,7,27,27,7,7,6207,mol_6208,3.499006948
+LLM optimizer,Gray box,1,7,28,28,7,7,6594,mol_6595,0.691579773
+LLM optimizer,Gray box,1,8,29,29,8,8,1067,mol_1068,1.129302519
+LLM optimizer,Gray box,1,8,30,30,8,8,4129,mol_4130,3.137283687
+LLM optimizer,Gray box,1,8,31,31,8,8,496,mol_497,1.853541568
+LLM optimizer,Gray box,1,8,32,32,8,8,229,mol_230,1.795716486
+LLM optimizer,Gray box,1,9,33,33,9,9,4508,mol_4509,2.10770354
+LLM optimizer,Gray box,1,9,34,34,9,9,2354,mol_2355,0.598752524
+LLM optimizer,Gray box,1,9,35,35,9,9,2776,mol_2777,0.785671693
+LLM optimizer,Gray box,1,9,36,36,9,9,1380,mol_1381,2.637223766
+LLM optimizer,Gray box,1,10,37,37,10,10,5145,mol_5146,1.563625803
+LLM optimizer,Gray box,1,10,38,38,10,10,2931,mol_2932,3.291896396
+LLM optimizer,Gray box,1,10,39,39,10,10,4325,mol_4326,0.990479041
+LLM optimizer,Gray box,1,10,40,40,10,10,2804,mol_2805,1.978811674
+LLM optimizer,Gray box,1,11,41,41,11,11,1383,mol_1384,1.385262503
+LLM optimizer,Gray box,1,11,42,42,11,11,7658,mol_7659,3.741993478
+LLM optimizer,Gray box,1,11,43,43,11,11,3279,mol_3280,0.892903232
+LLM optimizer,Gray box,1,11,44,44,11,11,8330,mol_8331,1.016677385
+LLM optimizer,Gray box,1,12,45,45,12,12,7659,mol_7660,2.671703109
+LLM optimizer,Gray box,1,12,46,46,12,12,2393,mol_2394,2.811226177
+LLM optimizer,Gray box,1,12,47,47,12,12,2803,mol_2804,0.640700783
+LLM optimizer,Gray box,1,12,48,48,12,12,615,mol_616,4.621623993
+LLM optimizer,Gray box,1,13,49,49,13,13,613,mol_614,3.670167986
+LLM optimizer,Gray box,1,13,50,50,13,13,4459,mol_4460,2.560662425
+LLM optimizer,Gray box,1,13,51,51,13,13,4302,mol_4303,0.790731224
+LLM optimizer,Gray box,1,13,52,52,13,13,1406,mol_1407,2.898556622
+LLM optimizer,Gray box,1,14,53,53,14,14,614,mol_615,2.545980601
+LLM optimizer,Gray box,1,14,54,54,14,14,7439,mol_7440,2.376224823
+LLM optimizer,Gray box,1,14,55,55,14,14,1384,mol_1385,1.281082125
+LLM optimizer,Gray box,1,14,56,56,14,14,2251,mol_2252,3.694694151
+LLM optimizer,Gray box,1,15,57,57,15,15,7854,mol_7855,2.858738404
+LLM optimizer,Gray box,1,15,58,58,15,15,4171,mol_4172,2.399994591
+LLM optimizer,Gray box,1,15,59,59,15,15,7660,mol_7661,2.821555312
+LLM optimizer,Gray box,1,15,60,60,15,15,6255,mol_6256,2.486059784
+LLM optimizer,Gray box,1,16,61,61,16,16,4460,mol_4461,0.668443621
+LLM optimizer,Gray box,1,16,62,62,16,16,1381,mol_1382,3.131807406
+LLM optimizer,Gray box,1,16,63,63,16,16,3566,mol_3567,3.541068868
+LLM optimizer,Gray box,1,16,64,64,16,16,7549,mol_7550,2.437874829
+LLM optimizer,Gray box,1,19,65,65,17,17,6251,mol_6252,1.101828768
+LLM optimizer,Gray box,1,19,66,66,17,17,2053,mol_2054,0.815159947
+LLM optimizer,Gray box,1,19,67,67,17,17,1382,mol_1383,0.430813083
+LLM optimizer,Gray box,1,19,68,68,17,17,2539,mol_2540,1.213321782
+LLM optimizer,Gray box,1,20,69,69,18,18,7657,mol_7658,2.597642543
+LLM optimizer,Gray box,1,20,70,70,18,18,6302,mol_6303,3.092758257
+LLM optimizer,Gray box,1,20,71,71,18,18,1385,mol_1386,0.706992039
+LLM optimizer,Gray box,1,20,72,72,18,18,1629,mol_1630,0.178321568
+LLM optimizer,Gray box,1,22,73,73,19,19,6102,mol_6103,1.413738034
+LLM optimizer,Gray box,1,22,74,74,19,19,4391,mol_4392,1.922848116
+LLM optimizer,Gray box,1,22,75,75,19,19,4777,mol_4778,3.096402326
+LLM optimizer,Gray box,1,22,76,76,19,19,4457,mol_4458,0.545900549
+LLM optimizer,Gray box,1,25,77,77,20,20,7441,mol_7442,3.535623866
+LLM optimizer,Gray box,1,25,78,78,20,20,4458,mol_4459,1.217863533
+LLM optimizer,Gray box,1,25,79,79,20,20,4461,mol_4462,0.546556005
+LLM optimizer,Gray box,1,25,80,80,20,20,526,mol_527,2.761731108
+LLM optimizer,Gray box,1,27,81,81,21,21,4393,mol_4394,0.610682561
+LLM optimizer,Gray box,1,27,82,82,21,21,4394,mol_4395,7.062075082
+LLM optimizer,Gray box,1,27,83,83,21,21,3276,mol_3277,0.800357707
+LLM optimizer,Gray box,1,27,84,84,21,21,5147,mol_5148,1.581203222
+LLM optimizer,Gray box,1,28,85,85,22,22,3385,mol_3386,0.207056884
+LLM optimizer,Gray box,1,28,86,86,22,22,7440,mol_7441,1.073596677
+LLM optimizer,Gray box,1,28,87,87,22,22,6621,mol_6622,1.33947647
+LLM optimizer,Gray box,1,28,88,88,22,22,7127,mol_7128,0.183826165
+LLM optimizer,Gray box,1,30,89,89,23,23,26,mol_27,0.742710956
+LLM optimizer,Gray box,1,30,90,90,23,23,458,mol_459,3.640084183
+LLM optimizer,Gray box,1,30,91,91,23,23,4721,mol_4722,4.563313718
+LLM optimizer,Gray box,1,30,92,92,23,23,2315,mol_2316,4.986617287
+LLM optimizer,Gray box,1,31,93,93,24,24,1709,mol_1710,4.722972293
+LLM optimizer,Gray box,1,31,94,94,24,24,2316,mol_2317,5.07733834
+LLM optimizer,Gray box,1,31,95,95,24,24,2314,mol_2315,5.052812441
+LLM optimizer,Gray box,1,31,96,96,24,24,73,mol_74,0.37055611
+LLM optimizer,Gray box,1,32,97,97,25,25,199,mol_200,4.063628859
+LLM optimizer,Gray box,1,32,98,98,25,25,4434,mol_4435,3.774280906
+LLM optimizer,Gray box,1,32,99,99,25,25,612,mol_613,3.762472474
+LLM optimizer,Gray box,1,32,100,100,25,25,2405,mol_2406,0.634409971
+LLM optimizer,Black box,2,1,1,1,1,1,8149,mol_8150,0.245465494
+LLM optimizer,Black box,2,1,2,2,1,1,410,mol_411,0.178933034
+LLM optimizer,Black box,2,1,3,3,1,1,269,mol_270,0.160478686
+LLM optimizer,Black box,2,1,4,4,1,1,5154,mol_5155,0.129211905
+LLM optimizer,Black box,2,2,5,5,2,2,8044,mol_8045,0.088944412
+LLM optimizer,Black box,2,2,6,6,2,2,7191,mol_7192,0.168759962
+LLM optimizer,Black box,2,2,7,7,2,2,7190,mol_7191,0.173848764
+LLM optimizer,Black box,2,2,8,8,2,2,8146,mol_8147,0.410269023
+LLM optimizer,Black box,2,3,9,9,3,3,8147,mol_8148,0.429038071
+LLM optimizer,Black box,2,3,10,10,3,3,3706,mol_3707,0.336976026
+LLM optimizer,Black box,2,3,11,11,3,3,408,mol_409,0.167813065
+LLM optimizer,Black box,2,3,12,12,3,3,1573,mol_1574,0.252555254
+LLM optimizer,Black box,2,4,13,13,4,4,8148,mol_8149,0.944022246
+LLM optimizer,Black box,2,4,14,14,4,4,1046,mol_1047,0.642925419
+LLM optimizer,Black box,2,4,15,15,4,4,4440,mol_4441,5.774533887
+LLM optimizer,Black box,2,4,16,16,4,4,3283,mol_3284,0.550691688
+LLM optimizer,Black box,2,5,17,17,5,5,2809,mol_2810,0.311075807
+LLM optimizer,Black box,2,5,18,18,5,5,2305,mol_2306,0.726503342
+LLM optimizer,Black box,2,5,19,19,5,5,3057,mol_3058,4.371480275
+LLM optimizer,Black box,2,5,20,20,5,5,4439,mol_4440,5.731860437
+LLM optimizer,Black box,2,6,21,21,6,6,3449,mol_3450,0.61451374
+LLM optimizer,Black box,2,6,22,22,6,6,1705,mol_1706,5.67513911
+LLM optimizer,Black box,2,6,23,23,6,6,2628,mol_2629,4.627384583
+LLM optimizer,Black box,2,6,24,24,6,6,3058,mol_3059,4.095071353
+LLM optimizer,Black box,2,7,25,25,7,7,7449,mol_7450,5.843978559
+LLM optimizer,Black box,2,7,26,26,7,7,3027,mol_3028,2.819079106
+LLM optimizer,Black box,2,7,27,27,7,7,5130,mol_5131,3.342658609
+LLM optimizer,Black box,2,7,28,28,7,7,1974,mol_1975,5.310378413
+LLM optimizer,Black box,2,8,29,29,8,8,1975,mol_1976,5.798188197
+LLM optimizer,Black box,2,8,30,30,8,8,1262,mol_1263,5.721161838
+LLM optimizer,Black box,2,8,31,31,8,8,1263,mol_1264,5.440157621
+LLM optimizer,Black box,2,8,32,32,8,8,3028,mol_3029,2.781668216
+LLM optimizer,Black box,2,9,33,33,9,9,5705,mol_5706,0.232188753
+LLM optimizer,Black box,2,9,34,34,9,9,1684,mol_1685,4.303227854
+LLM optimizer,Black box,2,9,35,35,9,9,2682,mol_2683,0.850288397
+LLM optimizer,Black box,2,9,36,36,9,9,2857,mol_2858,1.277953083
+LLM optimizer,Black box,2,10,37,37,10,10,6628,mol_6629,2.194809629
+LLM optimizer,Black box,2,10,38,38,10,10,2629,mol_2630,0.269387306
+LLM optimizer,Black box,2,10,39,39,10,10,1296,mol_1297,2.764201472
+LLM optimizer,Black box,2,10,40,40,10,10,44,mol_45,1.796472553
+LLM optimizer,Black box,2,11,41,41,11,11,8440,mol_8441,5.164366391
+LLM optimizer,Black box,2,11,42,42,11,11,8439,mol_8440,2.524441206
+LLM optimizer,Black box,2,11,43,43,11,11,1297,mol_1298,2.833958633
+LLM optimizer,Black box,2,11,44,44,11,11,1299,mol_1300,2.622634627
+LLM optimizer,Black box,2,12,45,45,12,12,1469,mol_1470,4.390743503
+LLM optimizer,Black box,2,12,46,46,12,12,1471,mol_1472,3.212711394
+LLM optimizer,Black box,2,12,47,47,12,12,54,mol_55,3.655967564
+LLM optimizer,Black box,2,12,48,48,12,12,1340,mol_1341,3.633435756
+LLM optimizer,Black box,2,13,49,49,13,13,594,mol_595,4.755311719
+LLM optimizer,Black box,2,13,50,50,13,13,1470,mol_1471,2.380553187
+LLM optimizer,Black box,2,13,51,51,13,13,4222,mol_4223,1.978769044
+LLM optimizer,Black box,2,13,52,52,13,13,3953,mol_3954,4.674407058
+LLM optimizer,Black box,2,14,53,53,14,14,7313,mol_7314,1.297829702
+LLM optimizer,Black box,2,14,54,54,14,14,1472,mol_1473,3.574875616
+LLM optimizer,Black box,2,14,55,55,14,14,1343,mol_1344,3.041686654
+LLM optimizer,Black box,2,14,56,56,14,14,5602,mol_5603,3.381858483
+LLM optimizer,Black box,2,15,57,57,15,15,7975,mol_7976,2.81386787
+LLM optimizer,Black box,2,15,58,58,15,15,7974,mol_7975,0.257490183
+LLM optimizer,Black box,2,15,59,59,15,15,595,mol_596,4.773694742
+LLM optimizer,Black box,2,15,60,60,15,15,1468,mol_1469,4.879607059
+LLM optimizer,Black box,2,16,61,61,16,16,1466,mol_1467,3.838930566
+LLM optimizer,Black box,2,16,62,62,16,16,1467,mol_1468,4.714791786
+LLM optimizer,Black box,2,16,63,63,16,16,5825,mol_5826,1.550204298
+LLM optimizer,Black box,2,16,64,64,16,16,2730,mol_2731,4.487328454
+LLM optimizer,Black box,2,17,65,65,17,17,1465,mol_1466,4.009021803
+LLM optimizer,Black box,2,17,66,66,17,17,617,mol_618,5.147091791
+LLM optimizer,Black box,2,17,67,67,17,17,901,mol_902,3.530584629
+LLM optimizer,Black box,2,17,68,68,17,17,3226,mol_3227,3.182995178
+LLM optimizer,Black box,2,19,69,69,18,18,4628,mol_4629,2.805707452
+LLM optimizer,Black box,2,19,70,70,18,18,2731,mol_2732,4.143843996
+LLM optimizer,Black box,2,19,71,71,18,18,3879,mol_3880,5.689754082
+LLM optimizer,Black box,2,19,72,72,18,18,3435,mol_3436,5.136051011
+LLM optimizer,Black box,2,20,73,73,19,19,3880,mol_3881,3.364154774
+LLM optimizer,Black box,2,20,74,74,19,19,3436,mol_3437,4.134103772
+LLM optimizer,Black box,2,20,75,75,19,19,3881,mol_3882,1.634428969
+LLM optimizer,Black box,2,20,76,76,19,19,3680,mol_3681,2.286385036
+LLM optimizer,Black box,2,21,77,77,20,20,3877,mol_3878,0.695816464
+LLM optimizer,Black box,2,21,78,78,20,20,3878,mol_3879,4.242783296
+LLM optimizer,Black box,2,21,79,79,20,20,5879,mol_5880,4.031952043
+LLM optimizer,Black box,2,21,80,80,20,20,5880,mol_5881,4.600416124
+LLM optimizer,Black box,2,22,81,81,21,21,1341,mol_1342,3.5805983
+LLM optimizer,Black box,2,22,82,82,21,21,6730,mol_6731,2.187815986
+LLM optimizer,Black box,2,22,83,83,21,21,5881,mol_5882,4.52933461
+LLM optimizer,Black box,2,22,84,84,21,21,1267,mol_1268,1.544492153
+LLM optimizer,Black box,2,23,85,85,22,22,5882,mol_5883,4.493297883
+LLM optimizer,Black box,2,23,86,86,22,22,3430,mol_3431,7.164352778
+LLM optimizer,Black box,2,23,87,87,22,22,3431,mol_3432,6.889666972
+LLM optimizer,Black box,2,23,88,88,22,22,2692,mol_2693,2.916067932
+LLM optimizer,Black box,2,24,89,89,23,23,3429,mol_3430,8.07027666
+LLM optimizer,Black box,2,24,90,90,23,23,3434,mol_3435,4.388385857
+LLM optimizer,Black box,2,24,91,91,23,23,3437,mol_3438,2.447471152
+LLM optimizer,Black box,2,24,92,92,23,23,3438,mol_3439,2.325021386
+LLM optimizer,Black box,2,25,93,93,24,24,3432,mol_3433,3.888720981
+LLM optimizer,Black box,2,25,94,94,24,24,3433,mol_3434,4.345858541
+LLM optimizer,Black box,2,25,95,95,24,24,3484,mol_3485,4.222238275
+LLM optimizer,Black box,2,25,96,96,24,24,1278,mol_1279,1.011856789
+LLM optimizer,Black box,2,26,97,97,25,25,3441,mol_3442,4.848668167
+LLM optimizer,Black box,2,26,98,98,25,25,1480,mol_1481,2.853031813
+LLM optimizer,Black box,2,26,99,99,25,25,7305,mol_7306,3.004119097
+LLM optimizer,Black box,2,26,100,100,25,25,4311,mol_4312,3.905472624
+LLM optimizer,Gray box,2,1,1,1,1,1,2809,mol_2810,0.311075807
+LLM optimizer,Gray box,2,1,2,2,1,1,2305,mol_2306,0.726503342
+LLM optimizer,Gray box,2,1,3,3,1,1,2001,mol_2002,0.496709412
+LLM optimizer,Gray box,2,1,4,4,1,1,1057,mol_1058,0.092877801
+LLM optimizer,Gray box,2,2,5,5,2,2,2982,mol_2983,0.038851654
+LLM optimizer,Gray box,2,2,6,6,2,2,6593,mol_6594,0.055259425
+LLM optimizer,Gray box,2,2,7,7,2,2,588,mol_589,0.427476394
+LLM optimizer,Gray box,2,2,8,8,2,2,291,mol_292,5.06022614
+LLM optimizer,Gray box,2,3,9,9,3,3,292,mol_293,4.970321119
+LLM optimizer,Gray box,2,3,10,10,3,3,509,mol_510,3.407156457
+LLM optimizer,Gray box,2,3,11,11,3,3,613,mol_614,3.670167986
+LLM optimizer,Gray box,2,3,12,12,3,3,3212,mol_3213,6.898473955
+LLM optimizer,Gray box,2,4,13,13,4,4,3562,mol_3563,6.07235814
+LLM optimizer,Gray box,2,4,14,14,4,4,3563,mol_3564,6.136110899
+LLM optimizer,Gray box,2,4,15,15,4,4,4161,mol_4162,6.296414437
+LLM optimizer,Gray box,2,4,16,16,4,4,3210,mol_3211,5.401715948
+LLM optimizer,Gray box,2,5,17,17,5,5,4308,mol_4309,5.10348349
+LLM optimizer,Gray box,2,5,18,18,5,5,2252,mol_2253,1.548147316
+LLM optimizer,Gray box,2,5,19,19,5,5,4091,mol_4092,3.992241612
+LLM optimizer,Gray box,2,5,20,20,5,5,926,mol_927,2.35083581
+LLM optimizer,Gray box,2,6,21,21,6,6,3211,mol_3212,3.698896258
+LLM optimizer,Gray box,2,6,22,22,6,6,2970,mol_2971,5.471135283
+LLM optimizer,Gray box,2,6,23,23,6,6,1097,mol_1098,3.247716117
+LLM optimizer,Gray box,2,6,24,24,6,6,3656,mol_3657,9.318190936
+LLM optimizer,Gray box,2,7,25,25,7,7,930,mol_931,0.953649429
+LLM optimizer,Gray box,2,7,26,26,7,7,932,mol_933,1.095202346
+LLM optimizer,Gray box,2,7,27,27,7,7,3668,mol_3669,8.0155629
+LLM optimizer,Gray box,2,7,28,28,7,7,4626,mol_4627,0.469267248
+LLM optimizer,Gray box,2,8,29,29,8,8,4355,mol_4356,6.88057051
+LLM optimizer,Gray box,2,8,30,30,8,8,6505,mol_6506,8.461119419
+LLM optimizer,Gray box,2,8,31,31,8,8,6698,mol_6699,5.639245376
+LLM optimizer,Gray box,2,8,32,32,8,8,7759,mol_7760,7.55975566
+LLM optimizer,Gray box,2,9,33,33,9,9,779,mol_780,5.474038504
+LLM optimizer,Gray box,2,9,34,34,9,9,6504,mol_6505,8.134981483
+LLM optimizer,Gray box,2,9,35,35,9,9,4034,mol_4035,1.731714114
+LLM optimizer,Gray box,2,9,36,36,9,9,5920,mol_5921,3.629392963
+LLM optimizer,Gray box,2,10,37,37,10,10,8469,mol_8470,8.22709557
+LLM optimizer,Gray box,2,10,38,38,10,10,4356,mol_4357,6.991930323
+LLM optimizer,Gray box,2,10,39,39,10,10,6412,mol_6413,6.69728889
+LLM optimizer,Gray box,2,10,40,40,10,10,6413,mol_6414,4.989879179
+LLM optimizer,Gray box,2,11,41,41,11,11,5058,mol_5059,6.323970908
+LLM optimizer,Gray box,2,11,42,42,11,11,8509,mol_8510,0.971766744
+LLM optimizer,Gray box,2,11,43,43,11,11,1580,mol_1581,0.832177537
+LLM optimizer,Gray box,2,11,44,44,11,11,2504,mol_2505,0.603118136
+LLM optimizer,Gray box,2,12,45,45,12,12,8230,mol_8231,0.883798996
+LLM optimizer,Gray box,2,12,46,46,12,12,6522,mol_6523,1.37030808
+LLM optimizer,Gray box,2,12,47,47,12,12,4779,mol_4780,0.351160901
+LLM optimizer,Gray box,2,12,48,48,12,12,8105,mol_8106,7.480881288
+LLM optimizer,Gray box,2,13,49,49,13,13,4423,mol_4424,2.716369949
+LLM optimizer,Gray box,2,13,50,50,13,13,4230,mol_4231,8.658307808
+LLM optimizer,Gray box,2,13,51,51,13,13,5918,mol_5919,1.585728078
+LLM optimizer,Gray box,2,13,52,52,13,13,3561,mol_3562,3.773809312
+LLM optimizer,Gray box,2,14,53,53,14,14,4574,mol_4575,6.429917869
+LLM optimizer,Gray box,2,14,54,54,14,14,763,mol_764,4.517233783
+LLM optimizer,Gray box,2,14,55,55,14,14,5917,mol_5918,3.02700741
+LLM optimizer,Gray box,2,14,56,56,14,14,1193,mol_1194,3.934505571
+LLM optimizer,Gray box,2,15,57,57,15,15,4226,mol_4227,1.424429066
+LLM optimizer,Gray box,2,15,58,58,15,15,4225,mol_4226,1.141177932
+LLM optimizer,Gray box,2,15,59,59,15,15,7318,mol_7319,7.641409293
+LLM optimizer,Gray box,2,15,60,60,15,15,5290,mol_5291,1.917124088
+LLM optimizer,Gray box,2,16,61,61,16,16,7319,mol_7320,7.675664732
+LLM optimizer,Gray box,2,16,62,62,16,16,4229,mol_4230,7.006144414
+LLM optimizer,Gray box,2,16,63,63,16,16,4630,mol_4631,9.15848981
+LLM optimizer,Gray box,2,16,64,64,16,16,7760,mol_7761,8.04008282
+LLM optimizer,Gray box,2,17,65,65,17,17,4765,mol_4766,4.424036823
+LLM optimizer,Gray box,2,17,66,66,17,17,4764,mol_4765,5.806042033
+LLM optimizer,Gray box,2,17,67,67,17,17,7326,mol_7327,3.776523603
+LLM optimizer,Gray box,2,17,68,68,17,17,3130,mol_3131,5.921898583
+LLM optimizer,Gray box,2,18,69,69,18,18,594,mol_595,4.755311719
+LLM optimizer,Gray box,2,18,70,70,18,18,1469,mol_1470,4.390743503
+LLM optimizer,Gray box,2,18,71,71,18,18,7758,mol_7759,1.892360551
+LLM optimizer,Gray box,2,18,72,72,18,18,1815,mol_1816,6.542166532
+LLM optimizer,Gray box,2,19,73,73,19,19,7763,mol_7764,7.338124039
+LLM optimizer,Gray box,2,19,74,74,19,19,1406,mol_1407,2.898556622
+LLM optimizer,Gray box,2,19,75,75,19,19,5025,mol_5026,1.678597944
+LLM optimizer,Gray box,2,19,76,76,19,19,4314,mol_4315,6.227541071
+LLM optimizer,Gray box,2,20,77,77,20,20,1251,mol_1252,4.950477057
+LLM optimizer,Gray box,2,20,78,78,20,20,8412,mol_8413,0.253501995
+LLM optimizer,Gray box,2,20,79,79,20,20,6503,mol_6504,0.286895716
+LLM optimizer,Gray box,2,20,80,80,20,20,4629,mol_4630,6.406674694
+LLM optimizer,Gray box,2,21,81,81,21,21,7761,mol_7762,0.389145239
+LLM optimizer,Gray box,2,21,82,82,21,21,919,mol_920,4.985885872
+LLM optimizer,Gray box,2,21,83,83,21,21,2806,mol_2807,5.283462175
+LLM optimizer,Gray box,2,21,84,84,21,21,4311,mol_4312,3.905472624
+LLM optimizer,Gray box,2,23,85,85,22,22,3919,mol_3920,2.699044424
+LLM optimizer,Gray box,2,23,86,86,22,22,3655,mol_3656,4.19226013
+LLM optimizer,Gray box,2,23,87,87,22,22,2622,mol_2623,5.279211097
+LLM optimizer,Gray box,2,23,88,88,22,22,7466,mol_7467,3.896580298
+LLM optimizer,Gray box,2,24,89,89,23,23,4763,mol_4764,2.338386401
+LLM optimizer,Gray box,2,24,90,90,23,23,379,mol_380,0.970740097
+LLM optimizer,Gray box,2,24,91,91,23,23,4631,mol_4632,4.409087586
+LLM optimizer,Gray box,2,24,92,92,23,23,1549,mol_1550,1.746751814
+LLM optimizer,Gray box,2,25,93,93,24,24,2528,mol_2529,9.05827442
+LLM optimizer,Gray box,2,25,94,94,24,24,2778,mol_2779,5.532463716
+LLM optimizer,Gray box,2,25,95,95,24,24,3945,mol_3946,6.535557759
+LLM optimizer,Gray box,2,25,96,96,24,24,3523,mol_3524,0.552690392
+LLM optimizer,Gray box,2,26,97,97,25,25,5334,mol_5335,4.144633058
+LLM optimizer,Gray box,2,26,98,98,25,25,6049,mol_6050,0.95324244
+LLM optimizer,Gray box,2,26,99,99,25,25,2156,mol_2157,3.457977318
+LLM optimizer,Gray box,2,26,100,100,25,25,6239,mol_6240,6.661858331
+LLM optimizer,Black box,3,1,1,1,1,1,8149,mol_8150,0.245465494
+LLM optimizer,Black box,3,1,2,2,1,1,410,mol_411,0.178933034
+LLM optimizer,Black box,3,1,3,3,1,1,269,mol_270,0.160478686
+LLM optimizer,Black box,3,1,4,4,1,1,4233,mol_4234,0.140292195
+LLM optimizer,Black box,3,2,5,5,2,2,6044,mol_6045,0.323013669
+LLM optimizer,Black box,3,2,6,6,2,2,7191,mol_7192,0.168759962
+LLM optimizer,Black box,3,2,7,7,2,2,8145,mol_8146,0.106212415
+LLM optimizer,Black box,3,2,8,8,2,2,5154,mol_5155,0.129211905
+LLM optimizer,Black box,3,3,9,9,3,3,1643,mol_1644,0.209116375
+LLM optimizer,Black box,3,3,10,10,3,3,4474,mol_4475,0.190589788
+LLM optimizer,Black box,3,3,11,11,3,3,1504,mol_1505,0.184837352
+LLM optimizer,Black box,3,3,12,12,3,3,8150,mol_8151,0.149159325
+LLM optimizer,Black box,3,4,13,13,4,4,6043,mol_6044,0.318383762
+LLM optimizer,Black box,3,4,14,14,4,4,6045,mol_6046,0.284775878
+LLM optimizer,Black box,3,4,15,15,4,4,6047,mol_6048,0.299769726
+LLM optimizer,Black box,3,4,16,16,4,4,1644,mol_1645,0.183413482
+LLM optimizer,Black box,3,5,17,17,5,5,6046,mol_6047,0.305489627
+LLM optimizer,Black box,3,5,18,18,5,5,1645,mol_1646,0.224792509
+LLM optimizer,Black box,3,5,19,19,5,5,1642,mol_1643,0.211185733
+LLM optimizer,Black box,3,5,20,20,5,5,3874,mol_3875,0.187055878
+LLM optimizer,Black box,3,6,21,21,6,6,6042,mol_6043,2.100638973
+LLM optimizer,Black box,3,6,22,22,6,6,7766,mol_7767,3.751009724
+LLM optimizer,Black box,3,6,23,23,6,6,7765,mol_7766,0.801677301
+LLM optimizer,Black box,3,6,24,24,6,6,343,mol_344,1.201461234
+LLM optimizer,Black box,3,7,25,25,7,7,2287,mol_2288,1.65739172
+LLM optimizer,Black box,3,7,26,26,7,7,661,mol_662,2.474544276
+LLM optimizer,Black box,3,7,27,27,7,7,2286,mol_2287,1.948558496
+LLM optimizer,Black box,3,7,28,28,7,7,3017,mol_3018,0.86522756
+LLM optimizer,Black box,3,8,29,29,8,8,2809,mol_2810,0.311075807
+LLM optimizer,Black box,3,8,30,30,8,8,2305,mol_2306,0.726503342
+LLM optimizer,Black box,3,8,31,31,8,8,1057,mol_1058,0.092877801
+LLM optimizer,Black box,3,8,32,32,8,8,3304,mol_3305,0.17700913
+LLM optimizer,Black box,3,9,33,33,9,9,6620,mol_6621,0.492928046
+LLM optimizer,Black box,3,9,34,34,9,9,6606,mol_6607,4.333814503
+LLM optimizer,Black box,3,9,35,35,9,9,6607,mol_6608,5.714893172
+LLM optimizer,Black box,3,9,36,36,9,9,6608,mol_6609,1.626179486
+LLM optimizer,Black box,3,10,37,37,10,10,1374,mol_1375,0.685679688
+LLM optimizer,Black box,3,10,38,38,10,10,3550,mol_3551,0.477125127
+LLM optimizer,Black box,3,10,39,39,10,10,8501,mol_8502,0.526959459
+LLM optimizer,Black box,3,10,40,40,10,10,513,mol_514,0.905738145
+LLM optimizer,Black box,3,11,41,41,11,11,6605,mol_6606,1.658140648
+LLM optimizer,Black box,3,11,42,42,11,11,7762,mol_7763,0.324842898
+LLM optimizer,Black box,3,11,43,43,11,11,7770,mol_7771,2.339498635
+LLM optimizer,Black box,3,11,44,44,11,11,6040,mol_6041,0.05681792
+LLM optimizer,Black box,3,12,45,45,12,12,8421,mol_8422,1.883499849
+LLM optimizer,Black box,3,12,46,46,12,12,8420,mol_8421,2.263490531
+LLM optimizer,Black box,3,12,47,47,12,12,3766,mol_3767,9.167376152
+LLM optimizer,Black box,3,12,48,48,12,12,8422,mol_8423,1.847327883
+LLM optimizer,Black box,3,13,49,49,13,13,322,mol_323,2.382638463
+LLM optimizer,Black box,3,13,50,50,13,13,520,mol_521,1.044722822
+LLM optimizer,Black box,3,13,51,51,13,13,8419,mol_8420,1.7322288
+LLM optimizer,Black box,3,13,52,52,13,13,324,mol_325,1.12812907
+LLM optimizer,Black box,3,14,53,53,14,14,7200,mol_7201,1.683539835
+LLM optimizer,Black box,3,14,54,54,14,14,7199,mol_7200,1.58463455
+LLM optimizer,Black box,3,14,55,55,14,14,7206,mol_7207,1.749556558
+LLM optimizer,Black box,3,14,56,56,14,14,7065,mol_7066,2.122687366
+LLM optimizer,Black box,3,15,57,57,15,15,1653,mol_1654,4.684479252
+LLM optimizer,Black box,3,15,58,58,15,15,2621,mol_2622,0.063349666
+LLM optimizer,Black box,3,15,59,59,15,15,512,mol_513,0.95027666
+LLM optimizer,Black box,3,15,60,60,15,15,4508,mol_4509,2.10770354
+LLM optimizer,Black box,3,16,61,61,16,16,2607,mol_2608,0.263251496
+LLM optimizer,Black box,3,16,62,62,16,16,2606,mol_2607,1.339655431
+LLM optimizer,Black box,3,16,63,63,16,16,2952,mol_2953,2.233704957
+LLM optimizer,Black box,3,16,64,64,16,16,1121,mol_1122,0.40522117
+LLM optimizer,Black box,3,17,65,65,17,17,1361,mol_1362,1.881649454
+LLM optimizer,Black box,3,17,66,66,17,17,1362,mol_1363,3.411295516
+LLM optimizer,Black box,3,17,67,67,17,17,7768,mol_7769,2.460062159
+LLM optimizer,Black box,3,17,68,68,17,17,7787,mol_7788,0.864734277
+LLM optimizer,Black box,3,18,69,69,18,18,1371,mol_1372,0.409037053
+LLM optimizer,Black box,3,18,70,70,18,18,2400,mol_2401,0.236368323
+LLM optimizer,Black box,3,18,71,71,18,18,1200,mol_1201,1.564818154
+LLM optimizer,Black box,3,18,72,72,18,18,6593,mol_6594,0.055259425
+LLM optimizer,Black box,3,19,73,73,19,19,2620,mol_2621,3.725096846
+LLM optimizer,Black box,3,19,74,74,19,19,7763,mol_7764,7.338124039
+LLM optimizer,Black box,3,19,75,75,19,19,6621,mol_6622,1.33947647
+LLM optimizer,Black box,3,19,76,76,19,19,6609,mol_6610,1.382626483
+LLM optimizer,Black box,3,20,77,77,20,20,7764,mol_7765,2.936752115
+LLM optimizer,Black box,3,20,78,78,20,20,6604,mol_6605,0.871470288
+LLM optimizer,Black box,3,20,79,79,20,20,1654,mol_1655,1.585662727
+LLM optimizer,Black box,3,20,80,80,20,20,7767,mol_7768,1.207346097
+LLM optimizer,Black box,3,21,81,81,21,21,7769,mol_7770,1.021281095
+LLM optimizer,Black box,3,21,82,82,21,21,6610,mol_6611,1.706763926
+LLM optimizer,Black box,3,21,83,83,21,21,3765,mol_3766,0.685976172
+LLM optimizer,Black box,3,21,84,84,21,21,1652,mol_1653,0.776201953
+LLM optimizer,Black box,3,22,85,85,22,22,1763,mol_1764,3.97457677
+LLM optimizer,Black box,3,22,86,86,22,22,2605,mol_2606,0.309206251
+LLM optimizer,Black box,3,22,87,87,22,22,7757,mol_7758,2.065693743
+LLM optimizer,Black box,3,22,88,88,22,22,7761,mol_7762,0.389145239
+LLM optimizer,Black box,3,23,89,89,23,23,7581,mol_7582,0.728439454
+LLM optimizer,Black box,3,23,90,90,23,23,5742,mol_5743,0.400206075
+LLM optimizer,Black box,3,23,91,91,23,23,3963,mol_3964,0.602154217
+LLM optimizer,Black box,3,23,92,92,23,23,1312,mol_1313,2.997034417
+LLM optimizer,Black box,3,24,93,93,24,24,1764,mol_1765,3.848224837
+LLM optimizer,Black box,3,24,94,94,24,24,886,mol_887,1.658828577
+LLM optimizer,Black box,3,24,95,95,24,24,3072,mol_3073,2.566796947
+LLM optimizer,Black box,3,24,96,96,24,24,4085,mol_4086,2.172131749
+LLM optimizer,Black box,3,25,97,97,25,25,2766,mol_2767,4.360229297
+LLM optimizer,Black box,3,25,98,98,25,25,1375,mol_1376,0.466925348
+LLM optimizer,Black box,3,25,99,99,25,25,1757,mol_1758,0.513566712
+LLM optimizer,Black box,3,25,100,100,25,25,7047,mol_7048,3.5531947
+LLM optimizer,Gray box,4,1,1,1,1,1,2982,mol_2983,0.038851654
+LLM optimizer,Gray box,4,1,2,2,1,1,588,mol_589,0.427476394
+LLM optimizer,Gray box,4,1,3,3,1,1,75,mol_76,1.294597883
+LLM optimizer,Gray box,4,1,4,4,1,1,2809,mol_2810,0.311075807
+LLM optimizer,Gray box,4,2,5,5,2,2,1067,mol_1068,1.129302519
+LLM optimizer,Gray box,4,2,6,6,2,2,913,mol_914,1.002418535
+LLM optimizer,Gray box,4,2,7,7,2,2,2153,mol_2154,0.110790443
+LLM optimizer,Gray box,4,2,8,8,2,2,2862,mol_2863,2.824951218
+LLM optimizer,Gray box,4,3,9,9,3,3,1013,mol_1014,2.848361106
+LLM optimizer,Gray box,4,3,10,10,3,3,2364,mol_2365,2.706068102
+LLM optimizer,Gray box,4,3,11,11,3,3,1653,mol_1654,4.684479252
+LLM optimizer,Gray box,4,3,12,12,3,3,1371,mol_1372,0.409037053
+LLM optimizer,Gray box,4,4,13,13,4,4,1014,mol_1015,1.88842461
+LLM optimizer,Gray box,4,4,14,14,4,4,6593,mol_6594,0.055259425
+LLM optimizer,Gray box,4,4,15,15,4,4,7607,mol_7608,1.269141019
+LLM optimizer,Gray box,4,4,16,16,4,4,417,mol_418,2.919069918
+LLM optimizer,Gray box,4,5,17,17,5,5,418,mol_419,2.215180208
+LLM optimizer,Gray box,4,5,18,18,5,5,2019,mol_2020,0.678891738
+LLM optimizer,Gray box,4,5,19,19,5,5,400,mol_401,0.140669212
+LLM optimizer,Gray box,4,5,20,20,5,5,1265,mol_1266,0.111318072
+LLM optimizer,Gray box,4,6,21,21,6,6,7402,mol_7403,1.354569883
+LLM optimizer,Gray box,4,6,22,22,6,6,5470,mol_5471,2.383936453
+LLM optimizer,Gray box,4,6,23,23,6,6,2776,mol_2777,0.785671693
+LLM optimizer,Gray box,4,6,24,24,6,6,645,mol_646,0.482177453
+LLM optimizer,Gray box,4,7,25,25,7,7,525,mol_526,2.986456352
+LLM optimizer,Gray box,4,7,26,26,7,7,4171,mol_4172,2.399994591
+LLM optimizer,Gray box,4,7,27,27,7,7,2394,mol_2395,2.962285011
+LLM optimizer,Gray box,4,7,28,28,7,7,4325,mol_4326,0.990479041
+LLM optimizer,Gray box,4,8,29,29,8,8,6621,mol_6622,1.33947647
+LLM optimizer,Gray box,4,8,30,30,8,8,2804,mol_2805,1.978811674
+LLM optimizer,Gray box,4,8,31,31,8,8,496,mol_497,1.853541568
+LLM optimizer,Gray box,4,8,32,32,8,8,4129,mol_4130,3.137283687
+LLM optimizer,Gray box,4,9,33,33,9,9,2931,mol_2932,3.291896396
+LLM optimizer,Gray box,4,9,34,34,9,9,229,mol_230,1.795716486
+LLM optimizer,Gray box,4,9,35,35,9,9,1383,mol_1384,1.385262503
+LLM optimizer,Gray box,4,9,36,36,9,9,6862,mol_6863,3.505576094
+LLM optimizer,Gray box,4,10,37,37,10,10,5147,mol_5148,1.581203222
+LLM optimizer,Gray box,4,10,38,38,10,10,5149,mol_5150,1.539193152
+LLM optimizer,Gray box,4,10,39,39,10,10,61,mol_62,3.080777074
+LLM optimizer,Gray box,4,10,40,40,10,10,3385,mol_3386,0.207056884
+LLM optimizer,Gray box,4,11,41,41,11,11,6863,mol_6864,0.205851607
+LLM optimizer,Gray box,4,11,42,42,11,11,62,mol_63,2.24793664
+LLM optimizer,Gray box,4,11,43,43,11,11,1380,mol_1381,2.637223766
+LLM optimizer,Gray box,4,11,44,44,11,11,2053,mol_2054,0.815159947
+LLM optimizer,Gray box,4,12,45,45,12,12,4931,mol_4932,1.118681492
+LLM optimizer,Gray box,4,12,46,46,12,12,1381,mol_1382,3.131807406
+LLM optimizer,Gray box,4,12,47,47,12,12,2803,mol_2804,0.640700783
+LLM optimizer,Gray box,4,12,48,48,12,12,2251,mol_2252,3.694694151
+LLM optimizer,Gray box,4,14,49,49,13,13,4302,mol_4303,0.790731224
+LLM optimizer,Gray box,4,14,50,50,13,13,1406,mol_1407,2.898556622
+LLM optimizer,Gray box,4,14,51,51,13,13,63,mol_64,3.153573811
+LLM optimizer,Gray box,4,14,52,52,13,13,4459,mol_4460,2.560662425
+LLM optimizer,Gray box,4,15,53,53,14,14,65,mol_66,3.325515832
+LLM optimizer,Gray box,4,15,54,54,14,14,60,mol_61,2.790880691
+LLM optimizer,Gray box,4,15,55,55,14,14,64,mol_65,1.780140056
+LLM optimizer,Gray box,4,15,56,56,14,14,3566,mol_3567,3.541068868
+LLM optimizer,Gray box,4,17,57,57,15,15,1651,mol_1652,0.580798973
+LLM optimizer,Gray box,4,17,58,58,15,15,1648,mol_1649,0.621842141
+LLM optimizer,Gray box,4,17,59,59,15,15,1382,mol_1383,0.430813083
+LLM optimizer,Gray box,4,17,60,60,15,15,1469,mol_1470,4.390743503
+LLM optimizer,Gray box,4,18,61,61,16,16,1471,mol_1472,3.212711394
+LLM optimizer,Gray box,4,18,62,62,16,16,594,mol_595,4.755311719
+LLM optimizer,Gray box,4,18,63,63,16,16,1468,mol_1469,4.879607059
+LLM optimizer,Gray box,4,18,64,64,16,16,1466,mol_1467,3.838930566
+LLM optimizer,Gray box,4,19,65,65,17,17,595,mol_596,4.773694742
+LLM optimizer,Gray box,4,19,66,66,17,17,1467,mol_1468,4.714791786
+LLM optimizer,Gray box,4,19,67,67,17,17,1465,mol_1466,4.009021803
+LLM optimizer,Gray box,4,19,68,68,17,17,1472,mol_1473,3.574875616
+LLM optimizer,Gray box,4,20,69,69,18,18,1470,mol_1471,2.380553187
+LLM optimizer,Gray box,4,20,70,70,18,18,617,mol_618,5.147091791
+LLM optimizer,Gray box,4,20,71,71,18,18,901,mol_902,3.530584629
+LLM optimizer,Gray box,4,20,72,72,18,18,2730,mol_2731,4.487328454
+LLM optimizer,Gray box,4,21,73,73,19,19,2973,mol_2974,2.757742623
+LLM optimizer,Gray box,4,21,74,74,19,19,1500,mol_1501,4.791814357
+LLM optimizer,Gray box,4,21,75,75,19,19,1657,mol_1658,0.210894484
+LLM optimizer,Gray box,4,21,76,76,19,19,1342,mol_1343,3.347057559
+LLM optimizer,Gray box,4,22,77,77,20,20,1499,mol_1500,4.647114667
+LLM optimizer,Gray box,4,22,78,78,20,20,5825,mol_5826,1.550204298
+LLM optimizer,Gray box,4,22,79,79,20,20,5826,mol_5827,3.25583771
+LLM optimizer,Gray box,4,22,80,80,20,20,7760,mol_7761,8.04008282
+LLM optimizer,Gray box,4,23,81,81,21,21,4630,mol_4631,9.15848981
+LLM optimizer,Gray box,4,23,82,82,21,21,6505,mol_6506,8.461119419
+LLM optimizer,Gray box,4,23,83,83,21,21,4355,mol_4356,6.88057051
+LLM optimizer,Gray box,4,23,84,84,21,21,932,mol_933,1.095202346
+LLM optimizer,Gray box,4,24,85,85,22,22,4356,mol_4357,6.991930323
+LLM optimizer,Gray box,4,24,86,86,22,22,3656,mol_3657,9.318190936
+LLM optimizer,Gray box,4,24,87,87,22,22,7759,mol_7760,7.55975566
+LLM optimizer,Gray box,4,24,88,88,22,22,4631,mol_4632,4.409087586
+LLM optimizer,Gray box,4,25,89,89,23,23,6506,mol_6507,3.655267747
+LLM optimizer,Gray box,4,25,90,90,23,23,8469,mol_8470,8.22709557
+LLM optimizer,Gray box,4,25,91,91,23,23,6504,mol_6505,8.134981483
+LLM optimizer,Gray box,4,25,92,92,23,23,7326,mol_7327,3.776523603
+LLM optimizer,Gray box,4,26,93,93,24,24,7763,mol_7764,7.338124039
+LLM optimizer,Gray box,4,26,94,94,24,24,919,mol_920,4.985885872
+LLM optimizer,Gray box,4,26,95,95,24,24,6922,mol_6923,1.103756449
+LLM optimizer,Gray box,4,26,96,96,24,24,779,mol_780,5.474038504
+LLM optimizer,Gray box,4,27,97,97,25,25,2528,mol_2529,9.05827442
+LLM optimizer,Gray box,4,27,98,98,25,25,3668,mol_3669,8.0155629
+LLM optimizer,Gray box,4,27,99,99,25,25,1474,mol_1475,2.193541274
+LLM optimizer,Gray box,4,27,100,100,25,25,3094,mol_3095,3.494204436

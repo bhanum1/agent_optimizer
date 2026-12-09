@@ -1,0 +1,24 @@
+model,mode,seed,budget,hit,first_hit_evaluation,first_hit_batch,first_hit_batch_end,evaluations_used_for_plot,source
+CheapestLunch,Black box,0,100,1,28,7,28,28,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-qd2ndcph
+CheapestLunch,Black box,1,100,1,21,6,24,24,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-l7ryp4k5
+CheapestLunch,Black box,2,100,1,77,20,80,80,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-3lq1hmsa
+CheapestLunch,Black box,3,100,1,51,13,52,52,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-hwn63tv2
+CheapestLunch,Black box,4,100,1,17,5,20,20,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-ugkgwyx4
+LLM optimizer,Black box,0,100,1,48,12,48,48,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-6214qx8d
+LLM optimizer,Black box,1,100,0,,,,100,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-gkjqhvbj
+LLM optimizer,Black box,2,100,1,86,22,88,88,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-pj_5071n
+LLM optimizer,Black box,3,100,1,47,12,48,48,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-r6f1b5g2
+LLM optimizer,Black box,4,100,1,44,11,44,44,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-eijo4_px
+CheapestLunch,Gray box,0,100,1,34,9,36,36,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-7qi_m4dd
+CheapestLunch,Gray box,1,100,1,65,17,68,68,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-hg9bbv4g
+CheapestLunch,Gray box,2,100,1,7,2,8,8,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-sploj5ud
+CheapestLunch,Gray box,3,100,1,35,9,36,36,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-y3abqp2j
+CheapestLunch,Gray box,4,100,1,14,4,16,16,runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-_9i88hdw
+LLM optimizer,Gray box,0,100,1,35,9,36,36,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-e1_gujsk
+LLM optimizer,Gray box,1,100,1,82,21,84,84,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-lohh5l_n
+LLM optimizer,Gray box,2,100,1,12,3,12,12,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-pz2lk4n4
+LLM optimizer,Gray box,3,100,1,22,6,24,24,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-fl5i96gh
+LLM optimizer,Gray box,4,100,1,80,20,80,80,runs/killarney/mat_5_25/direct_llm/scalar-agent-run-uwvih_6q
+Random search,Shared baseline,0,100,1,17,5,20,20,archive_code/benchmark/graybox/tasks/mat_5/pool_random/seed_0/trace.csv
+Random search,Shared baseline,1,100,0,,,,100,archive_code/benchmark/graybox/tasks/mat_5/pool_random/seed_1/trace.csv
+Random search,Shared baseline,2,100,0,,,,100,archive_code/benchmark/graybox/tasks/mat_5/pool_random/seed_2/trace.csv

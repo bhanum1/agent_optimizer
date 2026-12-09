@@ -1,0 +1,7 @@
+model,seed,optimizer_block,optimizer_key,display_label_line_1,display_label_line_2,x_start,x_end,evaluations,first_batch,last_batch,batch_count,mean_exploration_pct,fill_hex,text_hex
+CheapestLunch,1,1,kmeans_init,Weighted,k-means init.,0,16,16,1,4,4,77.94779023966566,#64469e,#ffffff
+CheapestLunch,1,2,gp_rank_qlogei,Rank GP,qLogEI,16,28,12,5,7,3,51.629737053205204,#8984bd,#ffffff
+CheapestLunch,1,3,gp_rank_qlogei_2,Rank GP,qLogEI,28,44,16,8,11,4,63.01560722219239,#7969b0,#ffffff
+CheapestLunch,1,4,gp_sub11_qlogei,11-feature GP,qLogEI,44,60,16,12,15,4,82.2244063957964,#5f3c99,#ffffff
+CheapestLunch,1,5,gp_ens_ml_all_qlogei,2-GP ensemble,qLogEI,60,80,20,16,20,5,66.50436321120091,#7461ab,#ffffff
+CheapestLunch,1,6,gp_ens3_exploit_ucb,3-GP ensemble,UCB / qUCB,80,100,20,21,25,5,48.200697668471406,#8e8bc1,#000000

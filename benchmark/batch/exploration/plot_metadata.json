@@ -1,0 +1,94 @@
+{
+  "figure": "mat5_gray_box_batch_exploration_colored_blocks_seed_1.pdf",
+  "dataset": "mat_5_25",
+  "mode": "Gray box",
+  "seed": 1,
+  "evaluations_per_model": 100,
+  "mofs_per_batch": 4,
+  "models": {
+    "CheapestLunch": {
+      "source_run": "runs/killarney/mat_5_25/cheapestlunch/batch-agent-run-hg9bbv4g",
+      "max_batch_spread": 0.04142012796367629,
+      "best_mof_id": "mol_5726",
+      "best_evaluation": 94,
+      "best_batch": 24,
+      "best_uptake_mol_per_kg": 9.292830156,
+      "figure_title": "CheapestLunch (best: 9.29 mol/kg)"
+    },
+    "LLM optimizer": {
+      "source_run": "runs/killarney/mat_5_25/direct_llm/scalar-agent-run-lohh5l_n",
+      "max_batch_spread": 0.1657241363114932,
+      "best_mof_id": "mol_4395",
+      "best_evaluation": 82,
+      "best_batch": 21,
+      "best_uptake_mol_per_kg": 7.062075082,
+      "figure_title": "LLM optimizer (best: 7.06 mol/kg)"
+    }
+  },
+  "evaluation_axis": {
+    "label": "Evaluations",
+    "ticks": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ]
+  },
+  "exploration_color_scale": {
+    "range_pct": [
+      0,
+      100
+    ],
+    "ticks_pct": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "rgba_anchors": [
+      [
+        0.8749250288350634,
+        0.8730180699730873,
+        0.9311034217608611,
+        1.0
+      ],
+      [
+        0.7137254901960784,
+        0.7137254901960784,
+        0.8470588235294118,
+        1.0
+      ],
+      [
+        0.5439446366782008,
+        0.5307804690503654,
+        0.7490042291426374,
+        1.0
+      ],
+      [
+        0.408242983467897,
+        0.30343713956170704,
+        0.6324490580545944,
+        1.0
+      ],
+      [
+        0.28581314878892733,
+        0.07197231833910035,
+        0.5234140715109573,
+        1.0
+      ]
+    ],
+    "lookup_table_size": 257
+  },
+  "optimizer_block_guide_x": [
+    0,
+    16,
+    28,
+    44,
+    60,
+    80,
+    100
+  ]
+}
