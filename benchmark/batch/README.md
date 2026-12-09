@@ -14,3 +14,7 @@ the source run paths. The data was received as `fig_5.zip` on 2026-12-09 (md5
 | `exploration/` | c | One grey-box seed per method: each batch's spread in descriptor space and Cheapest Lunch's optimizer blocks |
 
 Regret and uptake are in mol/kg of CO₂, and cost in USD.
+
+Figure 5 does not use the three random-search runs or `bar_values.csv` as its baseline. It
+simulates 100 random-search runs on the same pool (`benchmark/graybox/pool/mat_5.csv`, row for
+row) and checks that seeds 0–2 match the three archived runs.

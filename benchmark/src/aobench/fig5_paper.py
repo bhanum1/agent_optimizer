@@ -8,7 +8,9 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
 
 (a) Acceleration factor over random search to a top-1% MOF (uptake at or above the pool's 99th
     percentile), per mode: random search's mean evaluations over the method's, five seeds per
-    bar against three random-search runs, error bars the propagated standard errors.
+    bar against 100 random-search runs (seeds 0..99, simulated on the pool as the benchmark's
+    pool_random draws them; seeds 0-2 are the three archived runs), error bars the propagated
+    standard errors.
 (b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
     five seeds with a band of one standard error.
 (c) One grey-box run per method (seed 1): each batch coloured by how spread its four MOFs are in
@@ -36,6 +38,8 @@ from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle  # noqa: E402
 
 DATA = Path("benchmark/batch")
+POOL = Path("benchmark/graybox/pool/mat_5.csv")  # the same 8540 MOFs, row for row
+BATCH, BUDGET = 4, 100
 METHODS = {"CheapestLunch": ("Cheapest Lunch", phdstyle.primary),
            "LLM optimizer": ("LLM optimizer", phdstyle.colors["amber"])}
 MODES = {"Black box": ("Black box", "-"), "Gray box": ("Grey box", "--")}
@@ -54,12 +58,26 @@ def _rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def acceleration(folder: Path):
+def random_search(pool: Path, seeds: int) -> np.ndarray:
+    """Evaluations random search needs to a top-1% MOF, one per seed, counted as for the runs:
+    to the end of the first batch of four that holds one, or the whole budget if none does."""
+    y = np.array([float(r["y"]) for r in _rows(pool)])
+    target = np.percentile(y, 99)
+    out = []
+    for s in range(seeds):
+        # aobench.baselines.pool_random's draw: a seeded permutation of the pool, taken in order.
+        hits = np.flatnonzero(y[np.random.default_rng(s).permutation(len(y))[:BUDGET]] >= target)
+        out.append(min(BUDGET, (hits[0] // BATCH + 1) * BATCH) if len(hits) else BUDGET)
+    return np.array(out, dtype=float)
+
+
+def acceleration(folder: Path, rnd: np.ndarray):
     """(method, mode) -> (factor, error) from the runs' evaluations to a top-1% MOF."""
     used = defaultdict(list)
     for r in _rows(folder / "run_results.csv"):
         used[r["model"], r["mode"]].append(float(r["evaluations_used_for_plot"]))
-    rnd = np.array(used.pop(("Random search", "Shared baseline")))
+    archived = np.array(used.pop(("Random search", "Shared baseline")))
+    assert np.array_equal(archived, rnd[:len(archived)]), "the simulation no longer matches the archived runs"
     rm, rse = rnd.mean(), rnd.std(ddof=1) / np.sqrt(len(rnd))
     out = {}
     for key, v in used.items():
@@ -161,6 +179,8 @@ def batches(ax, folder: Path, meth: str, meta: dict):
 def main(argv=None):
     p = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     p.add_argument("--data", type=Path, default=DATA)
+    p.add_argument("--pool", type=Path, default=POOL)
+    p.add_argument("--random-seeds", type=int, default=100)
     p.add_argument("--out", type=Path, default=Path("benchmark/figures/fig5/fig5_paper"))
     a = p.parse_args(argv)
     phdstyle.use()
@@ -174,7 +194,8 @@ def main(argv=None):
     axc = [inches(0.55, 0.4, 2.8, 1.45), inches(3.75, 0.4, 2.8, 1.45)]
     cax = inches(6.85, 0.4, 0.1, 1.05)
 
-    acc = acceleration(a.data / "acceleration")
+    rnd = random_search(a.pool, a.random_seeds)
+    acc = acceleration(a.data / "acceleration", rnd)
     bars(axa, acc)
     cost(axb, a.data / "cost")
     with open(a.data / "exploration" / "plot_metadata.json") as f:
@@ -196,6 +217,8 @@ def main(argv=None):
     fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=size, fontweight="bold", pad=14 if k == "c" else 6))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]
     phdstyle.save(fig, a.out)
+    print(f"random search: {rnd.mean():.2f} +/- {rnd.std(ddof=1) / np.sqrt(len(rnd)):.2f} evaluations "
+          f"over {len(rnd)} seeds, {int((rnd < BUDGET).sum())} reach the target")
     print("acceleration to top-1% (factor, error):")
     for (meth, mode), (v, e) in sorted(acc.items()):
         print(f"  {meth:14s} {mode:9s} {v:.2f} ± {e:.2f}")

@@ -101,8 +101,9 @@ in git. To redraw:
 `fig5/fig5_paper` is Figure 5 of the paper: Cheapest Lunch against an LLM that picks every batch
 itself, on the batched MOF campaign (MAT-5, batches of four, 100 evaluations). Cheapest Lunch is
 violet and the LLM optimizer amber; black box is solid and grey box dashed. (a) The acceleration
-factor over random search to a top-1% MOF, per mode, five seeds per bar against three
-random-search runs; (b) regret against cumulative model cost, mean over five seeds ± one
+factor over random search to a top-1% MOF, per mode, five seeds per bar against 100
+random-search runs, simulated on `benchmark/graybox/pool/mat_5.csv` as `pool_random` draws them (seeds
+0–2 reproduce the three archived runs); (b) regret against cumulative model cost, mean over five seeds ± one
 standard error; (c) one grey-box run per method (seed 1), each batch coloured by its spread in
 descriptor space as a share of the run's widest batch, the best MOF's batch starred, and Cheapest
 Lunch's optimizer blocks above its batches. The data is in `benchmark/batch/` (see its README).
