@@ -501,7 +501,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
         bot = [ax for ax in axb[nc + a:nc + b] if ax.axison] or top
         cx = (top[0].get_position().x0 + top[-1].get_position().x1) / 2
         fig.text(cx, min(box(ax)[0, 1] for ax in bot) - 0.010, "Task", ha="center", va="top", fontsize=SIZE)
-        fig.text(cx, high + 0.004, name, ha="center", va="bottom", fontsize=SIZE)
+        fig.text(cx, high + 0.004, name, ha="center", va="bottom", fontsize=SIZE, fontweight="bold")  # block heading
     # A dashed rule between the baselines and the planners, as tall as the two rows.
     gx = (box(axb[lc - 1])[1, 0] + box(axb[lc])[0, 0]) / 2
     fig.add_artist(plt.Line2D([gx, gx], [box(axb[nc])[0, 1], high], transform=fig.transFigure,

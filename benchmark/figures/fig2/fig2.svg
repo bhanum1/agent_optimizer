@@ -6150,13 +6150,13 @@ L 251.46641 154.851964
    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="133.317282" y="339.49801" transform="rotate(-0 133.317282 339.49801)">Task</text>
   </g>
   <g id="text_119">
-   <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="133.317282" y="151.476589" transform="rotate(-0 133.317282 151.476589)">Baselines</text>
+   <text style="font-weight: 700; font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="133.317282" y="151.476589" transform="rotate(-0 133.317282 151.476589)">Baselines</text>
   </g>
   <g id="text_120">
    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="380.235537" y="339.49801" transform="rotate(-0 380.235537 339.49801)">Task</text>
   </g>
   <g id="text_121">
-   <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="380.235537" y="151.476589" transform="rotate(-0 380.235537 151.476589)">Planners</text>
+   <text style="font-weight: 700; font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="380.235537" y="151.476589" transform="rotate(-0 380.235537 151.476589)">Planners</text>
   </g>
   <g id="text_122">
    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="496.009299" y="175.524589" transform="rotate(-0 496.009299 175.524589)">Worst</text>
@@ -6235,4 +6235,4 @@ L 251.46641 154.851964
  </defs>
 </svg>
 
-<!-- phdstyle sha256=297adfcd177154df1506f5df7cd5ad41d55ac559c03f1429718b81014f68926c -->
+<!-- phdstyle sha256=271d3d97f80c6405000482bf76dc2ed38d6369d3238abe48c9f2e9e292312b72 -->
