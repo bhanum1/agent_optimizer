@@ -303,56 +303,56 @@
     </defs>
   </g>
   <g id="right-panel-text" transform="translate(326.110 18)" inkscape:groupmode="layer" inkscape:label="Right panel text">
-    <text id="text_1" x="59.088" y="235.409" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#A8620A">Gradient-based</tspan> (L-BFGS-B)</text>
-        <text id="text_3" x="59.088" y="251.249" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#009D9A">Evolutionary</tspan> (CMA-ES)</text>
-        <text id="text_5" x="59.088" y="267.089" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#4961AA">Bayesian</tspan> (GP-BO)</text>
-        <text id="text_7" x="59.088" y="282.929" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#AA3155">Trust-region</tspan> (COBYLA)</text>
+    <text id="text_1" x="59.088" y="235.409" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#A8620A">Gradient-based</tspan></text>
+        <text id="text_3" x="59.088" y="251.249" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#009D9A">Evolutionary</tspan></text>
+        <text id="text_5" x="59.088" y="267.089" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#4961AA">Bayesian</tspan></text>
+        <text id="text_7" x="59.088" y="282.929" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#AA3155">Trust-region</tspan></text>
         <text id="text_9" x="45.552" y="232.560" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
     <text id="text_10" x="45.552" y="248.400" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
     <text id="text_11" x="45.552" y="264.240" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
     <text id="text_12" x="45.552" y="280.080" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
-    <text id="text_13" x="299.088" y="235.409" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#A8620A">Gradient-based</tspan> (L-BFGS-B)</text>
-        <text id="text_15" x="299.088" y="251.249" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#009D9A">Evolutionary</tspan> (CMA-ES)</text>
-        <text id="text_17" x="299.088" y="267.089" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#4961AA">Bayesian</tspan> (GP-BO)</text>
-        <text id="text_19" x="299.088" y="282.929" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#AA3155">Trust-region</tspan> (COBYLA)</text>
+    <text id="text_13" x="299.088" y="235.409" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#A8620A">Gradient-based</tspan></text>
+        <text id="text_15" x="299.088" y="251.249" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#009D9A">Evolutionary</tspan></text>
+        <text id="text_17" x="299.088" y="267.089" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#4961AA">Bayesian</tspan></text>
+        <text id="text_19" x="299.088" y="282.929" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#AA3155">Trust-region</tspan></text>
         <text id="text_21" x="285.552" y="232.560" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
     <text id="text_22" x="285.552" y="248.400" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
     <text id="text_23" x="285.552" y="264.240" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
     <text id="text_24" x="285.552" y="280.080" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
-    <text id="text_25" x="539.088" y="235.409" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#A8620A">Gradient-based</tspan> (L-BFGS-B)</text>
-        <text id="text_27" x="539.088" y="251.249" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#009D9A">Evolutionary</tspan> (CMA-ES)</text>
-        <text id="text_29" x="539.088" y="267.089" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#4961AA">Bayesian</tspan> (GP-BO)</text>
-        <text id="text_31" x="539.088" y="282.929" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#AA3155">Trust-region</tspan> (COBYLA)</text>
+    <text id="text_25" x="539.088" y="235.409" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#A8620A">Gradient-based</tspan></text>
+        <text id="text_27" x="539.088" y="251.249" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#009D9A">Evolutionary</tspan></text>
+        <text id="text_29" x="539.088" y="267.089" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#4961AA">Bayesian</tspan></text>
+        <text id="text_31" x="539.088" y="282.929" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#AA3155">Trust-region</tspan></text>
         <text id="text_33" x="525.552" y="232.560" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
     <text id="text_34" x="525.552" y="248.400" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
     <text id="text_35" x="525.552" y="264.240" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
     <text id="text_36" x="525.552" y="280.080" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
-    <text id="text_37" x="27.504" y="378.285" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
-    <text id="text_38" x="212.52" text-anchor="end" y="377.210" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
-    <text id="text_39" x="27.504" y="456.271" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
-    <text id="text_40" x="212.52" text-anchor="end" y="455.265" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES</text>
-    <text id="text_41" x="27.504" y="534.326" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Trust-region</text>
-    <text id="text_42" x="212.52" text-anchor="end" y="533.319" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Quadratic model</text>
+    <text id="text_37" x="27.504" y="370.785" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
+    <text id="text_37_why" x="27.504" y="383.785" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Nothing known yet: map the space</text>
+    <text id="text_39" x="27.504" y="448.771" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
+    <text id="text_39_why" x="27.504" y="461.771" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Values span decades: stretched valley</text>
+    <text id="text_41" x="27.504" y="526.826" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Trust-region</text>
+    <text id="text_41_why" x="27.504" y="539.826" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Progress stalled: fit a local model</text>
     <text id="text_43" x="91.678" y="583.750" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
     <text id="text_44" x="80.398" y="580.340" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
-    <text id="text_45" x="267.504" y="368.528" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
-    <text id="text_46" x="452.52" text-anchor="end" y="367.453" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
-    <text id="text_47" x="267.504" y="427.001" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Bayesian</text>
-    <text id="text_48" x="452.52" text-anchor="end" y="425.994" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">TuRBO (GP)</text>
-    <text id="text_49" x="267.504" y="485.542" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
-    <text id="text_50" x="452.52" text-anchor="end" y="484.535" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES</text>
-    <text id="text_51" x="267.504" y="544.082" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
-    <text id="text_52" x="452.52" text-anchor="end" y="543.075" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES restarts</text>
+    <text id="text_45" x="267.504" y="361.028" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
+    <text id="text_45_why" x="267.504" y="374.028" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Nothing known yet: map the space</text>
+    <text id="text_47" x="267.504" y="419.501" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Bayesian</text>
+    <text id="text_47_why" x="267.504" y="432.501" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">A smooth trend: model it</text>
+    <text id="text_49" x="267.504" y="478.042" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
+    <text id="text_49_why" x="267.504" y="491.042" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Flat basins: search by rank</text>
+    <text id="text_51" x="267.504" y="536.582" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
+    <text id="text_51_why" x="267.504" y="549.582" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Stuck: restart near the best</text>
     <text id="text_53" x="331.678" y="583.750" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
     <text id="text_54" x="320.398" y="580.340" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
-    <text id="text_55" x="507.504" y="368.528" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
-    <text id="text_56" x="692.52" text-anchor="end" y="367.453" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
-    <text id="text_57" x="507.504" y="427.001" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Bayesian</text>
-    <text id="text_58" x="692.52" text-anchor="end" y="425.994" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">GP model</text>
-    <text id="text_59" x="507.504" y="485.542" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Trust-region</text>
-    <text id="text_60" x="692.52" text-anchor="end" y="484.535" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Quadratic model</text>
-    <text id="text_61" x="507.504" y="544.082" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Gradient-based</text>
-    <text id="text_62" x="692.52" text-anchor="end" y="543.075" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Newton steps</text>
+    <text id="text_55" x="507.504" y="361.028" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
+    <text id="text_55_why" x="507.504" y="374.028" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Tries are scarce: see the shape</text>
+    <text id="text_57" x="507.504" y="419.501" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Bayesian</text>
+    <text id="text_57_why" x="507.504" y="432.501" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Few points: model them</text>
+    <text id="text_59" x="507.504" y="478.042" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Trust-region</text>
+    <text id="text_59_why" x="507.504" y="491.042" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">One smooth bowl fits the data</text>
+    <text id="text_61" x="507.504" y="536.582" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Gradient-based</text>
+    <text id="text_61_why" x="507.504" y="549.582" font-size="9.50" font-family="Helvetica, Arial, sans-serif" fill="#000000">Little noise: step to the minimum</text>
     <text id="text_63" x="571.678" y="583.750" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
     <text id="text_64" x="560.398" y="580.340" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
     <text id="text_65" font-weight="bold" x="360" y="14.8572" font-size="14.30" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Fixed optimization leads to No Free Lunch</text>
