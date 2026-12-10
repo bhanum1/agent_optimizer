@@ -239,7 +239,7 @@ def main(argv=None):
     axc[0].set_ylabel("Picks (%)")
     axc[1].set_yticklabels([])
     up[0].set_yticklabels([])
-    up[1].set_ylabel("Best CO$_2$ uptake (mol/kg)")
+    up[1].set_ylabel("CO$_2$ uptake (mol/kg)")
     for y, label in ((1.43, "Method"), (1.18, "Approach")):
         axc[1].text(1.03, y, label, ha="left", va="center", transform=axc[1].transAxes)
 

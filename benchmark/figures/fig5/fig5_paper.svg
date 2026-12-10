@@ -2342,33 +2342,28 @@ L 220.175937 287.04
      </g>
     </g>
     <g id="p6_ylabel">
-     <!-- Best CO$_2$ uptake (mol/kg) -->
-     <g transform="translate(443.573438 292.96) rotate(-90)">
+     <!-- CO$_2$ uptake (mol/kg) -->
+     <g transform="translate(443.573438 283.84) rotate(-90)">
       <text>
-       <tspan x="0" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">B</tspan>
-       <tspan x="5.335938" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">e</tspan>
-       <tspan x="9.785156" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">s</tspan>
-       <tspan x="13.785156" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">t</tspan>
-       <tspan x="16.007812" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'"> </tspan>
-       <tspan x="18.230469" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">C</tspan>
-       <tspan x="24.007812" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">O</tspan>
-       <tspan x="33.627578" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'"> </tspan>
-       <tspan x="35.850234" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">u</tspan>
-       <tspan x="40.299453" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">p</tspan>
-       <tspan x="44.748672" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">t</tspan>
-       <tspan x="46.971328" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">a</tspan>
-       <tspan x="51.420547" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">k</tspan>
-       <tspan x="55.420547" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">e</tspan>
-       <tspan x="59.869766" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'"> </tspan>
-       <tspan x="62.092422" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">(</tspan>
-       <tspan x="64.756484" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">m</tspan>
-       <tspan x="71.420547" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">o</tspan>
-       <tspan x="75.869766" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">l</tspan>
-       <tspan x="77.647109" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">/</tspan>
-       <tspan x="79.869766" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">k</tspan>
-       <tspan x="83.869766" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">g</tspan>
-       <tspan x="88.318984" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">)</tspan>
-       <tspan x="30.30375" y="1.146875" style="font-size: 5.6px; font-family: 'Helvetica'">2</tspan>
+       <tspan x="0" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">C</tspan>
+       <tspan x="5.777344" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">O</tspan>
+       <tspan x="15.397109" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'"> </tspan>
+       <tspan x="17.619766" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">u</tspan>
+       <tspan x="22.068984" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">p</tspan>
+       <tspan x="26.518203" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">t</tspan>
+       <tspan x="28.740859" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">a</tspan>
+       <tspan x="33.190078" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">k</tspan>
+       <tspan x="37.190078" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">e</tspan>
+       <tspan x="41.639297" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'"> </tspan>
+       <tspan x="43.861953" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">(</tspan>
+       <tspan x="46.526016" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">m</tspan>
+       <tspan x="53.190078" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">o</tspan>
+       <tspan x="57.639297" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">l</tspan>
+       <tspan x="59.416641" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">/</tspan>
+       <tspan x="61.639297" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">k</tspan>
+       <tspan x="65.639297" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">g</tspan>
+       <tspan x="70.088516" y="-0.109375" style="font-size: 8px; font-family: 'Helvetica'">)</tspan>
+       <tspan x="12.073281" y="1.146875" style="font-size: 5.6px; font-family: 'Helvetica'">2</tspan>
       </text>
      </g>
     </g>
@@ -2462,4 +2457,4 @@ L 418.175937 287.04
  </defs>
 </svg>
 
-<!-- phdstyle sha256=a5a78e7679ec43825c15284e4c766ec9358a1b39c07386bc401468c0414dded4 -->
+<!-- phdstyle sha256=e5f8fe8612cbe4c54d743544e5caff75c93efda9606b51c6b140a27c7b02371f -->
