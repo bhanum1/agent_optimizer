@@ -3,8 +3,8 @@
   python -m aobench.fig3_paper --out benchmark/figures/fig3/fig3_paper
 
 House style (phdstyle 0.4, all text one size): panel b has its own boxed legend in the corner its
-curves leave empty; panel c names its families on its right axis, and panel d names each budget
-under its curves with a leader to its end dot, and each baseline beside its dot.
+curves leave empty; panel c names its families on its right axis, and panel d drops a line from
+each budget's end dot to the x axis, ticked every 0.1, and names each baseline beside its dot.
 
 (a) Every key decision's % reduction in regret AUC against its counterfactual (aobench.decision_auc),
     one violin per planner, with its median: the LLM agents and the rule-based and learned
@@ -12,8 +12,8 @@ under its curves with a leader to its end dot, and each baseline beside its dot.
 (b) One Opus xhigh decision (few_evals_10d seed 1, a 10-D sphere with 1% noise and 300
     evaluations; evaluation 120), ringed in a and here: the campaign's regret, with the decision's
     counterfactual (the optimizer before it carried on) and the best baseline; under it the
-    decision's reasoning, condensed from decisions.md as observe, reason, design, one sentence a
-    line named by its step, and what it bought.
+    decision's reasoning under a dashed rule, condensed from decisions.md as observe, reason,
+    design, each step named in a column to the left of its sentence.
 (c) The share of Opus high's evaluations in each optimizer family, by the budget it was told
     (aobench.families), as 100% bars joined by ribbons.
 (d) Opus high's scaled regret against the fraction of the full budget spent, one curve per budget
@@ -33,7 +33,6 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
 from matplotlib.colors import to_hex, to_rgb  # noqa: E402
-from matplotlib.text import OffsetFrom  # noqa: E402
 
 from . import families, fig3, fig3d  # noqa: E402
 from .figures import METHODS  # noqa: E402
@@ -68,11 +67,12 @@ XHIGH_CAMPAIGN = dict(
 STRIP = ["sobol", "lbfgsb", "cobyla", "cma_es", "gpbo", "ngopt", "bandit", "rldas"]
 BUDGETS = [RUNS / f"opus_high_b{b}" for b in (10, 20, 30, 40, 50)] + [RUNS / "opus_high"]
 XLIM, XTICKS = (0, 1.03), [0, 0.2, 0.4, 0.6, 0.8, 1]  # panels c and d share their x axis
+MINOR = np.arange(0.1, 1, 0.2)  # minor ticks between the labelled ones: every 0.1 is marked
 XLABEL = "Fraction of full budget told"
-WRAP = 50  # characters a line in panel b's text, about the width of its curve at 8 pt
+WRAP = 44  # characters a line in panel b's text: the curve's width less the step names' column
+STEP = 40  # points from the step names to their sentences, the width of "Observe" and a gap
 # Panel b: decades of empty axis above the curves, a clear corner for the legend at the house size.
 HEADROOM = 4.5
-LABEL_Y = 0.2  # panel d: the budgets' names, in the empty band under every curve
 RING = dict(marker="o", mfc="none", mec=INK, mew=1.0, ls="", zorder=6, clip_on=False)
 
 
@@ -147,32 +147,27 @@ def campaign(ax, task, agent, base, decisions):
 
 
 def reasoning(ax, decisions):
-    """Panel b's text, under its curve: each decision as one turn of the agent's loop, a sentence a
-    line, each named by its step (Observe, Reason, Design), and what the decision bought."""
+    """Panel b's text, under its curve and a dashed rule: each decision as one turn of the agent's
+    loop, a sentence a step, each step named in a column of its own to the left. The layout, not
+    bold or italic, sets the names apart; what the decision bought is left to the curve."""
     ax.set_axis_off()
     line = 1.5 * plt.rcParams["font.size"]  # points between sentences
     wrapped = 1.2 * plt.rcParams["font.size"]  # points between a sentence's own lines
 
-    def at(text, y, kw=None, wrap=True):
-        """Write `text` at `y` points below the top, wrapped to the width of the curve above it;
-        returns how many points it takes. Kept out of the layout so it cannot widen panel b."""
-        text = textwrap.fill(text, WRAP) if wrap else text
-        ax.annotate(text, (0, 1), xytext=(8, -y), xycoords="axes fraction", textcoords="offset points",
-                    ha="left", va="top", linespacing=1.2, in_layout=False, **(kw or {}))
-        return line + wrapped * text.count("\n")
+    def at(text, x, y):
+        """Write `text` `x` points right of the left edge and `y` below the top. Kept out of the layout
+        so it cannot widen panel b."""
+        ax.annotate(text, (0, 1), xytext=(x, -y), xycoords="axes fraction", textcoords="offset points",
+                    ha="left", va="top", linespacing=1.2, in_layout=False)
 
-    y = 0.0
+    ax.plot([0, 1], [1, 1], transform=ax.transAxes, color=REF, lw=0.6, ls=(0, (3, 2)), clip_on=False)
+    y = 0.8 * line
     for d in decisions:
-        top = y
         for key in ("observe", "reason", "design"):
-            y += at(f"{key.capitalize()}: {d[key]}", y)
-        y += at(f"Evaluation {d['after']}: " + fig3.verdict(d["gain"]) + " than " + d["instead"], y + 2) + 2
-        # A bar down the decision's lines, in points from the axes' top-left like the text.
-        corner = OffsetFrom(ax, (0, 1), "points")
-        ax.annotate("", (2, -top), xycoords=corner, xytext=(2, -y), textcoords=corner,
-                    arrowprops={"arrowstyle": "-", "color": tint(AGENT, 0.5), "lw": 1.4,
-                                "shrinkA": 0, "shrinkB": 0})
-        y += line
+            body = textwrap.fill(d[key], WRAP)
+            at(key.capitalize(), 0, y)
+            at(body, STEP, y)
+            y += line + wrapped * body.count("\n")
 
 
 def flow(ax, cols):
@@ -204,6 +199,7 @@ def flow(ax, cols):
     ax.set_xlim(*XLIM)
     ax.set_ylim(0, 1)
     ax.set_xticks(XTICKS, [f"{v:g}" for v in XTICKS])
+    ax.set_xticks(MINOR, minor=True)
     ax.set_yticks([0, 0.5, 1], ["0", "50%", "100%"])
     ax.set_ylabel("Share of evaluations")
     ax.set_xlabel(XLABEL)
@@ -223,13 +219,11 @@ def convergence(fig, ax, curves, budgets):
         full = b == budgets[-1]
         fig3d.agent_curve(ax, curves, b, c, band=full, lw=1.4 if full else 0.8, dot=True, alpha=0.22)
         end = curves[("agent", b)][1].mean()
-        if full:  # right of its dot, where nothing else is drawn
-            ax.text(b + 0.02, end, f"{b:g}", ha="left", va="center", zorder=5)
-        else:  # in the clear band under the curves, with a leader up to its dot
-            ax.plot([b, b], [LABEL_Y + 0.03, end - 0.03], color=REF, lw=0.4, zorder=1)
-            ax.text(b, LABEL_Y, f"{b:g}", ha="center", va="top", zorder=5)
+        # A drop line from its end dot to the budget on the x axis, which has a tick every 0.1.
+        ax.plot([b, b], [-1, end - 0.03], color=REF, lw=0.4, zorder=1)
     ax.set_xlim(*XLIM)
     ax.set_xticks(XTICKS, [f"{v:g}" for v in XTICKS])
+    ax.set_xticks(MINOR, minor=True)
     fig3d.y_axis(ax, curves)
     ax.set_yticks([0, 0.5, 1])
     ax.set_xlabel(XLABEL)
