@@ -12,7 +12,7 @@ each budget's end dot to the x axis, ticked every 0.1, and names each baseline b
 (b) One Opus xhigh decision (few_evals_10d seed 1, a 10-D sphere with 1% noise and 300
     evaluations; evaluation 120), ringed in a and here: the campaign's regret, with the decision's
     counterfactual (the optimizer before it carried on) and the best baseline; under it the
-    decision's reasoning under a dashed rule, condensed from decisions.md as observe, reason,
+    decision's reasoning under a solid rule, condensed from decisions.md as observe, reason,
     design, each step named in a column split from its sentence by a thin rule.
 (c) The share of Opus high's evaluations in each optimizer family, by the budget it was told
     (aobench.families), as 100% bars joined by ribbons.
@@ -149,7 +149,7 @@ def campaign(ax, task, agent, base, decisions):
 
 
 def reasoning(ax, decisions):
-    """Panel b's text, under its curve and a dashed rule: each decision as one turn of the agent's
+    """Panel b's text, under its curve and a rule: each decision as one turn of the agent's
     loop, the step in the left column, its sentence in the right, the two split by one thin rule. The layout, not bold or italic, sets the
     steps apart; what the decision bought is left to the curve."""
     ax.set_axis_off()
@@ -167,7 +167,7 @@ def reasoning(ax, decisions):
         shift = ScaledTranslation(0, -y / 72, ax.figure.dpi_scale_trans)
         ax.plot([0, 1], [1, 1], transform=ax.transAxes + shift, clip_on=False, **kw)[0].set_in_layout(False)
 
-    rule(0, color=REF, lw=0.6, ls=(0, (3, 2)))
+    rule(0, color=REF, lw=0.6)
     y = top = 0.8 * line
     for d in decisions:
         for key in ("observe", "reason", "design"):

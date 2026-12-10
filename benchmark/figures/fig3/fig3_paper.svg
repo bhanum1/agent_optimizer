@@ -3618,7 +3618,7 @@ L 484.617858 104.336755
 L 485.276142 105.439303 
 L 506.99952 105.439303 
 L 506.99952 105.439303 
-" clip-path="url(#p8f6a5acd72)" style="fill: none; stroke: #a8620a; stroke-linecap: square"/>
+" clip-path="url(#p3c616ef899)" style="fill: none; stroke: #a8620a; stroke-linecap: square"/>
     </g>
     <g id="patch_13">
      <path d="M 309.514263 121.171317 
@@ -3648,7 +3648,7 @@ L 478.6933 76.159311
 L 479.351584 77.951449 
 L 506.99952 78.01345 
 L 506.99952 78.01345 
-" clip-path="url(#p8f6a5acd72)" style="fill: none; stroke-dasharray: 3.84,2.16; stroke-dashoffset: 0; stroke: #009d9a; stroke-width: 1.2"/>
+" clip-path="url(#p3c616ef899)" style="fill: none; stroke-dasharray: 3.84,2.16; stroke-dashoffset: 0; stroke: #009d9a; stroke-width: 1.2"/>
     </g>
     <g id="letter_b">
      <text style="font-weight: 700; font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="275.494263" y="7.44" transform="rotate(-0 275.494263 7.44)">b</text>
@@ -3719,7 +3719,7 @@ L 489.884131 115.587792
 L 490.542415 117.804713 
 L 506.99952 117.804713 
 L 506.99952 117.804713 
-" clip-path="url(#p8f6a5acd72)" style="fill: none; stroke: #6929c4; stroke-width: 1.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" clip-path="url(#p3c616ef899)" style="fill: none; stroke: #6929c4; stroke-width: 1.7; stroke-linejoin: miter; stroke-linecap: square"/>
     </g>
     <g id="b_legend">
      <g id="patch_15">
@@ -3781,7 +3781,7 @@ z
     <g id="line2d_38">
      <path d="M 309.514263 152.390547 
 L 506.99952 152.390547 
-" style="fill: none; stroke-dasharray: 1.8,1.2; stroke-dashoffset: 0; stroke: #9a9a9a; stroke-width: 0.6"/>
+" style="fill: none; stroke: #9a9a9a; stroke-width: 0.6; stroke-linecap: square"/>
     </g>
     <g id="text_28">
      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="309.514263" y="169.269922" transform="rotate(-0 309.514263 169.269922)">Observe</text>
@@ -10014,7 +10014,7 @@ z
   <clipPath id="p54624e7e96">
    <rect x="52.26" y="13.44" width="217.233783" height="192.444718"/>
   </clipPath>
-  <clipPath id="p8f6a5acd72">
+  <clipPath id="p3c616ef899">
    <rect x="309.514263" y="13.44" width="197.485257" height="107.731317"/>
   </clipPath>
   <clipPath id="p916627245d">
@@ -10026,4 +10026,4 @@ z
  </defs>
 </svg>
 
-<!-- phdstyle sha256=825af0411f9da2cab5485895d82f95cb394a881e6db09a59aabe1c325cd31d45 -->
+<!-- phdstyle sha256=de990397dfc6fa881787335f3ac36e3841c5809cd45a9dbd93567c5b50c7fe9f -->
