@@ -35,7 +35,7 @@ import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, PowerNorm  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle  # noqa: E402
+from matplotlib.patches import FancyBboxPatch, Patch, Rectangle  # noqa: E402
 
 DATA = Path("benchmark/batch")
 POOL = Path("benchmark/graybox/pool/mat_5.csv")  # the same 8540 MOFs, row for row
@@ -106,7 +106,7 @@ def bars(ax, acc):
                         capsize=1.6, capthick=0.7, zorder=3)
     ax.set_yscale("log")
     ax.axhline(1.0, color=REF, lw=0.8, zorder=1)
-    ax.set_ylim(0.6, 5)
+    ax.set_ylim(0.6, 9)  # headroom above 5x: a clear corner for the legend
     ax.set_yticks([1, 2, 5], ["1×", "2×", "5×"])
     ax.minorticks_off()
     ax.set_ylabel("Acceleration factor\nto top-1% candidate")
@@ -163,8 +163,9 @@ def batches(ax, folder: Path, meth: str, meta: dict):
             ax.plot([x, x], [1.0, 1.35], ls=(0, (2, 2)), color=REF, lw=0.6)
     else:
         header = "LLM selects next batch"
-        ax.add_patch(FancyArrowPatch((50, 2.75), (50, 1.15), arrowstyle="-|>", mutation_scale=9,
-                                     color=REF, lw=1.0))
+        ax.add_patch(Rectangle((0.4, 1.35), 99.2, 1.5, fc="white", ec=METHODS[meth][1], lw=0.8))
+        ax.text(50, 2.1, "Chosen from the LLM's\npretrained knowledge", ha="center", va="center",
+                linespacing=1.05)
     ax.add_patch(FancyBboxPatch((0, 3.0), 100, 0.7, ec=METHODS[meth][1], lw=0.8, **box))
     ax.text(50, 3.35, header, ha="center", va="center")
     best = meta["models"][meth]["best_uptake_mol_per_kg"]
@@ -204,7 +205,7 @@ def main(argv=None):
     for ax, meth in zip(axc, METHODS):
         batches(ax, a.data / "exploration", meth, meta)
     # The outer rows named once on the left; the optimizer blocks between them carry their own names.
-    axc[0].set_yticks([0.5, 3.35], ["Acquired\nMOFs", "Method"])
+    axc[0].set_yticks([0.5, 2.1, 3.35], ["Acquired\nMOFs", "Optimizers", "Method"])
     axc[0].tick_params(axis="y", length=0)
     sm = plt.cm.ScalarMappable(norm=NORM, cmap=SCALE)
     cb = fig.colorbar(sm, cax=cax, ticks=[0, 50, 75, 100])
@@ -212,10 +213,12 @@ def main(argv=None):
     cb.set_label("Batch exploration")
     cb.outline.set_visible(False)
 
-    handles = [Patch(color=col, label=name) for name, col in METHODS.values()]
-    handles += [Line2D([], [], color=INK, ls=ls, lw=1.2, label=name) for name, ls in MODES.values()]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.62, 4.38 / H), ncols=4, handlelength=1.6,
-               columnspacing=1.2, frameon=False)
+    # Each panel names its own series, boxed in the corner its data leave empty.
+    box = dict(frameon=True, fancybox=False, framealpha=1, handlelength=1.6, borderpad=0.5, borderaxespad=0.6)
+    methods = [Patch(color=col, label=name) for name, col in METHODS.values()]
+    modes = [Line2D([], [], color=INK, ls=ls, lw=1.2, label=name) for name, ls in MODES.values()]
+    for ax, handles, loc in ((axa, methods, "upper left"), (axb, methods + modes, "upper right")):
+        ax.legend(handles=handles, loc=loc, **box).get_frame().set(edgecolor=INK, linewidth=0.5)
 
     fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=14 if k == "c" else 6))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]
