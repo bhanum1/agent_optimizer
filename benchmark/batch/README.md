@@ -9,9 +9,9 @@ the source run paths. The data was received as `fig_5.zip` on 2026-12-09 (md5
 
 | Folder | Panel | Contents |
 | --- | --- | --- |
-| `acceleration/` | a | Evaluations to a top-1% MOF per run, the random-search baseline (three runs) and the four bars |
+| `acceleration/` | a, c | Evaluations to a top-1% MOF per run, the random-search baseline (three runs) and the four bars; c classifies the grey-box picks in its `evaluations.csv` |
 | `cost/` | b | Model calls with their cost, and the mean regret against cumulative cost |
-| `exploration/` | c | One grey-box seed per method: each batch's spread in descriptor space and Cheapest Lunch's optimizer blocks |
+| `exploration/` | none | One grey-box seed per method: each batch's spread in descriptor space and Cheapest Lunch's optimizer blocks (an earlier panel c) |
 
 Regret and uptake are in mol/kg of CO₂, and cost in USD.
 

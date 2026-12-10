@@ -13,17 +13,16 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
     standard errors.
 (b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
     five seeds with a band of one standard error.
-(c) One grey-box run per method (seed 1), side by side: each batch coloured by how spread its
-    four MOFs are in descriptor space, as a share of that run's widest batch (exploration), with
-    the best MOF's batch starred. Cheapest Lunch's batches sit under the optimizer blocks it wrote,
-    named in short in white boxes (BLOCK_NAMES): the strip under them already shows each block's
-    exploration, and text never sits on a coloured fill.
+(c) What each method picks, grey box, five seeds, side by side under the method's mean best
+    uptake and how it chooses. Each pick is, in this order: exploitative, if it is among the 10% of
+    unsampled MOFs nearest (Euclidean, 26 min-max-scaled descriptors) the best MOF found before its
+    batch; shared, if at least two other seeds of the same method also picked it, at any time;
+    exploratory otherwise. Shares per batch over the five seeds, smoothed over three batches.
 """
 from __future__ import annotations
 
 import argparse
 import csv
-import json
 from collections import defaultdict
 from pathlib import Path
 
@@ -33,9 +32,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, PowerNorm  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import FancyBboxPatch, Patch, Rectangle  # noqa: E402
+from matplotlib.patches import FancyBboxPatch, Patch  # noqa: E402
+from scipy.spatial.distance import cdist  # noqa: E402
+
+from aobench.pool_task import DATA as POOL_DATA  # noqa: E402
 
 DATA = Path("benchmark/batch")
 POOL = Path("benchmark/graybox/pool/mat_5.csv")  # the same 8540 MOFs, row for row
@@ -46,17 +47,14 @@ MODES = {"Black box": ("Black box", "-"), "Gray box": ("Grey box", "--")}
 INK, REF, GRID = phdstyle.neutral["text"], phdstyle.neutral["reference"], phdstyle.neutral["grid"]
 F = phdstyle.palette["fonts"]
 SIZE = F["size"]  # one size for all text; only the panel letters are bold
-# Exploration in panel c: the house sequential map, light (a tight batch) to dark (a spread one),
-# truncated so a tight batch is not paper-white. A square-law norm keeps the dark end for the
-# widest batches: the median batch (45%) sits in the light half rather than mid-scale.
-SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("phd_sequential")(np.linspace(0.08, 0.9, 256)))
-NORM = PowerNorm(2, 0, 100)
 W, H = phdstyle.figsize("double", 1)[0], 4.6
-# Panel c's optimizer blocks, by optimizer_key in optimizer_blocks.csv: short enough for a 12-evaluation
-# block at half the figure's width (about five characters a line at the house size).
-BLOCK_NAMES = {"kmeans_init": "Initial\ndesign", "gp_rank_qlogei": "GP\nEI", "gp_rank_qlogei_2": "GP\nEI",
-               "gp_sub11_qlogei": "11-D\nGP", "gp_ens_ml_all_qlogei": "2 GPs\nEI",
-               "gp_ens3_exploit_ucb": "3 GPs\nUCB"}  # inches; the axes below are placed in inches
+# Panel c's 26 descriptors (the exploration export's x1..x26) as columns of the full MAT-5 table.
+DESCRIPTORS = ["x6", "x14", "x61", "x69", "x77", "x85", "x89", "x96", "x98", "x137", "x143", "x165", "x184",
+               "x206", "x208", "x231", "x260", "x280", "x281", "x284", "x294", "x334", "x367", "x374", "x378",
+               "x80"]
+KINDS = {"Shared": phdstyle.colors["raspberry"], "Exploitative": phdstyle.colors["blue"],
+         "Exploratory": phdstyle.colors["sage"]}  # stacked bottom to top
+HOW = {"CheapestLunch": "LLM designs optimizers", "LLM optimizer": "LLM selects every batch"}
 
 
 def _rows(path: Path) -> list[dict[str, str]]:
@@ -134,54 +132,71 @@ def cost(ax, folder: Path):
     ax.set_ylabel("Regret (mol/kg)")
 
 
-def _ink(rgba):
-    """Black or white, whichever reads on this fill (the star marking the best batch)."""
-    r, g, b = rgba[:3]
-    return INK if 0.299 * r + 0.587 * g + 0.114 * b > 0.5 else "white"
+def picks(evaluations: Path, pool: Path) -> dict[str, np.ndarray]:
+    """Grey box: method -> (seed, batch) array of each pick's kind, an index into KINDS."""
+    with open(pool, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    X = np.array([[float(r[c]) for c in DESCRIPTORS] for r in rows])
+    X = (X - X.min(0)) / (X.max(0) - X.min(0))
+    y = np.array([float(r["y"]) for r in rows])
+    runs = defaultdict(dict)
+    for r in _rows(evaluations):
+        if r["mode"] == "Gray box":
+            runs[r["model"]].setdefault(int(r["seed"]), []).append((int(r["evaluation"]), int(r["candidate_pool_index"])))
+    out = {}
+    for meth, seeds in runs.items():
+        ids = {s: np.array([i for _, i in sorted(v)]) for s, v in seeds.items()}
+        kinds = []
+        for s, mine in ids.items():
+            others = defaultdict(int)
+            for t, theirs in ids.items():
+                for i in set(theirs) if t != s else ():
+                    others[i] += 1
+            batch, k = np.arange(len(mine)) // BATCH, []
+            for n, i in enumerate(mine):
+                seen = mine[batch < batch[n]]
+                kind = 2
+                if len(seen):
+                    d = cdist(X[[seen[np.argmax(y[seen])]]], X)[0]
+                    free = np.ones(len(y), bool)
+                    free[seen] = False
+                    if (d[free] < d[i]).sum() + 1 <= 0.1 * free.sum():  # its rank by distance, 1 = nearest
+                        kind = 1
+                if kind == 2 and others[i] >= 2:
+                    kind = 0
+                k.append(kind)
+            kinds.append(np.array(k).reshape(-1, BATCH))
+        out[meth] = np.stack(kinds)
+    return out
 
 
-def batches(ax, folder: Path, meth: str, meta: dict):
-    """One run: the batches as a strip, and above it what decided them."""
-    rows = [r for r in _rows(folder / "batches.csv") if r["model"] == meth]
-    for r in rows:
-        x0, x1 = float(r["x_start"]), float(r["x_end"])
-        ax.add_patch(Rectangle((x0, 0), x1 - x0, 1, fc=SCALE(NORM(float(r["exploration_pct"]))), ec="white",
-                               lw=0.6))
-        if r["mark_with_star"] == "1":
-            fill = SCALE(NORM(float(r["exploration_pct"])))
-            ax.plot(float(r["star_x"]), 0.5, "*", ms=5.5, color=_ink(fill), mew=0, zorder=4)
-    box = {"boxstyle": "round,pad=0,rounding_size=0.12", "fc": "white"}
-    if meth == "CheapestLunch":
-        header = "LLM designs optimizer blocks"
-        for b in _rows(folder / "optimizer_blocks.csv"):
-            x0, x1 = float(b["x_start"]), float(b["x_end"])
-            ax.add_patch(Rectangle((x0 + 0.4, 1.35), x1 - x0 - 0.8, 1.5, fc="white", ec=METHODS[meth][1],
-                                   lw=0.8))
-            ax.text((x0 + x1) / 2, 2.1, BLOCK_NAMES[b["optimizer_key"]], ha="center", va="center",
-                    linespacing=1.05)
-        for x in meta["optimizer_block_guide_x"]:
-            ax.plot([x, x], [1.0, 1.35], ls=(0, (2, 2)), color=REF, lw=0.6)
-    else:
-        header = "LLM selects next batch"
-        ax.add_patch(Rectangle((0.4, 1.35), 99.2, 1.5, fc="white", ec=METHODS[meth][1], lw=0.8))
-        ax.text(50, 2.1, "Chosen from the LLM's\npretrained knowledge", ha="center", va="center",
-                linespacing=1.05)
-    ax.add_patch(FancyBboxPatch((0, 3.0), 100, 0.7, ec=METHODS[meth][1], lw=0.8, **box))
-    ax.text(50, 3.35, header, ha="center", va="center")
-    best = meta["models"][meth]["best_uptake_mol_per_kg"]
-    ax.text(50, 3.85, f"{METHODS[meth][0]} (best: {best:.2f} mol/kg)", ha="center", va="bottom")
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 3.75)
-    ax.set_xticks(range(0, 101, 20))
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
+def strategy(ax, kinds: np.ndarray, meth: str, best: np.ndarray):
+    """One method's share of each kind of pick over the run, under how it chooses."""
+    share = np.stack([(kinds == k).mean((0, 2)) for k in range(len(KINDS))]) * 100
+    share = np.stack([np.convolve(np.pad(v, 1, mode="edge"), np.ones(3) / 3, "valid") for v in share])
+    # Each batch's share at its middle, held flat to the run's two ends.
+    x = np.r_[0, np.arange(share.shape[1]) * BATCH + BATCH / 2, BUDGET]
+    ax.stackplot(x, np.pad(share, ((0, 0), (1, 1)), mode="edge"), colors=list(KINDS.values()), lw=0)
+    ax.set_xlim(0, BUDGET)
+    ax.set_ylim(0, 100)
+    ax.set_xticks(range(0, 101, 25))
+    ax.set_yticks([0, 50, 100])
     ax.set_xlabel("Evaluations")
+    col = METHODS[meth][1]
+    ax.add_artist(FancyBboxPatch((0, 1.08), 1, 0.2, boxstyle="round,pad=0,rounding_size=0.02", fc="white",
+                                 ec=col, lw=0.8, transform=ax.transAxes, clip_on=False))
+    ax.text(0.5, 1.18, HOW[meth], ha="center", va="center", transform=ax.transAxes)
+    se = best.std(ddof=1) / np.sqrt(len(best))
+    ax.text(0.5, 1.33, f"{METHODS[meth][0]} (best: {best.mean():.2f} ± {se:.2f} mol/kg)", ha="center",
+            va="bottom", transform=ax.transAxes)
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("--pool", type=Path, default=POOL)
+    p.add_argument("--descriptors", type=Path, default=POOL_DATA / "mat_5" / "main.csv",
+                   help="the full MAT-5 table (8540 rows, descriptors x1..x396), row for row as --pool")
     p.add_argument("--random-seeds", type=int, default=100)
     p.add_argument("--out", type=Path, default=Path("benchmark/figures/fig5/fig5_paper"))
     a = p.parse_args(argv)
@@ -193,25 +208,21 @@ def main(argv=None):
 
     axa = inches(0.55, 2.75, 1.75, 1.45)
     axb = inches(3.0, 2.75, W - 3.05, 1.45)
-    axc = [inches(0.8, 0.4, 2.7, 1.45), inches(3.85, 0.4, 2.7, 1.45)]
-    cax = inches(6.85, 0.4, 0.1, 1.05)
+    axc = [inches(0.8, 0.4, 2.55, 1.1), inches(3.75, 0.4, 2.55, 1.1)]
 
     rnd = random_search(a.pool, a.random_seeds)
     acc = acceleration(a.data / "acceleration", rnd)
     bars(axa, acc)
     cost(axb, a.data / "cost")
-    with open(a.data / "exploration" / "plot_metadata.json") as f:
-        meta = json.load(f)
+    kinds = picks(a.data / "acceleration" / "evaluations.csv", a.descriptors)
+    best = defaultdict(lambda: defaultdict(float))
+    for r in _rows(a.data / "acceleration" / "evaluations.csv"):
+        if r["mode"] == "Gray box":
+            best[r["model"]][r["seed"]] = max(best[r["model"]][r["seed"]], float(r["co2_uptake_mol_per_kg"]))
     for ax, meth in zip(axc, METHODS):
-        batches(ax, a.data / "exploration", meth, meta)
-    # The outer rows named once on the left; the optimizer blocks between them carry their own names.
-    axc[0].set_yticks([0.5, 2.1, 3.35], ["Acquired\nMOFs", "Optimizers", "Method"])
-    axc[0].tick_params(axis="y", length=0)
-    sm = plt.cm.ScalarMappable(norm=NORM, cmap=SCALE)
-    cb = fig.colorbar(sm, cax=cax, ticks=[0, 50, 75, 100])
-    cb.ax.set_yticklabels(["0%", "50%", "75%", "100%"])
-    cb.set_label("Batch exploration")
-    cb.outline.set_visible(False)
+        strategy(ax, kinds[meth], meth, np.array(list(best[meth].values())))
+    axc[0].set_ylabel("Picks (%)")
+    axc[1].set_yticklabels([])
 
     # Each panel names its own series, boxed in the corner its data leave empty.
     box = dict(frameon=True, fancybox=False, framealpha=1, handlelength=1.6, borderpad=0.5, borderaxespad=0.6)
@@ -219,8 +230,12 @@ def main(argv=None):
     modes = [Line2D([], [], color=INK, ls=ls, lw=1.2, label=name) for name, ls in MODES.values()]
     for ax, handles, loc in ((axa, methods, "upper left"), (axb, methods + modes, "upper right")):
         ax.legend(handles=handles, loc=loc, **box).get_frame().set(edgecolor=INK, linewidth=0.5)
+    # c's two panels share one key, beside them: neither has a corner the stacks leave empty.
+    axc[1].legend(handles=[Patch(color=c, label=k) for k, c in reversed(KINDS.items())], loc="center left",
+                  bbox_to_anchor=(1.04, 0.5), **{**box, "borderaxespad": 0}).get_frame().set(edgecolor=INK,
+                                                                                            linewidth=0.5)
 
-    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=14 if k == "c" else 6))  # type: ignore[attr-defined]
+    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=26 if k == "c" else 6))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]
     phdstyle.save(fig, a.out)
     print(f"random search: {rnd.mean():.2f} +/- {rnd.std(ddof=1) / np.sqrt(len(rnd)):.2f} evaluations "
