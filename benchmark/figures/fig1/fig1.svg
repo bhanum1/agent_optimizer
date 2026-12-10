@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" width="1020" height="576" viewBox="0 0 1020 576" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" width="1064.1" height="628.7" viewBox="0 0 1064.1 628.7" role="img">
   <title>Cheapest Lunch · Fixed and adaptive optimization</title>
   <desc>The standard optimization loop aligns with a comparison of fixed optimizers across three task landscapes. The agent loop aligns with the adaptive optimizer sequence for each task.</desc>
-  <rect width="1020" height="576" fill="#FFFFFF" />
-  <g transform="translate(18 21.4) scale(0.635)" id="standard-loop-panel" inkscape:groupmode="layer" inkscape:label="Standard Loop">
+  <rect width="1064.1" height="628.7" fill="#FFFFFF" />
+  <g transform="translate(18 22.604) scale(0.75294)" id="standard-loop-panel" inkscape:groupmode="layer" inkscape:label="Standard Loop">
     <g id="three-stage" transform="translate(0 0) scale(.748)">
       <path id="three-stage-blue-backdrop" d="M0 106 V28 Q0 0 28 0 H472 Q500 0 500 28 V106 L250 250 Z" fill="#E7EAF4" />
       <path id="three-stage-gold-backdrop" d="M0 106 L250 250 V500 H28 Q0 500 0 472 Z" fill="#F5EDE3" />
@@ -42,7 +42,7 @@
       <text font-weight="bold" x="250" y="45" font-family="Helvetica, Arial, sans-serif" font-size="30.11" text-anchor="middle" fill="#000000" id="three-stage-title">Standard Loop</text>
     </g>
   </g>
-  <g transform="translate(18 317.255) scale(0.635)" id="agent-loop-panel" inkscape:groupmode="layer" inkscape:label="Agent Loop">
+  <g transform="translate(18 325.747) scale(0.75294)" id="agent-loop-panel" inkscape:groupmode="layer" inkscape:label="Agent Loop">
     <g id="four-stage" transform="translate(0 0) scale(.748)">
       <path id="four-stage-blue-backdrop" d="M0 105.662 V28 Q0 0 28 0 H250 V250 Z" fill="#E7EAF4" />
       <path id="four-stage-red-backdrop" d="M250 0 H472 Q500 0 500 28 V472 Q500 500 472 500 H250 Z" fill="#F1EAF9" />
@@ -96,7 +96,7 @@
       </g>
     </g>
   </g>
-  <g id="optimizer-landscape-comparison" transform="translate(282 18)" inkscape:groupmode="layer" inkscape:label="Right panel artwork">
+  <g id="optimizer-landscape-comparison" transform="translate(326.110 18)" inkscape:groupmode="layer" inkscape:label="Right panel artwork">
     <defs>
       <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
     </defs>
@@ -196,113 +196,113 @@
       </g>
       <g id="axes_7">
         <g id="patch_5">
-          <path d="M 17.352 538.56  L 222.648 538.56  Q 232.8 538.56 232.8 529.4232  L 232.8 344.6568  Q 232.8 335.52 222.648 335.52  L 17.352 335.52  Q 7.2 335.52 7.2 344.6568  L 7.2 529.4232  Q 7.2 538.56 17.352 538.56  z " clip-path="url(#p1b0f6d4d61)" style="fill: #ffffff" />
+          <path d="M 17.352 598.6246  L 222.648 598.6246  Q 232.8 598.6246 232.8 586.7849  L 232.8 347.3597  Q 232.8 335.5200 222.648 335.5200  L 17.352 335.5200  Q 7.2 335.5200 7.2 347.3597  L 7.2 586.7849  Q 7.2 598.6246 17.352 598.6246  z " clip-path="url(#p1b0f6d4d61)" style="fill: #ffffff" />
         </g>
         <g id="patch_6">
-          <path d="M 25.248 387.6336  L 214.752 387.6336  Q 221.52 387.6336 221.52 381.5424  L 221.52 350.748  Q 221.52 344.6568 214.752 344.6568  L 25.248 344.6568  Q 18.48 344.6568 18.48 350.748  L 18.48 381.5424  Q 18.48 387.6336 25.248 387.6336  z " clip-path="url(#p1b0f6d4d61)" style="fill: #E9E9E9; stroke: #9A9A9A; stroke-width: 1" />
+          <path d="M 25.248 403.0502  L 214.752 403.0502  Q 221.52 403.0502 221.52 395.1571  L 221.52 355.2528  Q 221.52 347.3597 214.752 347.3597  L 25.248 347.3597  Q 18.48 347.3597 18.48 355.2528  L 18.48 395.1571  Q 18.48 403.0502 25.248 403.0502  z " clip-path="url(#p1b0f6d4d61)" style="fill: #E9E9E9; stroke: #9A9A9A; stroke-width: 1" />
         </g>
         <g id="patch_7">
-          <path d="M 25.248 447.8688  L 214.752 447.8688  Q 221.52 447.8688 221.52 441.7776  L 221.52 410.9832  Q 221.52 404.892 214.752 404.892  L 25.248 404.892  Q 18.48 404.892 18.48 410.9832  L 18.48 441.7776  Q 18.48 447.8688 25.248 447.8688  z " clip-path="url(#p1b0f6d4d61)" style="fill: #C7E9E9; stroke: #009D9A; stroke-width: 1" />
+          <path d="M 25.248 481.1046  L 214.752 481.1046  Q 221.52 481.1046 221.52 473.2114  L 221.52 433.3072  Q 221.52 425.4141 214.752 425.4141  L 25.248 425.4141  Q 18.48 425.4141 18.48 433.3072  L 18.48 473.2114  Q 18.48 481.1046 25.248 481.1046  z " clip-path="url(#p1b0f6d4d61)" style="fill: #C7E9E9; stroke: #009D9A; stroke-width: 1" />
         </g>
         <g id="patch_8">
-          <path d="M 25.248 508.104  L 214.752 508.104  Q 221.52 508.104 221.52 502.0128  L 221.52 471.2184  Q 221.52 465.1272 214.752 465.1272  L 25.248 465.1272  Q 18.48 465.1272 18.48 471.2184  L 18.48 502.0128  Q 18.48 508.104 25.248 508.104  z " clip-path="url(#p1b0f6d4d61)" style="fill: #ECD2DA; stroke: #AA3155; stroke-width: 1" />
+          <path d="M 25.248 559.1589  L 214.752 559.1589  Q 221.52 559.1589 221.52 551.2658  L 221.52 511.3616  Q 221.52 503.4685 214.752 503.4685  L 25.248 503.4685  Q 18.48 503.4685 18.48 511.3616  L 18.48 551.2658  Q 18.48 559.1589 25.248 559.1589  z " clip-path="url(#p1b0f6d4d61)" style="fill: #ECD2DA; stroke: #AA3155; stroke-width: 1" />
         </g>
         <g id="patch_9">
-          <path d="M 120 390.442006  Q 120 396.260393 120 399.395499  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
-          <path d="M 123.4 392.595499  L 120 399.395499  L 116.6 392.595499  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 120 406.6894  Q 120 414.2290 120 418.2916  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 123.4 409.4800  L 120 418.2916  L 116.6 409.4800  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
         </g>
         <g id="patch_10">
-          <path d="M 120 450.677206  Q 120 456.495593 120 459.630699  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
-          <path d="M 123.4 452.830699  L 120 459.630699  L 116.6 452.830699  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 120 484.7438  Q 120 492.2834 120 496.3460  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 123.4 487.5343  L 120 496.3460  L 116.6 487.5343  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
         </g>
         <g id="PathCollection_13">
           <g>
-            <use xlink:href="#m416c20c440" x="80.398" y="525.3624" style="fill: #D0DDC4; stroke: #799E55; stroke-width: 1" />
+            <use xlink:href="#m416c20c440" x="80.398" y="581.5228" style="fill: #D0DDC4; stroke: #799E55; stroke-width: 1" />
           </g>
         </g>
       </g>
       <g id="axes_8">
         <g id="patch_11">
-          <path d="M 257.352 538.56  L 462.648 538.56  Q 472.8 538.56 472.8 529.4232  L 472.8 344.6568  Q 472.8 335.52 462.648 335.52  L 257.352 335.52  Q 247.2 335.52 247.2 344.6568  L 247.2 529.4232  Q 247.2 538.56 257.352 538.56  z " clip-path="url(#p4cbcd854c7)" style="fill: #ffffff" />
+          <path d="M 257.352 598.6246  L 462.648 598.6246  Q 472.8 598.6246 472.8 586.7849  L 472.8 347.3597  Q 472.8 335.5200 462.648 335.5200  L 257.352 335.5200  Q 247.2 335.5200 247.2 347.3597  L 247.2 586.7849  Q 247.2 598.6246 257.352 598.6246  z " clip-path="url(#p4cbcd854c7)" style="fill: #ffffff" />
         </g>
         <g id="patch_12">
-          <path d="M 265.248 372.5748  L 454.752 372.5748  Q 461.52 372.5748 461.52 366.4836  L 461.52 350.748  Q 461.52 344.6568 454.752 344.6568  L 265.248 344.6568  Q 258.48 344.6568 258.48 350.748  L 258.48 366.4836  Q 258.48 372.5748 265.248 372.5748  z " clip-path="url(#p4cbcd854c7)" style="fill: #E9E9E9; stroke: #9A9A9A; stroke-width: 1" />
+          <path d="M 265.248 383.5366  L 454.752 383.5366  Q 461.52 383.5366 461.52 375.6435  L 461.52 355.2528  Q 461.52 347.3597 454.752 347.3597  L 265.248 347.3597  Q 258.48 347.3597 258.48 355.2528  L 258.48 375.6435  Q 258.48 383.5366 265.248 383.5366  z " clip-path="url(#p4cbcd854c7)" style="fill: #E9E9E9; stroke: #9A9A9A; stroke-width: 1" />
         </g>
         <g id="patch_13">
-          <path d="M 265.248 417.7512  L 454.752 417.7512  Q 461.52 417.7512 461.52 411.66  L 461.52 395.9244  Q 461.52 389.8332 454.752 389.8332  L 265.248 389.8332  Q 258.48 389.8332 258.48 395.9244  L 258.48 411.66  Q 258.48 417.7512 265.248 417.7512  z " clip-path="url(#p4cbcd854c7)" style="fill: #D7DCEC; stroke: #4961AA; stroke-width: 1" />
+          <path d="M 265.248 442.0774  L 454.752 442.0774  Q 461.52 442.0774 461.52 434.1842  L 461.52 413.7936  Q 461.52 405.9005 454.752 405.9005  L 265.248 405.9005  Q 258.48 405.9005 258.48 413.7936  L 258.48 434.1842  Q 258.48 442.0774 265.248 442.0774  z " clip-path="url(#p4cbcd854c7)" style="fill: #D7DCEC; stroke: #4961AA; stroke-width: 1" />
         </g>
         <g id="patch_14">
-          <path d="M 265.248 462.9276  L 454.752 462.9276  Q 461.52 462.9276 461.52 456.8364  L 461.52 441.1008  Q 461.52 435.0096 454.752 435.0096  L 265.248 435.0096  Q 258.48 435.0096 258.48 441.1008  L 258.48 456.8364  Q 258.48 462.9276 265.248 462.9276  z " clip-path="url(#p4cbcd854c7)" style="fill: #C7E9E9; stroke: #009D9A; stroke-width: 1" />
+          <path d="M 265.248 500.6182  L 454.752 500.6182  Q 461.52 500.6182 461.52 492.7250  L 461.52 472.3344  Q 461.52 464.4413 454.752 464.4413  L 265.248 464.4413  Q 258.48 464.4413 258.48 472.3344  L 258.48 492.7250  Q 258.48 500.6182 265.248 500.6182  z " clip-path="url(#p4cbcd854c7)" style="fill: #C7E9E9; stroke: #009D9A; stroke-width: 1" />
         </g>
         <g id="patch_15">
-          <path d="M 265.248 508.104  L 454.752 508.104  Q 461.52 508.104 461.52 502.0128  L 461.52 486.2772  Q 461.52 480.186 454.752 480.186  L 265.248 480.186  Q 258.48 480.186 258.48 486.2772  L 258.48 502.0128  Q 258.48 508.104 265.248 508.104  z " clip-path="url(#p4cbcd854c7)" style="fill: #C7E9E9; stroke: #009D9A; stroke-width: 1" />
+          <path d="M 265.248 559.1589  L 454.752 559.1589  Q 461.52 559.1589 461.52 551.2658  L 461.52 530.8752  Q 461.52 522.9821 454.752 522.9821  L 265.248 522.9821  Q 258.48 522.9821 258.48 530.8752  L 258.48 551.2658  Q 258.48 559.1589 265.248 559.1589  z " clip-path="url(#p4cbcd854c7)" style="fill: #C7E9E9; stroke: #009D9A; stroke-width: 1" />
         </g>
         <g id="patch_16">
-          <path d="M 360 375.383206  Q 360 381.201593 360 384.336699  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
-          <path d="M 363.4 377.536699  L 360 384.336699  L 356.6 377.536699  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 360 387.1758  Q 360 394.7154 360 398.7780  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 363.4 389.9664  L 360 398.7780  L 356.6 389.9664  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
         </g>
         <g id="patch_17">
-          <path d="M 360 420.559606  Q 360 426.377993 360 429.513099  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
-          <path d="M 363.4 422.713099  L 360 429.513099  L 356.6 422.713099  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 360 445.7166  Q 360 453.2562 360 457.3188  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 363.4 448.5071  L 360 457.3188  L 356.6 448.5071  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
         </g>
         <g id="patch_18">
-          <path d="M 360 465.736006  Q 360 471.554393 360 474.689499  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
-          <path d="M 363.4 467.889499  L 360 474.689499  L 356.6 467.889499  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 360 504.2574  Q 360 511.7970 360 515.8595  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 363.4 507.0479  L 360 515.8595  L 356.6 507.0479  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
         </g>
         <g id="PathCollection_14">
           <g>
-            <use xlink:href="#m416c20c440" x="320.398" y="525.3624" style="fill: #D0DDC4; stroke: #799E55; stroke-width: 1" />
+            <use xlink:href="#m416c20c440" x="320.398" y="581.5228" style="fill: #D0DDC4; stroke: #799E55; stroke-width: 1" />
           </g>
         </g>
       </g>
       <g id="axes_9">
         <g id="patch_19">
-          <path d="M 497.352 538.56  L 702.648 538.56  Q 712.8 538.56 712.8 529.4232  L 712.8 344.6568  Q 712.8 335.52 702.648 335.52  L 497.352 335.52  Q 487.2 335.52 487.2 344.6568  L 487.2 529.4232  Q 487.2 538.56 497.352 538.56  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #ffffff" />
+          <path d="M 497.352 598.6246  L 702.648 598.6246  Q 712.8 598.6246 712.8 586.7849  L 712.8 347.3597  Q 712.8 335.5200 702.648 335.5200  L 497.352 335.5200  Q 487.2 335.5200 487.2 347.3597  L 487.2 586.7849  Q 487.2 598.6246 497.352 598.6246  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #ffffff" />
         </g>
         <g id="patch_20">
-          <path d="M 505.248 372.5748  L 694.752 372.5748  Q 701.52 372.5748 701.52 366.4836  L 701.52 350.748  Q 701.52 344.6568 694.752 344.6568  L 505.248 344.6568  Q 498.48 344.6568 498.48 350.748  L 498.48 366.4836  Q 498.48 372.5748 505.248 372.5748  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #E9E9E9; stroke: #9A9A9A; stroke-width: 1" />
+          <path d="M 505.248 383.5366  L 694.752 383.5366  Q 701.52 383.5366 701.52 375.6435  L 701.52 355.2528  Q 701.52 347.3597 694.752 347.3597  L 505.248 347.3597  Q 498.48 347.3597 498.48 355.2528  L 498.48 375.6435  Q 498.48 383.5366 505.248 383.5366  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #E9E9E9; stroke: #9A9A9A; stroke-width: 1" />
         </g>
         <g id="patch_21">
-          <path d="M 505.248 417.7512  L 694.752 417.7512  Q 701.52 417.7512 701.52 411.66  L 701.52 395.9244  Q 701.52 389.8332 694.752 389.8332  L 505.248 389.8332  Q 498.48 389.8332 498.48 395.9244  L 498.48 411.66  Q 498.48 417.7512 505.248 417.7512  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #D7DCEC; stroke: #4961AA; stroke-width: 1" />
+          <path d="M 505.248 442.0774  L 694.752 442.0774  Q 701.52 442.0774 701.52 434.1842  L 701.52 413.7936  Q 701.52 405.9005 694.752 405.9005  L 505.248 405.9005  Q 498.48 405.9005 498.48 413.7936  L 498.48 434.1842  Q 498.48 442.0774 505.248 442.0774  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #D7DCEC; stroke: #4961AA; stroke-width: 1" />
         </g>
         <g id="patch_22">
-          <path d="M 505.248 462.9276  L 694.752 462.9276  Q 701.52 462.9276 701.52 456.8364  L 701.52 441.1008  Q 701.52 435.0096 694.752 435.0096  L 505.248 435.0096  Q 498.48 435.0096 498.48 441.1008  L 498.48 456.8364  Q 498.48 462.9276 505.248 462.9276  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #ECD2DA; stroke: #AA3155; stroke-width: 1" />
+          <path d="M 505.248 500.6182  L 694.752 500.6182  Q 701.52 500.6182 701.52 492.7250  L 701.52 472.3344  Q 701.52 464.4413 694.752 464.4413  L 505.248 464.4413  Q 498.48 464.4413 498.48 472.3344  L 498.48 492.7250  Q 498.48 500.6182 505.248 500.6182  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #ECD2DA; stroke: #AA3155; stroke-width: 1" />
         </g>
         <g id="patch_23">
-          <path d="M 505.248 508.104  L 694.752 508.104  Q 701.52 508.104 701.52 502.0128  L 701.52 486.2772  Q 701.52 480.186 694.752 480.186  L 505.248 480.186  Q 498.48 480.186 498.48 486.2772  L 498.48 502.0128  Q 498.48 508.104 505.248 508.104  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #ECDCC9; stroke: #A8620A; stroke-width: 1" />
+          <path d="M 505.248 559.1589  L 694.752 559.1589  Q 701.52 559.1589 701.52 551.2658  L 701.52 530.8752  Q 701.52 522.9821 694.752 522.9821  L 505.248 522.9821  Q 498.48 522.9821 498.48 530.8752  L 498.48 551.2658  Q 498.48 559.1589 505.248 559.1589  z " clip-path="url(#pfe8cc2bdd9)" style="fill: #ECDCC9; stroke: #A8620A; stroke-width: 1" />
         </g>
         <g id="patch_24">
-          <path d="M 600 375.383206  Q 600 381.201593 600 384.336699  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
-          <path d="M 603.4 377.536699  L 600 384.336699  L 596.6 377.536699  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 600 387.1758  Q 600 394.7154 600 398.7780  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 603.4 389.9664  L 600 398.7780  L 596.6 389.9664  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
         </g>
         <g id="patch_25">
-          <path d="M 600 420.559606  Q 600 426.377993 600 429.513099  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
-          <path d="M 603.4 422.713099  L 600 429.513099  L 596.6 422.713099  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 600 445.7166  Q 600 453.2562 600 457.3188  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 603.4 448.5071  L 600 457.3188  L 596.6 448.5071  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
         </g>
         <g id="patch_26">
-          <path d="M 600 465.736006  Q 600 471.554393 600 474.689499  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
-          <path d="M 603.4 467.889499  L 600 474.689499  L 596.6 467.889499  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 600 504.2574  Q 600 511.7970 600 515.8595  " style="fill: none; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
+          <path d="M 603.4 507.0479  L 600 515.8595  L 596.6 507.0479  z " style="fill: #9A9A9A; stroke: #9A9A9A; stroke-width: 2.4; stroke-linecap: round" />
         </g>
         <g id="PathCollection_15">
           <g>
-            <use xlink:href="#m416c20c440" x="560.398" y="525.3624" style="fill: #D0DDC4; stroke: #799E55; stroke-width: 1" />
+            <use xlink:href="#m416c20c440" x="560.398" y="581.5228" style="fill: #D0DDC4; stroke: #799E55; stroke-width: 1" />
           </g>
         </g>
       </g>
     </g>
     <defs>
       <clipPath id="p1b0f6d4d61">
-        <rect x="7.2" y="335.52" width="225.6" height="203.04" />
+        <rect x="7.2" y="335.52" width="225.6" height="263.10" />
       </clipPath>
       <clipPath id="p4cbcd854c7">
-        <rect x="247.2" y="335.52" width="225.6" height="203.04" />
+        <rect x="247.2" y="335.52" width="225.6" height="263.10" />
       </clipPath>
       <clipPath id="pfe8cc2bdd9">
-        <rect x="487.2" y="335.52" width="225.6" height="203.04" />
+        <rect x="487.2" y="335.52" width="225.6" height="263.10" />
       </clipPath>
     </defs>
   </g>
-  <g id="right-panel-text" transform="translate(282 18)" inkscape:groupmode="layer" inkscape:label="Right panel text">
+  <g id="right-panel-text" transform="translate(326.110 18)" inkscape:groupmode="layer" inkscape:label="Right panel text">
     <text id="text_1" x="59.088" y="235.409" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#A8620A">Gradient-based</tspan> (L-BFGS-B)</text>
         <text id="text_3" x="59.088" y="251.249" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#009D9A">Evolutionary</tspan> (CMA-ES)</text>
         <text id="text_5" x="59.088" y="267.089" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000"><tspan fill="#4961AA">Bayesian</tspan> (GP-BO)</text>
@@ -327,34 +327,34 @@
     <text id="text_34" x="525.552" y="248.400" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
     <text id="text_35" x="525.552" y="264.240" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✗</text>
     <text id="text_36" x="525.552" y="280.080" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
-    <text id="text_37" x="27.504" y="369.435" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
-    <text id="text_38" x="212.52" text-anchor="end" y="368.606" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
-    <text id="text_39" x="27.504" y="429.618" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
-    <text id="text_40" x="212.52" text-anchor="end" y="428.841" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES</text>
-    <text id="text_41" x="27.504" y="489.853" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Trust-region</text>
-    <text id="text_42" x="212.52" text-anchor="end" y="489.076" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Quadratic model</text>
-    <text id="text_43" x="91.678" y="527.994" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
-    <text id="text_44" x="80.398" y="525.363" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
-    <text id="text_45" x="267.504" y="361.906" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
-    <text id="text_46" x="452.52" text-anchor="end" y="361.076" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
-    <text id="text_47" x="267.504" y="407.03" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Bayesian</text>
-    <text id="text_48" x="452.52" text-anchor="end" y="406.253" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">TuRBO (GP)</text>
-    <text id="text_49" x="267.504" y="452.206" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
-    <text id="text_50" x="452.52" text-anchor="end" y="451.429" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES</text>
-    <text id="text_51" x="267.504" y="497.382" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
-    <text id="text_52" x="452.52" text-anchor="end" y="496.605" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES restarts</text>
-    <text id="text_53" x="331.678" y="527.994" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
-    <text id="text_54" x="320.398" y="525.363" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
-    <text id="text_55" x="507.504" y="361.906" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
-    <text id="text_56" x="692.52" text-anchor="end" y="361.076" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
-    <text id="text_57" x="507.504" y="407.03" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Bayesian</text>
-    <text id="text_58" x="692.52" text-anchor="end" y="406.253" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">GP model</text>
-    <text id="text_59" x="507.504" y="452.206" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Trust-region</text>
-    <text id="text_60" x="692.52" text-anchor="end" y="451.429" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Quadratic model</text>
-    <text id="text_61" x="507.504" y="497.382" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Gradient-based</text>
-    <text id="text_62" x="692.52" text-anchor="end" y="496.605" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Newton steps</text>
-    <text id="text_63" x="571.678" y="527.994" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
-    <text id="text_64" x="560.398" y="525.363" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
+    <text id="text_37" x="27.504" y="378.285" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
+    <text id="text_38" x="212.52" text-anchor="end" y="377.210" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
+    <text id="text_39" x="27.504" y="456.271" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
+    <text id="text_40" x="212.52" text-anchor="end" y="455.265" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES</text>
+    <text id="text_41" x="27.504" y="534.326" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Trust-region</text>
+    <text id="text_42" x="212.52" text-anchor="end" y="533.319" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Quadratic model</text>
+    <text id="text_43" x="91.678" y="583.750" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
+    <text id="text_44" x="80.398" y="580.340" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
+    <text id="text_45" x="267.504" y="368.528" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
+    <text id="text_46" x="452.52" text-anchor="end" y="367.453" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
+    <text id="text_47" x="267.504" y="427.001" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Bayesian</text>
+    <text id="text_48" x="452.52" text-anchor="end" y="425.994" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">TuRBO (GP)</text>
+    <text id="text_49" x="267.504" y="485.542" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
+    <text id="text_50" x="452.52" text-anchor="end" y="484.535" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES</text>
+    <text id="text_51" x="267.504" y="544.082" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Evolutionary</text>
+    <text id="text_52" x="452.52" text-anchor="end" y="543.075" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">CMA-ES restarts</text>
+    <text id="text_53" x="331.678" y="583.750" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
+    <text id="text_54" x="320.398" y="580.340" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
+    <text id="text_55" x="507.504" y="368.528" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Space-filling</text>
+    <text id="text_56" x="692.52" text-anchor="end" y="367.453" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Sobol sweep</text>
+    <text id="text_57" x="507.504" y="427.001" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Bayesian</text>
+    <text id="text_58" x="692.52" text-anchor="end" y="425.994" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">GP model</text>
+    <text id="text_59" x="507.504" y="485.542" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Trust-region</text>
+    <text id="text_60" x="692.52" text-anchor="end" y="484.535" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Quadratic model</text>
+    <text id="text_61" x="507.504" y="544.082" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Gradient-based</text>
+    <text id="text_62" x="692.52" text-anchor="end" y="543.075" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Newton steps</text>
+    <text id="text_63" x="571.678" y="583.750" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000">Optimum found</text>
+    <text id="text_64" x="560.398" y="580.340" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-family="Helvetica, DejaVu Sans, Arial Unicode MS, sans-serif" fill="#000000">✓</text>
     <text id="text_65" font-weight="bold" x="360" y="14.8572" font-size="14.30" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Fixed optimization leads to No Free Lunch</text>
     <text id="text_66" x="120" y="50.4484" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Ill-conditioned valley</text>
     <text id="text_68" x="360" y="50.4484" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Flat plateaus</text>
