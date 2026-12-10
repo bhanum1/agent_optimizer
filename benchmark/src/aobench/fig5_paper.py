@@ -13,10 +13,11 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
     standard errors.
 (b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
     five seeds with a band of one standard error.
-(c) One grey-box run per method (seed 1): each batch coloured by how spread its four MOFs are in
-    descriptor space, as a share of that run's widest batch (exploration), with the best MOF's
-    batch starred. Cheapest Lunch's batches sit under the optimizer blocks it wrote, each block
-    coloured by its batches' mean.
+(c) One grey-box run per method (seed 1), one above the other on the same evaluation axis: each
+    batch coloured by how spread its four MOFs are in descriptor space, as a share of that run's
+    widest batch (exploration), with the best MOF's batch starred. Cheapest Lunch's batches sit
+    under the optimizer blocks it wrote, named in white boxes: the strip under them already shows
+    each block's exploration, and text never sits on a coloured fill.
 """
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, PowerNorm, to_rgb  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, PowerNorm  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch, Rectangle  # noqa: E402
 
@@ -45,13 +46,13 @@ METHODS = {"CheapestLunch": ("Cheapest Lunch", phdstyle.primary),
 MODES = {"Black box": ("Black box", "-"), "Gray box": ("Grey box", "--")}
 INK, REF, GRID = phdstyle.neutral["text"], phdstyle.neutral["reference"], phdstyle.neutral["grid"]
 F = phdstyle.palette["fonts"]
-SIZE, LABEL = F["size"], F["label_size"]
+SIZE = F["size"]  # one size for all text; only the panel letters are bold
 # Exploration in panel c: the house sequential map, light (a tight batch) to dark (a spread one),
 # truncated so a tight batch is not paper-white. A square-law norm keeps the dark end for the
 # widest batches: the median batch (45%) sits in the light half rather than mid-scale.
 SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("phd_sequential")(np.linspace(0.08, 0.9, 256)))
 NORM = PowerNorm(2, 0, 100)
-W, H = phdstyle.figsize("double", 1)[0], 4.6  # inches; the axes below are placed in inches
+W, H = phdstyle.figsize("double", 1)[0], 5.65  # inches; the axes below are placed in inches
 
 
 def _rows(path: Path) -> list[dict[str, str]]:
@@ -130,7 +131,7 @@ def cost(ax, folder: Path):
 
 
 def _ink(rgba):
-    """Black or white text, whichever reads on this fill."""
+    """Black or white, whichever reads on this fill (the star marking the best batch)."""
     r, g, b = rgba[:3]
     return INK if 0.299 * r + 0.587 * g + 0.114 * b > 0.5 else "white"
 
@@ -145,31 +146,28 @@ def batches(ax, folder: Path, meth: str, meta: dict):
         if r["mark_with_star"] == "1":
             fill = SCALE(NORM(float(r["exploration_pct"])))
             ax.plot(float(r["star_x"]), 0.5, "*", ms=5.5, color=_ink(fill), mew=0, zorder=4)
-    r, g, b = to_rgb(METHODS[meth][1])
-    box = {"boxstyle": "round,pad=0,rounding_size=0.12", "fc": (0.1 * r + 0.9, 0.1 * g + 0.9, 0.1 * b + 0.9)}
+    box = {"boxstyle": "round,pad=0,rounding_size=0.12", "fc": "white"}
     if meth == "CheapestLunch":
         header = "LLM designs optimizer blocks"
         for b in _rows(folder / "optimizer_blocks.csv"):
             x0, x1 = float(b["x_start"]), float(b["x_end"])
-            fill = SCALE(NORM(float(b["mean_exploration_pct"])))
-            ax.add_patch(Rectangle((x0, 1.55), x1 - x0, 1.2, fc=fill, ec="white", lw=0.8))
-            # Wrapped to the block's width: a 12-evaluation block takes about seven characters.
-            label = "\n".join(textwrap.fill(b[k], max(6, int(0.6 * (x1 - x0))), break_on_hyphens=False,
+            ax.add_patch(Rectangle((x0 + 0.4, 1.35), x1 - x0 - 0.8, 1.5, fc="white", ec=METHODS[meth][1],
+                                   lw=0.8))
+            # Wrapped to the block's width: a 16-evaluation block takes about fourteen characters.
+            label = "\n".join(textwrap.fill(b[k], max(6, int(0.9 * (x1 - x0))), break_on_hyphens=False,
                                             break_long_words=False)
                               for k in ("display_label_line_1", "display_label_line_2"))
-            ax.text((x0 + x1) / 2, 2.15, label, ha="center", va="center", fontsize=SIZE - 1.5, color=_ink(fill),
-                    linespacing=1.05)
+            ax.text((x0 + x1) / 2, 2.1, label, ha="center", va="center", linespacing=1.05)
         for x in meta["optimizer_block_guide_x"]:
-            ax.plot([x, x], [1.0, 1.55], ls=(0, (2, 2)), color=REF, lw=0.6)
+            ax.plot([x, x], [1.0, 1.35], ls=(0, (2, 2)), color=REF, lw=0.6)
     else:
         header = "LLM selects next batch"
         ax.add_patch(FancyArrowPatch((50, 2.75), (50, 1.15), arrowstyle="-|>", mutation_scale=9,
                                      color=REF, lw=1.0))
     ax.add_patch(FancyBboxPatch((0, 3.0), 100, 0.7, ec=METHODS[meth][1], lw=0.8, **box))
-    ax.text(50, 3.35, header, ha="center", va="center", fontsize=SIZE)
+    ax.text(50, 3.35, header, ha="center", va="center")
     best = meta["models"][meth]["best_uptake_mol_per_kg"]
-    ax.text(50, 3.95, f"{METHODS[meth][0]} (best: {best:.2f} mol/kg)", ha="center", va="bottom", fontsize=LABEL,
-            color=METHODS[meth][1], fontweight="bold")
+    ax.text(50, 3.85, f"{METHODS[meth][0]} (best: {best:.2f} mol/kg)", ha="center", va="bottom")
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 3.75)
     ax.set_xticks(range(0, 101, 20))
@@ -191,10 +189,11 @@ def main(argv=None):
     def inches(x, y, w, h):
         return fig.add_axes((x / W, y / H, w / W, h / H))
 
-    axa = inches(0.55, 2.75, 1.75, 1.45)
-    axb = inches(3.0, 2.75, W - 3.05, 1.45)
-    axc = [inches(0.8, 0.4, 2.7, 1.45), inches(3.85, 0.4, 2.7, 1.45)]
-    cax = inches(6.85, 0.4, 0.1, 1.05)
+    axa = inches(0.55, 3.8, 1.75, 1.45)
+    axb = inches(3.0, 3.8, W - 3.05, 1.45)
+    # One run above the other, so both share one evaluation axis and the block names fit at the house size.
+    axc = [inches(0.8, 1.95, 5.6, 1.1), inches(0.8, 0.4, 5.6, 1.1)]
+    cax = inches(6.85, 0.6, 0.1, 2.1)
 
     rnd = random_search(a.pool, a.random_seeds)
     acc = acceleration(a.data / "acceleration", rnd)
@@ -205,8 +204,10 @@ def main(argv=None):
     for ax, meth in zip(axc, METHODS):
         batches(ax, a.data / "exploration", meth, meta)
     # The outer rows named once on the left; the optimizer blocks between them carry their own names.
-    axc[0].set_yticks([0.5, 3.35], ["Acquired\nMOFs", "Method"])
-    axc[0].tick_params(axis="y", length=0)
+    for ax in axc:
+        ax.set_yticks([0.5, 3.35], ["Acquired\nMOFs", "Method"])
+        ax.tick_params(axis="y", length=0)
+    axc[0].set_xlabel("")
     sm = plt.cm.ScalarMappable(norm=NORM, cmap=SCALE)
     cb = fig.colorbar(sm, cax=cax, ticks=[0, 50, 75, 100])
     cb.ax.set_yticklabels(["0%", "50%", "75%", "100%"])
@@ -215,11 +216,10 @@ def main(argv=None):
 
     handles = [Patch(color=col, label=name) for name, col in METHODS.values()]
     handles += [Line2D([], [], color=INK, ls=ls, lw=1.2, label=name) for name, ls in MODES.values()]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.62, 4.38 / H), ncols=4, handlelength=1.6,
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.62, 5.43 / H), ncols=4, handlelength=1.6,
                columnspacing=1.2, frameon=False)
 
-    size = F["letter_size"]
-    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=size, fontweight="bold", pad=14 if k == "c" else 6))  # type: ignore[attr-defined]
+    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=14 if k == "c" else 6))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]
     phdstyle.save(fig, a.out)
     print(f"random search: {rnd.mean():.2f} +/- {rnd.std(ddof=1) / np.sqrt(len(rnd)):.2f} evaluations "
