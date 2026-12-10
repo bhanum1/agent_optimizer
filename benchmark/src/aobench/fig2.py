@@ -74,17 +74,17 @@ PLANNERS = ["agent", "ngopt", "bandit", "rldas"]  # panel b, right block: method
 # Panel b's titles: each cell is named for the kind of method, with the method itself in small
 # parentheses under it (the method's own name unless SUBTITLE gives another).
 KIND = {
-    "lbfgsb": "Gradient-Based", "cobyla": "Local Solving", "cma_es": "Evolutionary", "gpbo": "Gaussian",
-    "agent": "Cheapest Lunch", "ngopt": "Rule Based", "bandit": "MAB", "rldas": "RL Policy",
+    "lbfgsb": "Gradient-based", "cobyla": "Local solving", "cma_es": "Evolutionary", "gpbo": "Gaussian process",
+    "agent": "Cheapest Lunch", "ngopt": "Rule-based", "bandit": "Multi-armed bandit", "rldas": "RL policy",
 }
-SUBTITLE = {"bandit": "UCB on Baselines"}
+SUBTITLE = {"bandit": "UCB on baselines"}
 ONLY_CD: list[str] = []  # in panels c and d, not b
 METHODS_C = OPTIMIZERS + ONLY_CD + [m for m in PLANNERS if m != "agent"] + ["sobol", "agent"]
 AGENT = METHODS["agent"][1]
 EXTRA: list[str] = []  # other agent runs, drawn in panels c and d beside the agent (--extra)
 INK, GRID, REF = phdstyle.neutral["text"], phdstyle.neutral["grid"], phdstyle.neutral["reference"]
 _F = phdstyle.palette["fonts"]
-SIZE, LABEL, LETTER = _F["size"], _F["label_size"], _F["letter_size"]
+SIZE = _F["size"]  # one size for all text; hierarchy comes only from the bold panel letters
 # One scale for panels a and b: both show orders of magnitude above the best value, so a colour
 # means the same number of decades in either panel. It is the house sequential map, light (at the
 # best) to dark (far behind), truncated so the best end is not paper-white.
@@ -128,10 +128,11 @@ def noise_inset(ax, task, box=(0.58, 0.15, 0.38, 0.26)):
         s.set_visible(True)
         s.set_linewidth(0.4)
     # Under the inset and right-aligned on its edge: clear of the optimum marker at the centre
-    # of every panel, and inside the panel whatever the label's width. White, because down there
-    # it sits over the dark end of the scale.
-    ax.text(box[0] + box[2], box[1] - 0.025, r"zoom: step $10^{-7}$", transform=ax.transAxes,
-            ha="right", va="top", fontsize=SIZE, color="white")
+    # of every panel, and inside the panel whatever the label's width. On a white patch: text
+    # never sits on a coloured fill.
+    ax.text(box[0] + box[2], box[1] - 0.025, r"Zoom: step $10^{-7}$", transform=ax.transAxes,
+            ha="right", va="top", fontsize=SIZE, color=INK,
+            bbox={"boxstyle": "square,pad=0.15", "fc": "white", "ec": "none"})
 
 
 def panel_a(fig, gs):
@@ -147,15 +148,15 @@ def panel_a(fig, gs):
             noise_inset(ax, task)
         spec = SPECS[t]
         name = SHORT[t].replace(", low budget", ",\nlow budget") if len(SHORT[t]) > 18 else SHORT[t]
-        ax.set_title(f"$\\mathbf{{{k + 1}}}$  {name}", pad=2 + 1.25 * SIZE, fontsize=SIZE, linespacing=1.15)
-        ax.text(0.5, 1.015, LANDSCAPE[t], transform=ax.transAxes, ha="center", va="bottom",
-                fontsize=SIZE, color=INK)
+        # Wider than a column at the house size, so the noisy ellipsoid's landscape takes two lines.
+        land = LANDSCAPE[t].replace("$, 1%", "$,\n1%")
+        ax.set_title(f"{k + 1}  {name}\n{land}", pad=3, fontsize=SIZE, linespacing=1.15)
         ax.set_xticks([])
         ax.set_yticks([])
         for s in ax.spines.values():
             s.set_visible(True)
             s.set_linewidth(0.4)
-        ax.set_xlabel(f"$d={spec.dim}$, {spec.budget} Evals", fontsize=SIZE, labelpad=2)
+        ax.set_xlabel(f"$d={spec.dim}$\n{spec.budget} evaluations", fontsize=SIZE, labelpad=2, linespacing=1.15)
         axes.append(ax)
     return axes
 
@@ -193,7 +194,6 @@ def panel_b(fig, gs, loss):
                 continue
             v = loss[m].mean(1)
             err = loss[m].std(1, ddof=1) / np.sqrt(loss[m].shape[1])  # s.e. over seeds
-            agent = m == "agent"
             colours = LOSS_CMAP(LOSS_NORM(v))
             ax.bar(x, v, width=0.72, color=colours, zorder=2)
             best = v < 0.15  # best, or within a rounding of it: a stub, so the win is visible
@@ -204,17 +204,15 @@ def panel_b(fig, gs, loss):
             ax.set_xlim(0.4, len(TASKS) + 0.6)
             ax.set_yticks([0, 5, 10])
             ax.set_xticks(x)
-            ax.tick_params(length=0, pad=1.5, labelsize=6)
+            ax.tick_params(length=0, pad=1.5)
             if c not in (0, lc):  # y tick labels on each block's first column only
                 ax.set_yticklabels([])
             ax.grid(axis="y", lw=0.3, color=GRID, zorder=0)
             ax.spines["left"].set_visible(False)
             ax.spines["bottom"].set_linewidth(0.5)
-            colour = AGENT if agent else INK
-            ax.set_title(KIND.get(m, METHODS[m][0]), fontsize=SIZE, pad=11, color=colour,
-                         fontweight="bold" if agent else "normal")
+            ax.set_title(KIND.get(m, METHODS[m][0]), fontsize=SIZE, pad=12, color=INK)
             ax.text(0.5, 1.02, f"({SUBTITLE.get(m, METHODS[m][0])})", transform=ax.transAxes,
-                    ha="center", va="bottom", fontsize=SIZE, color=AGENT if agent else INK)
+                    ha="center", va="bottom", fontsize=SIZE, color=INK)
     return axes
 
 
@@ -230,22 +228,14 @@ def panel_c(ax, loss):
     se = {m: v.std(ddof=1) / np.sqrt(T) for m, v in per_task.items()}
     order = sorted(METHODS_C, key=mean.get)
     for y, m in enumerate(order):
-        agent = m == "agent"
         colour = METHODS[m][1]
         ax.barh(y, mean[m], height=0.66, color=colour, zorder=2)
         ax.errorbar(mean[m], y, xerr=se[m], fmt="none", ecolor=INK, elinewidth=0.7, capsize=1.6,
                     capthick=0.6, zorder=3)
         end = mean[m] + se[m]
-        ax.text(end + 0.2, y, f"{mean[m]:.1f}", va="center", fontsize=SIZE,
-                color=AGENT if agent else INK, fontweight="bold" if agent else "normal")
+        ax.text(end + 0.2, y, f"{mean[m]:.1f}", va="center", fontsize=SIZE, color=INK)
     labels = [METHODS[m][0] for m in order]
     ax.set_yticks(range(len(order)), labels)
-    for lab, m in zip(ax.get_yticklabels(), order):
-        if m == "agent":
-            lab.set_color(AGENT)
-            lab.set_fontweight("bold")
-        elif m in EXTRA:
-            lab.set_color(METHODS[m][1])
     ax.invert_yaxis()
     ax.set_xlim(0, 11)
     ax.set_xticks([0, 2, 4, 6, 8, 10])
@@ -307,17 +297,13 @@ def panel_c_spread(ax, loss, kind="dots"):
             ax.plot([v.min(), v.max()], [y, y], color=INK, lw=0.6, zorder=3)
             ax.plot([np.median(v)] * 2, [y - 0.18, y + 0.18], color="white", lw=1.4, zorder=4)
     ax.set_yticks(ys, [METHODS[m][0] for m in order])
-    for lab, m in zip(ax.get_yticklabels(), order):
-        if m == "agent":
-            lab.set_color(AGENT)
-            lab.set_fontweight("bold")
     ax.invert_yaxis()
     ax.set_xlim(-0.5, YMAX)
     ax.set_xticks([0, 4, 8, 12])
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", lw=0.3, color=GRID, zorder=0)
     ax.spines["left"].set_visible(False)
-    ax.set_xlabel(r"Final Log$_{10}$ Regret Ratio per Task")
+    ax.set_xlabel(r"Final log$_{10}$ regret ratio per task")
     return mean, se
 
 
@@ -362,15 +348,14 @@ def panel_d(ax, anytime):
     for i in range(1, len(ys)):
         ys[i] = max(ys[i], ys[i - 1] + 0.62)
     for (_, name, colour, agent), y in zip(ends, ys):
-        ax.text(1.02, y, name, color=colour, fontsize=SIZE, va="center", ha="left",
-                fontweight="bold" if agent else "normal", clip_on=False)
+        ax.text(1.02, y, name, color=INK, fontsize=SIZE, va="center", ha="left", clip_on=False)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 9.5)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0", "", "0.5", "", "1"])
     ax.set_yticks([0, 2, 4, 6, 8])
     ax.grid(lw=0.3, color=GRID, zorder=0)
-    ax.set_xlabel("Fraction of Budget")
-    ax.set_ylabel(r"Log$_{10}$ Regret Ratio $\downarrow$")
+    ax.set_xlabel("Fraction of budget")
+    ax.set_ylabel(r"Log$_{10}$ regret ratio $\downarrow$")
     return {m: anytime[m].mean(1) for m in METHODS_C}
 
 
@@ -397,17 +382,13 @@ def panel_d_profile(ax, loss):
                           ls=":" if m == "sobol" else "-") for m in order]
     leg = ax.legend(handles, [METHODS[m][0] for m in order], loc="center left", bbox_to_anchor=(1.01, 0.5),
                     fontsize=SIZE, frameon=False, handlelength=1.4, labelspacing=0.45, borderaxespad=0)
-    for text, m in zip(leg.get_texts(), order):
-        text.set_color(METHODS[m][1])
-        if m == "agent":
-            text.set_fontweight("bold")
     ax.set_xlim(0, TAUS[-1])
     ax.set_ylim(0, 1.02)
     ax.set_xticks([0, 2, 4, 6, 8, 10, 12, 14])
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", "", "0.5", "", "1"])
     ax.grid(lw=0.3, color=GRID, zorder=0)
-    ax.set_xlabel(r"Within $\tau$ Orders of Magnitude of the Best")
-    ax.set_ylabel(f"Fraction of Instances ($n = {n}$) $\\uparrow$")
+    ax.set_xlabel(r"Within $\tau$ orders of magnitude of the best")
+    ax.set_ylabel(f"Fraction of instances ($n = {n}$) $\\uparrow$")
     return area
 
 
@@ -460,15 +441,17 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     fig = plt.figure(figsize=(phdstyle.figsize("double", 1)[0], 7.0))
     # Row a's height is set so the square landscapes fill it; b and c/d get the rest.
     # A horizontal key needs a wider gap between the first two rows to sit in.
-    outer = GridSpec(3, 1, figure=fig, height_ratios=[0.90, 2.10, 1.75],
+    # Row 1 is an empty spacer: row a's two-line labels need room above b's block names, which a
+    # uniform hspace would also open between b and c/d.
+    outer = GridSpec(4, 1, figure=fig, height_ratios=[0.90, 0.16, 2.10, 1.75],
                      hspace=0.40 if cbar in ("right_a", "below_b", "right_b") else 0.52,
                      left=0.02,
-                     right=0.98, top=0.96, bottom=0.06)
+                     right=0.98, top=0.945, bottom=0.06)
     top = outer[0].subgridspec(1, len(TASKS), wspace=0.22)
     lc, rc = blocks()
     nc = lc + rc
-    grid_b = outer[1].subgridspec(2, nc + 1, wspace=0.11, hspace=0.45, width_ratios=[1] * lc + [0.28] + [1] * rc)
-    bottom = outer[2].subgridspec(1, 2, wspace=0.3)
+    grid_b = outer[2].subgridspec(2, nc + 1, wspace=0.11, hspace=0.62, width_ratios=[1] * lc + [0.28] + [1] * rc)
+    bottom = outer[3].subgridspec(1, 2, wspace=0.3)
     axa = panel_a(fig, top)
     narrow = cbar == "right_a"  # the vertical bar takes its room out of row a
     axb = panel_b(fig, grid_b, loss)
@@ -491,7 +474,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
         fig.canvas.draw()
     # One y-axis label for panel b's subplots, at a's left edge; the row makes room for it.
     b0, b3 = axb[0].get_position(), axb[nc].get_position()
-    ylab = fig.text(left, (b0.y1 + b3.y0) / 2, r"Log$_{10}$ Regret Ratio $\downarrow$", rotation=90,
+    ylab = fig.text(left, (b0.y1 + b3.y0) / 2, r"Log$_{10}$ regret ratio $\downarrow$", rotation=90,
                     va="center", ha="left", fontsize=SIZE)
     fig.canvas.draw()
     b_left = inv.transform(ylab.get_window_extent(r).get_points())[1, 0] + 0.012
@@ -518,7 +501,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
         bot = [ax for ax in axb[nc + a:nc + b] if ax.axison] or top
         cx = (top[0].get_position().x0 + top[-1].get_position().x1) / 2
         fig.text(cx, min(box(ax)[0, 1] for ax in bot) - 0.010, "Task", ha="center", va="top", fontsize=SIZE)
-        fig.text(cx, high + 0.004, name, ha="center", va="bottom", fontsize=LABEL, fontweight="bold")
+        fig.text(cx, high + 0.004, name, ha="center", va="bottom", fontsize=SIZE)
     # A dashed rule between the baselines and the planners, as tall as the two rows.
     gx = (box(axb[lc - 1])[1, 0] + box(axb[lc])[0, 0]) / 2
     fig.add_artist(plt.Line2D([gx, gx], [box(axb[nc])[0, 1], high], transform=fig.transFigure,
@@ -557,7 +540,7 @@ def draw(loss, anytime, path: Path, gap: float = 0.055, cbar: str = "right_b"):
     ct = max(box(axc)[1, 1], box(axd)[1, 1])
     for x, y, letter in ((left, at, "a"), (left, bt, "b"), (box(axc)[0, 0], ct, "c"),
                          (box(axd)[0, 0], ct, "d")):
-        fig.text(x - 0.012, y + 0.006, letter, fontsize=LETTER, fontweight="bold", va="bottom", ha="left")
+        fig.text(x - 0.012, y + 0.006, letter, fontsize=SIZE, fontweight="bold", va="bottom", ha="left")
     # The SVG is the copy to edit by hand: live text, named layers (phdstyle.save).
     with plt.rc_context({"svg.fonttype": "none", "svg.hashsalt": "phdstyle"}):
         phdstyle.save(fig, path)

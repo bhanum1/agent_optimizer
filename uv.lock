@@ -2221,8 +2221,8 @@ wheels = [
 
 [[package]]
 name = "phdstyle"
-version = "0.3.2"
-source = { git = "ssh://git@github.com/bhanum1/repo_guide.git?subdirectory=style#ea16143da62a3e267009639676e2404f50e69b38" }
+version = "0.4.0"
+source = { git = "ssh://git@github.com/bhanum1/repo_guide.git?subdirectory=style#087b435abade353d2f89e3ef2ed556b3b5bdfd96" }
 dependencies = [
     { name = "matplotlib" },
 ]
