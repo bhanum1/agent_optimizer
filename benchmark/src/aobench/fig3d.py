@@ -127,7 +127,7 @@ def x_axis(ax, label=True):
     ax.grid(axis="y", lw=0.35, color="#EBEBEB", zorder=0)
 
 
-def agent_curve(ax, curves, b, c, band=True, lw=1.4, dot=True, alpha=0.2):
+def agent_curve(ax, curves, b, c, band=True, lw=1.4, dot=True, alpha=0.2, ms=3.5):
     seeds, finals = curves[("agent", b)]
     m, se = mean_se(seeds)
     if band:
@@ -135,7 +135,7 @@ def agent_curve(ax, curves, b, c, band=True, lw=1.4, dot=True, alpha=0.2):
         ax.fill_between(GRID, lower, m + se, color=c, alpha=alpha, lw=0, zorder=2)
     ax.plot(GRID, m, color=c, lw=lw, zorder=3)
     if dot:
-        ax.plot(b, finals.mean(), "o", ms=3.5, color=c, zorder=4, mec="white", mew=0.5, clip_on=False)
+        ax.plot(b, finals.mean(), "o", ms=ms, color=c, zorder=4, mec="white", mew=0.5, clip_on=False)
 
 
 def spread(ys, ax, fig, points=7.5):

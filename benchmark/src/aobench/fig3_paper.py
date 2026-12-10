@@ -12,7 +12,7 @@ each budget's end dot to the x axis, ticked every 0.1, and names each baseline b
 (b) One Opus xhigh decision (few_evals_10d seed 1, a 10-D sphere with 1% noise and 300
     evaluations; evaluation 120), ringed in a and here: the campaign's regret, with the decision's
     counterfactual (the optimizer before it carried on) and the best baseline; under it the
-    decision's reasoning under a dashed rule, condensed from decisions.md as observe, reason,
+    decision's reasoning under a dashed rule as a small ruled table, condensed from decisions.md: observe, reason,
     design, each step named in a column to the left of its sentence.
 (c) The share of Opus high's evaluations in each optimizer family, by the budget it was told
     (aobench.families), as 100% bars joined by ribbons.
@@ -33,6 +33,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
 from matplotlib.colors import to_hex, to_rgb  # noqa: E402
+from matplotlib.transforms import ScaledTranslation  # noqa: E402
 
 from . import families, fig3, fig3d  # noqa: E402
 from .figures import METHODS  # noqa: E402
@@ -148,8 +149,9 @@ def campaign(ax, task, agent, base, decisions):
 
 def reasoning(ax, decisions):
     """Panel b's text, under its curve and a dashed rule: each decision as one turn of the agent's
-    loop, a sentence a step, each step named in a column of its own to the left. The layout, not
-    bold or italic, sets the names apart; what the decision bought is left to the curve."""
+    loop, set as a small table in the manner of a journal's (horizontal rules only, no fills): the
+    step in the left column, its sentence in the right. The layout, not bold or italic, sets the
+    steps apart; what the decision bought is left to the curve."""
     ax.set_axis_off()
     line = 1.5 * plt.rcParams["font.size"]  # points between sentences
     wrapped = 1.2 * plt.rcParams["font.size"]  # points between a sentence's own lines
@@ -160,14 +162,27 @@ def reasoning(ax, decisions):
         ax.annotate(text, (0, 1), xytext=(x, -y), xycoords="axes fraction", textcoords="offset points",
                     ha="left", va="top", linespacing=1.2, in_layout=False)
 
-    ax.plot([0, 1], [1, 1], transform=ax.transAxes, color=REF, lw=0.6, ls=(0, (3, 2)), clip_on=False)
-    y = 0.8 * line
+    def rule(y, **kw):
+        """A rule across the panel, `y` points below the top."""
+        shift = ScaledTranslation(0, -y / 72, ax.figure.dpi_scale_trans)
+        ax.plot([0, 1], [1, 1], transform=ax.transAxes + shift, clip_on=False, **kw)[0].set_in_layout(False)
+
+    pad = 0.3 * line  # points between a rule and the text either side of it
+    rule(0, color=REF, lw=0.6, ls=(0, (3, 2)))
+    y = 2 * pad
+    at("Step", 0, y)
+    at("Agent's reasoning", STEP, y)
+    y += wrapped + pad
+    rule(y, color=INK, lw=0.5)
     for d in decisions:
-        for key in ("observe", "reason", "design"):
+        for i, key in enumerate(("observe", "reason", "design")):
             body = textwrap.fill(d[key], WRAP)
+            y += pad
             at(key.capitalize(), 0, y)
             at(body, STEP, y)
-            y += line + wrapped * body.count("\n")
+            y += wrapped * (body.count("\n") + 1) + pad
+            last = i == 2
+            rule(y, color=INK if last else REF, lw=0.5 if last else 0.4)
 
 
 def flow(ax, cols):
@@ -217,7 +232,7 @@ def convergence(fig, ax, curves, budgets):
     ramp = plt.get_cmap("phd_sequential")(np.linspace(0.35, 1.0, len(budgets)))
     for b, c in zip(budgets, ramp):
         full = b == budgets[-1]
-        fig3d.agent_curve(ax, curves, b, c, band=full, lw=1.4 if full else 0.8, dot=True, alpha=0.22)
+        fig3d.agent_curve(ax, curves, b, c, band=full, lw=1.4 if full else 0.8, dot=True, alpha=0.22, ms=5)
         end = curves[("agent", b)][1].mean()
         # A drop line from its end dot to the budget on the x axis, which has a tick every 0.1.
         ax.plot([b, b], [-1, end - 0.03], color=REF, lw=0.4, zorder=1)
@@ -277,8 +292,8 @@ def main(argv=None):
 
     # One subfigure per row, each laid out on its own, so the labels on c's right and the width
     # b's text needs do not set the other row's columns.
-    fig = plt.figure(figsize=phdstyle.figsize("double", 0.80), layout="constrained")
-    rows = fig.subfigures(2, 1, height_ratios=[2.2, 1.6])
+    fig = plt.figure(figsize=phdstyle.figsize("double", 0.85), layout="constrained")
+    rows = fig.subfigures(2, 1, height_ratios=[2.45, 1.6])
     assert isinstance(rows, np.ndarray)
     top, bottom = rows
     axd = top.subplot_mosaic("ab;ak", width_ratios=[1.1, 1], height_ratios=[1.45, 0.72])
