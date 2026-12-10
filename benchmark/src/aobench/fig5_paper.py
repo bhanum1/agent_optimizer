@@ -13,8 +13,8 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
     standard errors.
 (b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
     five seeds with a band of one standard error.
-(c) What each method picks, grey box, five seeds, side by side under the method's best uptake
-    (mean over the five seeds) and its approach, how it chooses. Each pick is, in this order:
+(c) What each method picks, grey box, five seeds, side by side under the method's name and
+    its approach, how it chooses. Each pick is, in this order:
     exploitative, if it is among the 10% of unsampled MOFs nearest (Euclidean, 26 min-max-scaled
     descriptors) the best MOF found before its batch; shared, if at least two other seeds of the
     same method also picked it, at any time; exploratory otherwise. Shares per batch over the five seeds, smoothed over three batches.
@@ -171,7 +171,7 @@ def picks(evaluations: Path, pool: Path) -> dict[str, np.ndarray]:
     return out
 
 
-def strategy(ax, kinds: np.ndarray, meth: str, best: np.ndarray):
+def strategy(ax, kinds: np.ndarray, meth: str):
     """One method's share of each kind of pick over the run, under how it chooses."""
     share = np.stack([(kinds == k).mean((0, 2)) for k in range(len(KINDS))]) * 100
     share = np.stack([np.convolve(np.pad(v, 1, mode="edge"), np.ones(3) / 3, "valid") for v in share])
@@ -188,8 +188,7 @@ def strategy(ax, kinds: np.ndarray, meth: str, best: np.ndarray):
     for y0, lw in ((1.33, 1.6), (1.08, 0.8)):
         ax.add_artist(FancyBboxPatch((0, y0), 1, 0.2, boxstyle="round,pad=0,rounding_size=0.02", fc="white",
                                      ec=col, lw=lw, transform=ax.transAxes, clip_on=False))
-    ax.text(0.03, 1.43, name, ha="left", va="center", transform=ax.transAxes)
-    ax.text(0.97, 1.43, f"Best found {best.mean():.2f} mol/kg", ha="right", va="center", transform=ax.transAxes)
+    ax.text(0.5, 1.43, name, ha="center", va="center", transform=ax.transAxes)
     ax.text(0.5, 1.18, HOW[meth], ha="center", va="center", transform=ax.transAxes)
 
 
@@ -217,14 +216,10 @@ def main(argv=None):
     bars(axa, acc)
     cost(axb, a.data / "cost")
     kinds = picks(a.data / "acceleration" / "evaluations.csv", a.descriptors)
-    best = defaultdict(lambda: defaultdict(float))
-    for r in _rows(a.data / "acceleration" / "evaluations.csv"):
-        if r["mode"] == "Gray box":
-            best[r["model"]][r["seed"]] = max(best[r["model"]][r["seed"]], float(r["co2_uptake_mol_per_kg"]))
     for ax, meth in zip(axc, METHODS):
-        strategy(ax, kinds[meth], meth, np.array(list(best[meth].values())))
+        strategy(ax, kinds[meth], meth)
     axc[0].set_ylabel("Picks (%)")
-    axc[0].text(-0.03, 1.18, "Approach", ha="right", va="center", transform=axc[0].transAxes)
+    axc[1].text(1.03, 1.18, "Approach", ha="left", va="center", transform=axc[1].transAxes)
     axc[1].set_yticklabels([])
 
     # Each panel names its own series, boxed in the corner its data leave empty.
