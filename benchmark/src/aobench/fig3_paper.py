@@ -12,8 +12,8 @@ each budget's end dot to the x axis, ticked every 0.1, and names each baseline b
 (b) One Opus xhigh decision (few_evals_10d seed 1, a 10-D sphere with 1% noise and 300
     evaluations; evaluation 120), ringed in a and here: the campaign's regret, with the decision's
     counterfactual (the optimizer before it carried on) and the best baseline; under it the
-    decision's reasoning under a dashed rule as a small ruled table, condensed from decisions.md: observe, reason,
-    design, each step named in a column to the left of its sentence.
+    decision's reasoning under a dashed rule, condensed from decisions.md as observe, reason,
+    design, each step named in a column split from its sentence by a thin rule.
 (c) The share of Opus high's evaluations in each optimizer family, by the budget it was told
     (aobench.families), as 100% bars joined by ribbons.
 (d) Opus high's scaled regret against the fraction of the full budget spent, one curve per budget
@@ -33,6 +33,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
 from matplotlib.colors import to_hex, to_rgb  # noqa: E402
+from matplotlib.text import OffsetFrom  # noqa: E402
 from matplotlib.transforms import ScaledTranslation  # noqa: E402
 
 from . import families, fig3, fig3d  # noqa: E402
@@ -70,8 +71,8 @@ BUDGETS = [RUNS / f"opus_high_b{b}" for b in (10, 20, 30, 40, 50)] + [RUNS / "op
 XLIM, XTICKS = (0, 1.03), [0, 0.2, 0.4, 0.6, 0.8, 1]  # panels c and d share their x axis
 MINOR = np.arange(0.1, 1, 0.2)  # minor ticks between the labelled ones: every 0.1 is marked
 XLABEL = "Fraction of full budget told"
-WRAP = 44  # characters a line in panel b's text: the curve's width less the step names' column
-STEP = 40  # points from the step names to their sentences, the width of "Observe" and a gap
+WRAP = 43  # characters a line in panel b's text: the curve's width less the step names' column
+STEP = 46  # points from the step names to their sentences, the width of "Observe" and a gap
 # Panel b: decades of empty axis above the curves, a clear corner for the legend at the house size.
 HEADROOM = 4.5
 RING = dict(marker="o", mfc="none", mec=INK, mew=1.0, ls="", zorder=6, clip_on=False)
@@ -149,8 +150,7 @@ def campaign(ax, task, agent, base, decisions):
 
 def reasoning(ax, decisions):
     """Panel b's text, under its curve and a dashed rule: each decision as one turn of the agent's
-    loop, set as a small table in the manner of a journal's (horizontal rules only, no fills): the
-    step in the left column, its sentence in the right. The layout, not bold or italic, sets the
+    loop, the step in the left column, its sentence in the right, the two split by one thin rule. The layout, not bold or italic, sets the
     steps apart; what the decision bought is left to the curve."""
     ax.set_axis_off()
     line = 1.5 * plt.rcParams["font.size"]  # points between sentences
@@ -167,22 +167,19 @@ def reasoning(ax, decisions):
         shift = ScaledTranslation(0, -y / 72, ax.figure.dpi_scale_trans)
         ax.plot([0, 1], [1, 1], transform=ax.transAxes + shift, clip_on=False, **kw)[0].set_in_layout(False)
 
-    pad = 0.3 * line  # points between a rule and the text either side of it
     rule(0, color=REF, lw=0.6, ls=(0, (3, 2)))
-    y = 2 * pad
-    at("Step", 0, y)
-    at("Agent's reasoning", STEP, y)
-    y += wrapped + pad
-    rule(y, color=INK, lw=0.5)
+    y = top = 0.8 * line
     for d in decisions:
-        for i, key in enumerate(("observe", "reason", "design")):
+        for key in ("observe", "reason", "design"):
             body = textwrap.fill(d[key], WRAP)
-            y += pad
             at(key.capitalize(), 0, y)
             at(body, STEP, y)
-            y += wrapped * (body.count("\n") + 1) + pad
-            last = i == 2
-            rule(y, color=INK if last else REF, lw=0.5 if last else 0.4)
+            y += line + wrapped * body.count("\n")
+    # One thin rule between the step names and their sentences, from the first line to the last.
+    corner = OffsetFrom(ax, (0, 1), "points")
+    ax.annotate("", (STEP - 5, -top + 1), xycoords=corner, xytext=(STEP - 5, -(y - line + wrapped)),
+                textcoords=corner, arrowprops={"arrowstyle": "-", "color": REF, "lw": 0.6, "shrinkA": 0,
+                                               "shrinkB": 0})
 
 
 def flow(ax, cols):
@@ -292,8 +289,8 @@ def main(argv=None):
 
     # One subfigure per row, each laid out on its own, so the labels on c's right and the width
     # b's text needs do not set the other row's columns.
-    fig = plt.figure(figsize=phdstyle.figsize("double", 0.85), layout="constrained")
-    rows = fig.subfigures(2, 1, height_ratios=[2.45, 1.6])
+    fig = plt.figure(figsize=phdstyle.figsize("double", 0.80), layout="constrained")
+    rows = fig.subfigures(2, 1, height_ratios=[2.2, 1.6])
     assert isinstance(rows, np.ndarray)
     top, bottom = rows
     axd = top.subplot_mosaic("ab;ak", width_ratios=[1.1, 1], height_ratios=[1.45, 0.72])
