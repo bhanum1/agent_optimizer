@@ -342,15 +342,24 @@ def panel_d(ax, anytime):
         ax.plot(FRACS, mean, color=colour, lw=2.0 if agent else 1.0, ls=":" if m == "sobol" else "-",
                 zorder=4 if agent else 2)
         ends.append([mean[-1], name, colour, agent])
-    # Labels at the right end, nudged apart so they do not overlap.
-    ends.sort(key=lambda e: e[0])
-    ys = [e[0] for e in ends]
-    for i in range(1, len(ys)):
-        ys[i] = max(ys[i], ys[i - 1] + 0.62)
-    for (_, name, colour, agent), y in zip(ends, ys):
-        ax.text(1.02, y, name, color=INK, fontsize=SIZE, va="center", ha="left", clip_on=False)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 9.5)
+    # As in Figure 3d: a dot at each line's end, its name spread a line apart (pushed both ways from
+    # the ends, not only up) and joined to the dot by a thin leader.
+    ends.sort(key=lambda e: e[0])
+    ys = [e[0] for e in ends]
+    lo, hi = ax.get_ylim()
+    gap = 1.4 * SIZE / 72 * ax.figure.dpi / ax.bbox.height * (hi - lo)
+    for _ in range(300):
+        for i in range(1, len(ys)):
+            if ys[i] - ys[i - 1] < gap:
+                d = (gap - (ys[i] - ys[i - 1])) / 2
+                ys[i - 1] -= d
+                ys[i] += d
+    for (y, name, colour, agent), ly in zip(ends, ys):
+        ax.plot([1.0], [y], "o", ms=3.5, color=colour, mec="white", mew=0.4, ls="", zorder=5, clip_on=False)
+        ax.plot([1.015, 1.075], [y, ly], color=REF, lw=0.4, clip_on=False)
+        ax.text(1.085, ly, name, color=INK, fontsize=SIZE, va="center", ha="left", clip_on=False)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0", "", "0.5", "", "1"])
     ax.set_yticks([0, 2, 4, 6, 8])
     ax.grid(lw=0.3, color=GRID, zorder=0)
