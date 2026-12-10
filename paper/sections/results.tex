@@ -18,17 +18,15 @@ Agents built on frontier large language models (LLMs) are well suited to this ta
 We hypothesized that an agent that analyses incoming data and designs optimizers in response would avoid the failure modes of individual optimizers and thereby outperform each of them across a diverse set of tasks.
 
 To test this hypothesis, we constructed a benchmark of six tasks designed to induce failure in optimizers representative of four major families (Fig.~\ref{fig2}a): L-BFGS-B, a quasi-Newton method with finite-difference gradients\todo{cite: L-BFGS-B}; COBYLA, a derivative-free local method based on linear approximations\todo{cite: COBYLA}; CMA-ES, an evolution strategy\todo{cite: CMA-ES}; and Bayesian optimization with a Gaussian-process surrogate (GP-BO)\todo{cite: GP-BO}.
-The tasks are drawn from the BBOB suite\todo{cite: COCO/BBOB}, and each isolates a difficulty that defeats at least one baseline: ill-conditioning, evaluation noise, flat plateaus, a small evaluation budget or multimodality (Fig.~\ref{fig2}a; Methods).
+The tasks are drawn from the BBOB suite\todo{cite: COCO/BBOB}, and each isolates a specific difficulty that defeats at least one baseline: ill-conditioning, evaluation noise, flat plateaus, a small evaluation budget or multimodality (Fig.~\ref{fig2}a; Methods).
 No baseline performs well on all six tasks (Fig.~\ref{fig2}b); L-BFGS-B, for instance, is the strongest baseline on the ill-conditioned task but finishes 13 orders of magnitude behind the best method once 1\% noise is added to it.
 
-% DRAFT (Claude)
-We evaluated the four baselines, three adaptive methods that switch between optimizers during a campaign, and Cheapest Lunch, our agent, using Claude Opus 5.5 at reasoning effort xhigh.
+We evaluated the four baselines, three adaptive methods that switch between optimizers during a campaign, and Cheapest Lunch, our agent, using Claude Opus 5.5 at reasoning effort extra high.
 The adaptive methods are NGOpt, which selects optimizers according to fixed rules\todo{cite: NGOpt/Nevergrad}; an upper-confidence-bound (UCB) bandit over the four baselines\todo{cite: UCB}; and RL-DAS, a reinforcement-learning policy for dynamic algorithm selection\todo{cite: RL-DAS}.
 Quasi-random Sobol sampling is included as a reference.
 Each method was run on five seeds per task.
 Performance is reported as the regret ratio, the $\log_{10}$ ratio of a method's final regret to that of the best method on the same instance, such that the best method scores 0 and each unit corresponds to one order of magnitude.
 
-% DRAFT (Claude)
 Cheapest Lunch achieved the lowest mean regret ratio across tasks, $1.15 \pm 0.66$ (mean $\pm$ standard error over tasks), compared with $4.19 \pm 0.85$ for the strongest adaptive method (the UCB bandit) and $5.25 \pm 0.76$ for the strongest baseline (CMA-ES) (Fig.~\ref{fig2}c).
 It also achieved the lowest worst-case regret ratio, 3.9 on the Gallagher function, whereas every baseline and adaptive method exceeded 8.0 on its most difficult task.
 With reasoning effort reduced to high, the agent still outperformed all baselines and adaptive methods ($2.56 \pm 0.72$).
@@ -43,60 +41,49 @@ This advantage was maintained throughout the campaign rather than only at its en
     ]{figures/fig2.pdf}
     \caption{
     \small \textbf{Synthetic benchmark results}
-    \textbf{(A)} A 2-D slice through the optimum of each task, with an inset showing the 1\% noise at a small scale.
-    \textbf{(B)}Every baseline's final regret ratio on each task, with its worst task labelled.
-    \textbf{(C)} Final ratio averaged over tasks, with the agent included (mean ± s.e. over seeds).
-    \textbf{(D)} Ratio against the fraction of budget spent, averaged over tasks and seeds.
+    \textbf{(A)} A 2-D slice through the optimum of each task, with an inset showing the 1\% noise on the tasks that have noise.
+    \textbf{(B)} Every baseline and adaptive method's final regret ratio on each task averaged over seeds, with error bars showing the standard error.
+    \textbf{(C)} Comparison of the median, best case, and worst-case regret ratios across tasks for each method, averaged over seeds.
+    \textbf{(D)} Regret ratio against the fraction of budget spent, averaged over tasks and seeds. Shaded regions show $\pm$ 1 standard error.
 }
     \label{fig2}
 \end{figure}
 
 \subsection{Design via Reasoning}
 \label{sec:fig3}
-% Numbers: panels a and b as printed by python -m aobench.fig3_paper, from
-%   benchmark/runs/counterfactual_xhigh/xhigh_auc.csv and benchmark/runs/counterfactual_merged/*_auc.csv;
-%   panel b's decision is row opus_xhigh,few_evals_10d,1,120 of xhigh_auc.csv.
-% Panel c: aobench.families.columns on benchmark/runs/opus_high_b{10..50} and opus_high (5 seeds).
-% Panel d: aobench.fig3d.scaled(fig3d.load(benchmark/runs/opus_high, benchmark/runs/main, 5)).
 
-% DRAFT (Claude)
-We attribute the advantage of Cheapest Lunch over the adaptive methods to its capacity to reason about the data it collects.
+We attribute the advantage of Cheapest Lunch over the adaptive methods to its capacity to reason about the data it collects and design its own optimizers.
 NGOpt, the UCB bandit and RL-DAS choose from a fixed portfolio of optimizers according to rules, observed rewards or a learned policy.
 The agent, in contrast, can infer properties of the objective from the evaluation history and design an optimizer tailored to the problem it is currently solving.
 
-% DRAFT (Claude)
 To quantify the quality of these design decisions, we compared each decision with a counterfactual in which it was not made.
 We define a decision as any point at which the agent replaced the optimizer it was running, whether with a new optimizer, with points it selected itself, or by restarting the current one.
 In the counterfactual, the optimizer running before the decision continues from the same state to the end of the budget.
 For both trajectories, we computed the area under the curve (AUC) of the $\log_{10}$ simple regret from the decision to the end of the budget, and report the reduction $1 - \mathrm{AUC}_{\mathrm{agent}} / \mathrm{AUC}_{\mathrm{counterfactual}}$.
 A reduction of 0 indicates that the decision had no effect, and a reduction of 100\% that the regret reached its floor immediately after it (Methods).
 
-% DRAFT (Claude)
-If the agent's decisions are informed by reasoning, they should substantially reduce the regret AUC, whereas switches made without access to the problem's structure should have little effect on average.
-This is what we observed (Fig.~\ref{fig3}a).
-The median reduction was 34\% for Opus 5.5 at extra-high reasoning effort, 18\% for Opus 5.5 at high effort and 6\% for Sonnet 5.5 at high effort, compared with 0\% for the UCB bandit, $-1$\% for NGOpt and 0\% for RL-DAS.
-Likewise, 89\%, 81\% and 71\% of the three agents' decisions lowered the regret curve, against 41\%, 29\% and 45\% of the adaptive methods' switches.
-The comparison also isolates the effects of model capability and reasoning effort.
-At the same effort, Opus outperformed Sonnet; for the same model, extra-high effort outperformed high effort.
+Well chosen decisions informed by reasoning should substantially reduce the regret AUC, whereas switches made without access to the problem's structure should have a smaller effect on average.
+This structure is exactly what we observed (Fig.~\ref{fig3}a).
+The reduction in AUC was near 0\% for the UCB bandit, NGOpt and RL-DAS, indicating that their decisions had little effect on the campaign's outcome.
+The median reduction was above 0 for all agentic systems, with 34\% for Opus 5.5 at extra-high reasoning effort, 18\% for Opus 5.5 at high effort and 6\% for Sonnet 5.5 at high effort.
+This comparison also isolates the effects of model capability and reasoning effort.
+Opus outperforms sonnet significantly at the same effort, and extra-high effort outperforms high effort for the same model. 
 Decision quality therefore increases with both the capability of the underlying model and the reasoning budget it is given, suggesting that the approach will improve as language models do.
 
-% DRAFT (Claude)
-Figure~\ref{fig3}b shows one such decision, on the ten-dimensional sphere with 1\% noise and a budget of 300 evaluations.
+Figure~\ref{fig3}b shows one such decision, on a ten-dimensional sphere with 1\% noise and a budget of 300 evaluations.
 After 120 evaluations, the agent observed that the trust-region Bayesian optimizer it was running (TuRBO\todo{cite: TuRBO}) had stalled, and that a quadratic function fitted its 80 best points well.
 It inferred that the objective was a single basin with little noise, so that further exploration was unnecessary, and wrote a Newton method that fitted the quadratic and stepped to its minimum.
 The regret of the campaign reached the floor of $10^{-8}$, whereas TuRBO, continued from the same point, finished at $10^{-2.1}$, a 58\% reduction in regret AUC.
 
-% DRAFT (Claude)
 The choice of optimizer also depends on the evaluation budget.
 Model-based methods such as Bayesian optimization are sample-efficient but scale poorly with the number of evaluations, whereas evolution strategies require many evaluations but continue to make progress over long campaigns\todo{cite: optimizer choice versus budget}.
 In conventional practice, this trade-off is resolved by a practitioner before the campaign begins.
 Because the agent is told its budget, it can make this choice itself.
-We ran Opus 5.5 at high effort on the benchmark with 10\%, 20\%, 30\%, 40\% and 50\% of the full budget (Fig.~\ref{fig3}c).
-With 10\% of the budget, global and trust-region Bayesian optimization accounted for 39\% and 35\% of the agent's evaluations, and CMA-ES for none; with the full budget, CMA-ES accounted for 49\% and global Bayesian optimization for 4\%.
+We ran Opus 5.5 at high effort on the benchmark, told its budget, with 10\%, 20\%, 30\%, 40\% and 50\% of the full budget (Fig.~\ref{fig3}c).
+With 10\% of the budget, global and trust-region Bayesian optimization accounted for 39\% and 35\% of the agent's evaluations, and CMA-ES for none; with the full budget, CMA-ES accounted for 49\% and global Bayesian optimization for 4\%, highlighting the agent's adaptability to different budget sizes.
 
-% DRAFT (Claude)
-Budget awareness also changed how the agent balanced exploration and exploitation (Fig.~\ref{fig3}d).
-Told a smaller budget, the agent exploited sooner, reaching a lower regret by the end of that budget than the agent told the full budget had reached at the same point: a scaled regret of 0.33 against 0.46 at 50\% of the budget, and 0.76 against 0.82 at 10\%.
+This budget awareness also changed how the exploration and exploitation balance (Fig.~\ref{fig3}d).
+Told a smaller budget, the agent exploited sooner, reaching a lower regret by the end of that budget than the agent told the full budget had reached at the same point.
 With only half the budget, the agent reached a lower scaled regret than every baseline and adaptive method achieved with the full budget, the best of which was the UCB bandit at 0.36.
 
 \begin{figure}[h]
@@ -109,16 +96,15 @@ With only half the budget, the agent reached a lower scaled regret than every ba
     \caption{
     % DRAFT (Claude)
     \small \textbf{Design via reasoning.}
-    \textbf{(A)} Reduction in the area under the $\log_{10}$ regret curve achieved by each decision relative to its counterfactual, in which the optimizer running before the decision continues to the end of the budget, for three LLM agents and the three adaptive methods.
+    \textbf{(A)} Reduction in the area under the $\log_{10}$ regret curve achieved by each decision relative to its counterfactual.
     Violins show the distribution and dots individual decisions; black bars span the interquartile range and ticks mark the labelled median; $n$ is the number of decisions.
-    Reductions below $-100$\% are drawn at $-100$\% as hollow triangles.
+    Reductions below $-100$\% are clipped at $-100$\% as hollow triangles.
     The ringed decision is the one shown in (B).
     \textbf{(B)} Regret against evaluations for one Opus extra-high campaign (ten-dimensional sphere with 1\% noise, 300 evaluations), with the counterfactual of its decision at evaluation 120 (TuRBO continued, dashed) and the best baseline on this instance.
     Below, the agent's reasoning for the decision, condensed from its log into what it observed, what it inferred (italic) and what it designed (bold).
     \textbf{(C)} Share of Opus high's evaluations in each optimizer family, by the fraction of the full budget it was told.
-    \textbf{(D)} Scaled regret of Opus high against the fraction of the full budget spent, one curve per budget told; the shaded region shows $\pm 1$ standard error over five seeds for the full budget.
+    \textbf{(D)} Scaled regret of Opus high against the fraction of the full budget spent, one curve per budget told. The shaded region shows $\pm 1$ standard error over five seeds for the full budget.
     Dots at the right show the final scaled regret of each baseline and adaptive method with the full budget.
-    Scaled regret maps each task's $\log_{10}$ regret linearly so that 1 is the median after the first evaluation and 0 the best final regret of any method, and is averaged over tasks.
     }
     \label{fig3}
 \end{figure}
@@ -162,8 +148,14 @@ With only half the budget, the agent reached a lower scaled regret than every ba
         keepaspectratio
     ]{figures/fig5.pdf}
     \caption{
-    % DRAFT (Claude): placeholder caption
+    % DRAFT (Claude): caption describing the panels
     \small \textbf{Batched MOF campaign.}
+    Cheapest Lunch against an LLM optimizer that selects every batch itself, on MAT-5 (batches of four, 100 evaluations, five seeds).
+    \textbf{a}, Acceleration over random search to a top-1\% MOF, per mode; error bars are propagated standard errors.
+    \textbf{b}, Regret against cumulative model cost; mean over seeds with a band of one standard error.
+    \textbf{c}, Share of picks per batch in the grey-box mode, smoothed over three batches.
+    A pick is exploitative if it is among the 10\% of unsampled MOFs nearest the best MOF found before its batch (Euclidean distance over 26 min--max-scaled descriptors), otherwise shared if at least three of the five seeds picked it, and otherwise exploratory.
+    The black line is the best CO$_2$ uptake found so far, mean over seeds (right axis).
     }
     \label{fig5}
 \end{figure}
