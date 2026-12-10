@@ -359,6 +359,6 @@
     <text id="text_66" x="120" y="50.4484" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Ill-conditioned valley</text>
     <text id="text_68" x="360" y="50.4484" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Flat plateaus</text>
     <text id="text_70" x="600" y="50.4484" font-size="11.00" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Few evaluations</text>
-    <text id="text_72" font-weight="bold" x="360" y="318" font-size="14.30" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Reasoning over data finds cheapest lunch</text>
+    <text id="text_72" font-weight="bold" x="360" y="318" font-size="14.30" font-family="Helvetica, Arial, sans-serif" fill="#000000" text-anchor="middle">Reasoning over data finds “Cheapest Lunch”</text>
   </g>
 </svg>
