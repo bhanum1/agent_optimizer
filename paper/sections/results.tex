@@ -74,9 +74,8 @@ A reduction of 0 indicates that the decision had no effect, and a reduction of 1
 % DRAFT (Claude)
 If the agent's decisions are informed by reasoning, they should substantially reduce the regret AUC, whereas switches made without access to the problem's structure should have little effect on average.
 This is what we observed (Fig.~\ref{fig3}a).
-The median reduction was 35\% for Opus 5.5 at extra-high reasoning effort, 18\% for Opus 5.5 at high effort and 6\% for Sonnet 5.5 at high effort, compared with 0\% for the UCB bandit, $-1$\% for NGOpt and 0\% for RL-DAS.
-Likewise, 87\%, 81\% and 71\% of the three agents' decisions lowered the regret curve, against 41\%, 29\% and 45\% of the adaptive methods' switches.
-\todo[inline]{Opus extra-high numbers are provisional: 17 of its counterfactual branches are being rerun on Trillium, after which xhigh\_auc.csv is recomputed.}
+The median reduction was 34\% for Opus 5.5 at extra-high reasoning effort, 18\% for Opus 5.5 at high effort and 6\% for Sonnet 5.5 at high effort, compared with 0\% for the UCB bandit, $-1$\% for NGOpt and 0\% for RL-DAS.
+Likewise, 89\%, 81\% and 71\% of the three agents' decisions lowered the regret curve, against 41\%, 29\% and 45\% of the adaptive methods' switches.
 The comparison also isolates the effects of model capability and reasoning effort.
 At the same effort, Opus outperformed Sonnet; for the same model, extra-high effort outperformed high effort.
 Decision quality therefore increases with both the capability of the underlying model and the reasoning budget it is given, suggesting that the approach will improve as language models do.
