@@ -87,8 +87,8 @@ _F = phdstyle.palette["fonts"]
 SIZE = _F["size"]  # one size for all text; hierarchy comes only from the bold panel letters
 # One scale for panels a and b: both show orders of magnitude above the best value, so a colour
 # means the same number of decades in either panel. It is the house sequential map, light (at the
-# best) to dark (far behind), truncated so the best end is not paper-white.
-SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("phd_sequential")(np.linspace(0.12, 1.0, 256)))
+# best) to dark (far behind), truncated so the best end is not paper-white and the worst not near-black.
+SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("phd_sequential")(np.linspace(0.12, 0.8, 256)))
 LOSS_CMAP = SCALE
 LOSS_NORM = Normalize(0, 10)
 # Panel b: this method was the best on this task. The bottom of the scale, so a win is drawn
