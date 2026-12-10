@@ -44,8 +44,7 @@ TSNE = Path("benchmark/runs/reasoning_embed/decisions_4tasks_w128_s64/windows.cs
 INK, REF = phdstyle.neutral["text"], phdstyle.neutral["reference"]
 BLACK, GREY = fig4a.ARMS["blackbox"][1], fig4a.ARMS["graybox"][1]
 F = phdstyle.palette["fonts"]
-SIZE, LABEL = F["size"], F["label_size"]
-BOLD = dict(fontweight="bold")
+SIZE = F["size"]  # one size for all text; only the panel letters are bold
 TASK_NAMES = {"mix_1": "Mixtures", "mat_5": "MOFs", "sup": "Superconductors", "rct_1": "Reactions"}
 W, H = phdstyle.figsize("double", 1)[0], 6.45  # inches; the axes below are placed in inches
 
@@ -85,8 +84,8 @@ def _lane(ax, y0, y1, w, title, sub, inputs, output, accent, plan):
     """One setting, in inches: a card (name, inputs fanning into f, output), the agent, its plan."""
     yc = (y0 + y1) / 2
     x0, x1 = 0.17, 2.5  # the card
-    _box(ax, x0, y0, x1, y1, tint(accent, 0.12), accent)
-    ax.text(x0 + 0.09, yc + 0.03, title, ha="left", va="bottom", fontsize=LABEL, **BOLD)
+    _box(ax, x0, y0, x1, y1, "white", accent)  # white: text never sits on a coloured fill
+    ax.text(x0 + 0.09, yc + 0.03, title, ha="left", va="bottom", fontsize=SIZE)
     ax.text(x0 + 0.09, yc - 0.01, sub, ha="left", va="top", linespacing=1.15)
     xr, xf, fw = 1.5, 1.72, 0.2  # right edge of the inputs, f's box
     for k, name in enumerate(inputs):
@@ -94,12 +93,12 @@ def _lane(ax, y0, y1, w, title, sub, inputs, output, accent, plan):
         ax.text(xr, y, name, ha="right", va="center")
         ax.plot([xr + 0.04, xf - 0.01], [y, yc + 0.04 * (1 - k)], color=INK, lw=0.6)
     _box(ax, xf, yc - 0.09, xf + fw, yc + 0.09, "white", INK, r=0.03)
-    ax.text(xf + fw / 2, yc, "$f$", ha="center", va="center", fontsize=LABEL)
+    ax.text(xf + fw / 2, yc, "$f$", ha="center", va="center", fontsize=SIZE)
     _arrow(ax, xf + fw, yc, xf + fw + 0.12, yc)
     ax.text(xf + fw + 0.15, yc, output, ha="left", va="center", linespacing=1.1)
     _robot(ax, x1 + 0.17, yc - 0.01, accent, s=0.9)
     _box(ax, x1 + 0.33, y0 + 0.02, w, y1 - 0.02, "white", accent)
-    ax.text((x1 + 0.33 + w) / 2, yc, plan, ha="center", va="center", style="italic", linespacing=1.2)
+    ax.text((x1 + 0.33 + w) / 2, yc, plan, ha="center", va="center", linespacing=1.2)
 
 
 def cartoon(ax, w, h):
@@ -179,14 +178,13 @@ HEADINGS = {False: "Black box: domain-agnostic reasoning", True: "Grey box: doma
 
 
 def _quote(head, quote, wrap):
-    """A step's text: its bold head, then the quote, wrapped as one paragraph."""
-    text = textwrap.fill(f"{head}: \u201c{quote}\u201d", wrap)
-    return text.replace(f"{head}:", r"$\mathbf{" + head + "}$:", 1)
+    """A step's text: its name, then the quote, wrapped as one paragraph."""
+    return textwrap.fill(f"{head}: \u201c{quote}\u201d", wrap)
 
 
 def _badge(ax, x, y, n, col, **kw):
     """A step number in a white circle, as on the map."""
-    ax.text(x, y, str(n), ha="center", va="center", fontsize=SIZE - 1,
+    ax.text(x, y, str(n), ha="center", va="center", fontsize=SIZE,
             bbox={"boxstyle": "circle,pad=0.18", "fc": "white", "ec": col, "lw": 0.9}, **kw)
 
 
@@ -212,14 +210,14 @@ def embedding(frame, ax, table: Path):
     # Regions: the black-box cloud is optimization, whatever the task; each grey-box cluster is
     # named by its task, above it or, for the two at the bottom of the map, below it.
     centre = xy[~grey].mean(0)
-    ax.text(*centre, "Optimization", ha="center", va="center", fontsize=LABEL, zorder=8,
-            path_effects=halo, **BOLD)
+    ax.text(*centre, "Optimization", ha="center", va="center", fontsize=SIZE, zorder=8,
+            path_effects=halo)
     for task, name in TASK_NAMES.items():
         pts = xy[grey & np.array([r["task"] == task for r in rows])]
         lo, hi = np.percentile(pts[:, 1], [3, 97])
         below = task in ("mix_1", "rct_1")
         ax.text(np.median(pts[:, 0]), lo - 3 if below else hi + 3, name, ha="center",
-                va="top" if below else "bottom", fontsize=LABEL, zorder=8, path_effects=halo, **BOLD)
+                va="top" if below else "bottom", fontsize=SIZE, zorder=8, path_effects=halo)
 
     # The decisions on the map: their windows as dots joined by arrows, each numbered beside its dot.
     for gb, chains in CHAINS.items():
@@ -233,7 +231,7 @@ def embedding(frame, ax, table: Path):
             for n, ((wid, *_), p) in enumerate(zip(chain, steps), 1):
                 ax.plot(*p, "o", ms=3.5, color=col, mec="white", mew=0.6, zorder=7)
                 ax.annotate(str(n), tuple(p), xytext=BADGE_AT[wid], textcoords="offset points", ha="center",
-                            va="center", fontsize=SIZE - 1, zorder=8,
+                            va="center", fontsize=SIZE, zorder=8,
                             bbox={"boxstyle": "circle,pad=0.18", "fc": "white", "ec": col, "lw": 0.9})
 
     # Beside the map, black box above grey box: each heading (with its dot, the panel's legend), then
@@ -249,14 +247,14 @@ def embedding(frame, ax, table: Path):
     blocks = []
     for gb, chains in CHAINS.items():
         col = GREY if gb else BLACK
-        t = frame.text(x + 0.12, 0, HEADINGS[gb], ha="left", va="top", fontsize=LABEL, **BOLD)
+        t = frame.text(x + 0.12, 0, HEADINGS[gb], ha="left", va="top", fontsize=SIZE)
         (dot,) = frame.plot([x + 0.04], [0], "o", ms=4.5, color=col, clip_on=False)
         parts, d = [(t, 0.0, 0.12), (dot, 0.065, 0.04)], 0.22
         for title, chain in chains:
-            parts.append((frame.text(x, 0, title, ha="left", va="top", **BOLD), d, 0.0))
+            parts.append((frame.text(x, 0, title, ha="left", va="top"), d, 0.0))
             d += 0.17
             for n, (_, step, quote) in enumerate(chain, 1):
-                body = frame.text(x + 0.17, 0, _quote(step, quote, wrap), ha="left", va="top", style="italic",
+                body = frame.text(x + 0.17, 0, _quote(step, quote, wrap), ha="left", va="top",
                                   linespacing=1.2)
                 parts += [(body, d, 0.17), ((n, col), d + 0.055, 0.06)]
                 d += height(body) + 0.06
@@ -306,7 +304,7 @@ def main(argv=None):
     bars(axb, data)
     embedding(frame, axc, a.tsne)
 
-    size = F["letter_size"]
+    size = F["size"]
     fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=size, fontweight="bold"))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", frame))]
     phdstyle.save(fig, a.out)
