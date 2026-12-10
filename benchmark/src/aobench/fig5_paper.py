@@ -14,7 +14,7 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
 (b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
     five seeds with a band of one standard error.
 (c) What each method picks, grey box, five seeds, side by side under the method's name and
-    its approach, how it chooses. Each pick is, in this order:
+    its approach, how it chooses, with the best uptake found so far (mean over seeds) on a second axis. Each pick is, in this order:
     exploitative, if it is among the 10% of unsampled MOFs nearest (Euclidean, 26 min-max-scaled
     descriptors) the best MOF found before its batch; shared, if at least two other seeds of the
     same method also picked it, at any time; exploratory otherwise. Shares per batch over the five seeds, smoothed over three batches.
@@ -171,8 +171,19 @@ def picks(evaluations: Path, pool: Path) -> dict[str, np.ndarray]:
     return out
 
 
-def strategy(ax, kinds: np.ndarray, meth: str):
-    """One method's share of each kind of pick over the run, under how it chooses."""
+def best_so_far(evaluations: Path) -> dict[str, np.ndarray]:
+    """Grey box: method -> (seed, evaluation) array of the best uptake found up to each evaluation."""
+    runs = defaultdict(lambda: defaultdict(list))
+    for r in _rows(evaluations):
+        if r["mode"] == "Gray box":
+            runs[r["model"]][r["seed"]].append((int(r["evaluation"]), float(r["co2_uptake_mol_per_kg"])))
+    return {m: np.array([np.maximum.accumulate([u for _, u in sorted(v)]) for v in seeds.values()])
+            for m, seeds in runs.items()}
+
+
+def strategy(ax, kinds: np.ndarray, best: np.ndarray, meth: str) -> plt.Axes:
+    """One method's share of each kind of pick over the run, under how it chooses, and on a second
+    axis the best uptake found so far (mean over seeds)."""
     share = np.stack([(kinds == k).mean((0, 2)) for k in range(len(KINDS))]) * 100
     share = np.stack([np.convolve(np.pad(v, 1, mode="edge"), np.ones(3) / 3, "valid") for v in share])
     # Each batch's share at its middle, held flat to the run's two ends.
@@ -183,6 +194,11 @@ def strategy(ax, kinds: np.ndarray, meth: str):
     ax.set_xticks(range(0, 101, 25))
     ax.set_yticks([0, 50, 100])
     ax.set_xlabel("Evaluations")
+    up = ax.twinx()
+    up.step(np.arange(1, best.shape[1] + 1), best.mean(0), where="post", color=INK, lw=1.2)
+    up.set_ylim(0, 10)
+    up.set_yticks([0, 5, 10])
+    up.spines["right"].set_visible(True)
     # The method's name in a heavier box of its colour, how it picks in a lighter one below.
     name, col = METHODS[meth]
     for y0, lw in ((1.33, 1.6), (1.08, 0.8)):
@@ -190,6 +206,7 @@ def strategy(ax, kinds: np.ndarray, meth: str):
                                      ec=col, lw=lw, transform=ax.transAxes, clip_on=False))
     ax.text(0.5, 1.43, name, ha="center", va="center", transform=ax.transAxes)
     ax.text(0.5, 1.18, HOW[meth], ha="center", va="center", transform=ax.transAxes)
+    return up
 
 
 def main(argv=None):
@@ -209,18 +226,22 @@ def main(argv=None):
 
     axa = inches(0.55, 2.75, 1.75, 1.45)
     axb = inches(3.0, 2.75, W - 3.05, 1.45)
-    axc = [inches(0.8, 0.4, 2.55, 1.1), inches(3.75, 0.4, 2.55, 1.1)]
+    axc = [inches(0.8, 0.4, 2.3, 1.1), inches(3.55, 0.4, 2.3, 1.1)]
 
     rnd = random_search(a.pool, a.random_seeds)
     acc = acceleration(a.data / "acceleration", rnd)
     bars(axa, acc)
     cost(axb, a.data / "cost")
     kinds = picks(a.data / "acceleration" / "evaluations.csv", a.descriptors)
-    for ax, meth in zip(axc, METHODS):
-        strategy(ax, kinds[meth], meth)
+    best = best_so_far(a.data / "acceleration" / "evaluations.csv")
+    up = [strategy(ax, kinds[meth], best[meth], meth) for ax, meth in zip(axc, METHODS)]
+    # Both panels share both axes: picks named on the left of the first, uptake on the right of the second.
     axc[0].set_ylabel("Picks (%)")
-    axc[1].text(1.03, 1.18, "Approach", ha="left", va="center", transform=axc[1].transAxes)
     axc[1].set_yticklabels([])
+    up[0].set_yticklabels([])
+    up[1].set_ylabel("Best CO$_2$ uptake (mol/kg)")
+    for y, label in ((1.43, "Method"), (1.18, "Approach")):
+        axc[1].text(1.03, y, label, ha="left", va="center", transform=axc[1].transAxes)
 
     # Each panel names its own series, boxed in the corner its data leave empty.
     box = dict(frameon=True, fancybox=False, framealpha=1, handlelength=1.6, borderpad=0.5, borderaxespad=0.6)
@@ -229,8 +250,9 @@ def main(argv=None):
     for ax, handles, loc in ((axa, methods, "upper left"), (axb, methods + modes, "upper right")):
         ax.legend(handles=handles, loc=loc, **box).get_frame().set(edgecolor=INK, linewidth=0.5)
     # c's two panels share one key, beside them: neither has a corner the stacks leave empty.
-    axc[1].legend(handles=[Patch(color=c, label=k) for k, c in reversed(KINDS.items())], loc="center left",
-                  bbox_to_anchor=(1.04, 0.5), **{**box, "borderaxespad": 0}).get_frame().set(edgecolor=INK,
+    axc[1].legend(handles=[Line2D([], [], color=INK, lw=1.2, label="Best found")]
+                  + [Patch(color=c, label=k) for k, c in reversed(KINDS.items())], loc="center left",
+                  bbox_to_anchor=(1.2, 0.5), **{**box, "borderaxespad": 0}).get_frame().set(edgecolor=INK,
                                                                                             linewidth=0.5)
 
     fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=36 if k == "c" else 6))  # type: ignore[attr-defined]
