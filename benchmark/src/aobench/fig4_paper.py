@@ -80,13 +80,19 @@ def _arrow(ax, x0, y0, x1, y1, c=INK, lw=0.8):
                                  shrinkA=0, shrinkB=0))
 
 
+def _tab(ax, x, y, text, accent):
+    """A card's name, set into its top border so it reads as the heading of what the card holds."""
+    ax.text(x, y, text, ha="left", va="center",
+            bbox=dict(boxstyle="square,pad=0.15", fc="white", ec=accent, lw=0.8))
+
+
 def _lane(ax, y0, y1, w, title, sub, inputs, output, accent, plan):
     """One setting, in inches: a card (name, inputs fanning into f, output), the agent, its plan."""
     yc = (y0 + y1) / 2
     x0, x1 = 0.17, 2.5  # the card
     _box(ax, x0, y0, x1, y1, "white", accent)  # white: text never sits on a coloured fill
-    ax.text(x0 + 0.09, yc + 0.03, title, ha="left", va="bottom", fontsize=SIZE)
-    ax.text(x0 + 0.09, yc - 0.01, sub, ha="left", va="top", linespacing=1.15)
+    _tab(ax, x0 + 0.1, y1, title, accent)
+    ax.text(x0 + 0.09, yc, sub, ha="left", va="center", linespacing=1.15)
     xr, xf, fw = 1.5, 1.72, 0.2  # right edge of the inputs, f's box
     for k, name in enumerate(inputs):
         y = yc + 0.15 * (1 - k)
@@ -97,8 +103,9 @@ def _lane(ax, y0, y1, w, title, sub, inputs, output, accent, plan):
     _arrow(ax, xf + fw, yc, xf + fw + 0.12, yc)
     ax.text(xf + fw + 0.15, yc, output, ha="left", va="center", linespacing=1.1)
     _robot(ax, x1 + 0.17, yc - 0.01, accent, s=0.9)
-    _box(ax, x1 + 0.33, y0 + 0.02, w, y1 - 0.02, "white", accent)
-    ax.text((x1 + 0.33 + w) / 2, yc, plan, ha="center", va="center", linespacing=1.2)
+    _box(ax, x1 + 0.33, y0, w, y1, "white", accent)
+    _tab(ax, x1 + 0.43, y1, "Agent's plan", accent)
+    ax.text((x1 + 0.33 + w) / 2, yc - 0.05, plan, ha="center", va="center", linespacing=1.2)
 
 
 def cartoon(ax, w, h):
@@ -111,11 +118,11 @@ def cartoon(ax, w, h):
     _box(ax, 0.25, top, w, h, "white", INK)
     ax.text((0.25 + w) / 2, (top + h) / 2, "Find the MOF with the highest CO$_2$ uptake in 100 evaluations.",
             ha="center", va="center")
-    gap, bot = 0.08, 0.0
-    mid = (top - 0.1 + bot) / 2
-    lanes = [((mid + gap / 2, top - 0.1), "Black box", "what an\noptimizer sees", ["$x_1$", "$x_2$", "$x_3$"],
+    gap, bot = 0.16, 0.0
+    mid = (top - 0.16 + bot) / 2
+    lanes = [((mid + gap / 2, top - 0.16), "Black box", "What an\noptimizer sees", ["$x_1$", "$x_2$", "$x_3$"],
               "$y$", BLACK, "Columns correlate:\ncompress them,\nfit a GP."),
-             ((bot, mid - gap / 2), "Grey box", "what a\nchemist sees", ["Metal node", "Pore size", "Density"],
+             ((bot, mid - gap / 2), "Grey box", "What a\nchemist sees", ["Metal node", "Pore size", "Density"],
               "CO$_2$\nuptake", GREY, "Mg/Ca/Sr nodes\nbind CO$_2$: search\nthose first.")]
     ax.plot([0.08, 0.08], [top, (lanes[1][0][0] + lanes[1][0][1]) / 2], color=INK, lw=0.6)
     for (y0, y1), *rest in lanes:
