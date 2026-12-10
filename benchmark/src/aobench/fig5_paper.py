@@ -13,18 +13,17 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
     standard errors.
 (b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
     five seeds with a band of one standard error.
-(c) One grey-box run per method (seed 1), one above the other on the same evaluation axis: each
-    batch coloured by how spread its four MOFs are in descriptor space, as a share of that run's
-    widest batch (exploration), with the best MOF's batch starred. Cheapest Lunch's batches sit
-    under the optimizer blocks it wrote, named in white boxes: the strip under them already shows
-    each block's exploration, and text never sits on a coloured fill.
+(c) One grey-box run per method (seed 1), side by side: each batch coloured by how spread its
+    four MOFs are in descriptor space, as a share of that run's widest batch (exploration), with
+    the best MOF's batch starred. Cheapest Lunch's batches sit under the optimizer blocks it wrote,
+    named in short in white boxes (BLOCK_NAMES): the strip under them already shows each block's
+    exploration, and text never sits on a coloured fill.
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import json
-import textwrap
 from collections import defaultdict
 from pathlib import Path
 
@@ -52,7 +51,12 @@ SIZE = F["size"]  # one size for all text; only the panel letters are bold
 # widest batches: the median batch (45%) sits in the light half rather than mid-scale.
 SCALE = LinearSegmentedColormap.from_list("scale", plt.get_cmap("phd_sequential")(np.linspace(0.08, 0.9, 256)))
 NORM = PowerNorm(2, 0, 100)
-W, H = phdstyle.figsize("double", 1)[0], 5.65  # inches; the axes below are placed in inches
+W, H = phdstyle.figsize("double", 1)[0], 4.6
+# Panel c's optimizer blocks, by optimizer_key in optimizer_blocks.csv: short enough for a 12-evaluation
+# block at half the figure's width (about five characters a line at the house size).
+BLOCK_NAMES = {"kmeans_init": "Initial\ndesign", "gp_rank_qlogei": "GP\nEI", "gp_rank_qlogei_2": "GP\nEI",
+               "gp_sub11_qlogei": "11-D\nGP", "gp_ens_ml_all_qlogei": "2 GPs\nEI",
+               "gp_ens3_exploit_ucb": "3 GPs\nUCB"}  # inches; the axes below are placed in inches
 
 
 def _rows(path: Path) -> list[dict[str, str]]:
@@ -153,11 +157,8 @@ def batches(ax, folder: Path, meth: str, meta: dict):
             x0, x1 = float(b["x_start"]), float(b["x_end"])
             ax.add_patch(Rectangle((x0 + 0.4, 1.35), x1 - x0 - 0.8, 1.5, fc="white", ec=METHODS[meth][1],
                                    lw=0.8))
-            # Wrapped to the block's width: a 16-evaluation block takes about fourteen characters.
-            label = "\n".join(textwrap.fill(b[k], max(6, int(0.9 * (x1 - x0))), break_on_hyphens=False,
-                                            break_long_words=False)
-                              for k in ("display_label_line_1", "display_label_line_2"))
-            ax.text((x0 + x1) / 2, 2.1, label, ha="center", va="center", linespacing=1.05)
+            ax.text((x0 + x1) / 2, 2.1, BLOCK_NAMES[b["optimizer_key"]], ha="center", va="center",
+                    linespacing=1.05)
         for x in meta["optimizer_block_guide_x"]:
             ax.plot([x, x], [1.0, 1.35], ls=(0, (2, 2)), color=REF, lw=0.6)
     else:
@@ -189,11 +190,10 @@ def main(argv=None):
     def inches(x, y, w, h):
         return fig.add_axes((x / W, y / H, w / W, h / H))
 
-    axa = inches(0.55, 3.8, 1.75, 1.45)
-    axb = inches(3.0, 3.8, W - 3.05, 1.45)
-    # One run above the other, so both share one evaluation axis and the block names fit at the house size.
-    axc = [inches(0.8, 1.95, 5.6, 1.1), inches(0.8, 0.4, 5.6, 1.1)]
-    cax = inches(6.85, 0.6, 0.1, 2.1)
+    axa = inches(0.55, 2.75, 1.75, 1.45)
+    axb = inches(3.0, 2.75, W - 3.05, 1.45)
+    axc = [inches(0.8, 0.4, 2.7, 1.45), inches(3.85, 0.4, 2.7, 1.45)]
+    cax = inches(6.85, 0.4, 0.1, 1.05)
 
     rnd = random_search(a.pool, a.random_seeds)
     acc = acceleration(a.data / "acceleration", rnd)
@@ -204,10 +204,8 @@ def main(argv=None):
     for ax, meth in zip(axc, METHODS):
         batches(ax, a.data / "exploration", meth, meta)
     # The outer rows named once on the left; the optimizer blocks between them carry their own names.
-    for ax in axc:
-        ax.set_yticks([0.5, 3.35], ["Acquired\nMOFs", "Method"])
-        ax.tick_params(axis="y", length=0)
-    axc[0].set_xlabel("")
+    axc[0].set_yticks([0.5, 3.35], ["Acquired\nMOFs", "Method"])
+    axc[0].tick_params(axis="y", length=0)
     sm = plt.cm.ScalarMappable(norm=NORM, cmap=SCALE)
     cb = fig.colorbar(sm, cax=cax, ticks=[0, 50, 75, 100])
     cb.ax.set_yticklabels(["0%", "50%", "75%", "100%"])
@@ -216,7 +214,7 @@ def main(argv=None):
 
     handles = [Patch(color=col, label=name) for name, col in METHODS.values()]
     handles += [Line2D([], [], color=INK, ls=ls, lw=1.2, label=name) for name, ls in MODES.values()]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.62, 5.43 / H), ncols=4, handlelength=1.6,
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.62, 4.38 / H), ncols=4, handlelength=1.6,
                columnspacing=1.2, frameon=False)
 
     fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=14 if k == "c" else 6))  # type: ignore[attr-defined]
