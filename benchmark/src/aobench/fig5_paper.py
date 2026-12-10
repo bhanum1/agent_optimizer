@@ -16,7 +16,7 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
 (c) What each method picks, grey box, five seeds, side by side under the method's name and
     its approach, how it chooses, with the best uptake found so far (mean over seeds) on a second axis. Each pick is, in this order:
     exploitative, if it is among the 10% of unsampled MOFs nearest (Euclidean, 26 min-max-scaled
-    descriptors) the best MOF found before its batch; shared, if at least two other seeds of the
+    descriptors) the best MOF found before its batch; prior-based, if at least two other seeds of the
     same method also picked it, at any time; exploratory otherwise. Shares per batch over the five seeds, smoothed over three batches.
 """
 from __future__ import annotations
@@ -53,7 +53,7 @@ DESCRIPTORS = ["x6", "x14", "x61", "x69", "x77", "x85", "x89", "x96", "x98", "x1
                "x206", "x208", "x231", "x260", "x280", "x281", "x284", "x294", "x334", "x367", "x374", "x378",
                "x80"]
 # The palette's next three hues in its order after the two method colours (violet, amber).
-KINDS = {"Shared": phdstyle.colors["raspberry"], "Exploitative": phdstyle.colors["blue"],
+KINDS = {"Prior-based": phdstyle.colors["raspberry"], "Exploitative": phdstyle.colors["blue"],
          "Exploratory": phdstyle.colors["teal"]}  # stacked bottom to top
 HOW = {"CheapestLunch": "LLM designs optimizers", "LLM optimizer": "LLM selects every batch"}
 
@@ -243,17 +243,16 @@ def main(argv=None):
     for y, label in ((1.43, "Method"), (1.18, "Approach")):
         axc[1].text(1.03, y, label, ha="left", va="center", transform=axc[1].transAxes)
 
-    # Each panel names its own series, boxed in the corner its data leave empty.
-    box = dict(frameon=True, fancybox=False, framealpha=1, handlelength=1.6, borderpad=0.5, borderaxespad=0.6)
+    # Each panel names its own series, unboxed, in the corner its data leave empty.
+    box = dict(frameon=False, handlelength=1.6, borderaxespad=0.6)
     methods = [Patch(color=col, label=name) for name, col in METHODS.values()]
     modes = [Line2D([], [], color=INK, ls=ls, lw=1.2, label=name) for name, ls in MODES.values()]
     for ax, handles, loc in ((axa, methods, "upper left"), (axb, methods + modes, "upper right")):
-        ax.legend(handles=handles, loc=loc, **box).get_frame().set(edgecolor=INK, linewidth=0.5)
+        ax.legend(handles=handles, loc=loc, **box)
     # c's two panels share one key, beside them: neither has a corner the stacks leave empty.
     axc[1].legend(handles=[Line2D([], [], color=INK, lw=1.2, label="Best found")]
                   + [Patch(color=c, label=k) for k, c in reversed(KINDS.items())], loc="center left",
-                  bbox_to_anchor=(1.2, 0.5), **{**box, "borderaxespad": 0}).get_frame().set(edgecolor=INK,
-                                                                                            linewidth=0.5)
+                  bbox_to_anchor=(1.2, 0.5), **{**box, "borderaxespad": 0})
 
     fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=36 if k == "c" else 6))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]

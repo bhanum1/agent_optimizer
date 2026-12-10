@@ -3722,40 +3722,32 @@ L 506.99952 117.804713
 " clip-path="url(#p8f6a5acd72)" style="fill: none; stroke: #6929c4; stroke-width: 1.7; stroke-linejoin: miter; stroke-linecap: square"/>
     </g>
     <g id="b_legend">
-     <g id="patch_15">
-      <path d="M 403.93077 54.32875 
-L 504.59952 54.32875 
-L 504.59952 15.84 
-L 403.93077 15.84 
-z
-" style="fill: #ffffff; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter"/>
-     </g>
      <g id="line2d_34">
-      <path d="M 407.93077 23.04 
-L 415.13077 23.04 
-L 422.33077 23.04 
+      <path d="M 411.93077 19.04 
+L 419.13077 19.04 
+L 426.33077 19.04 
 " style="fill: none; stroke: #6929c4; stroke-width: 1.7; stroke-linejoin: miter; stroke-linecap: square"/>
      </g>
      <g id="text_25">
-      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="426.33077" y="25.84" transform="rotate(-0 426.33077 25.84)">Opus, xhigh</text>
+      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="430.33077" y="21.84" transform="rotate(-0 430.33077 21.84)">Opus, xhigh</text>
      </g>
      <g id="line2d_35">
-      <path d="M 407.93077 34.81 
-L 415.13077 34.81 
-L 422.33077 34.81 
+      <path d="M 411.93077 30.81 
+L 419.13077 30.81 
+L 426.33077 30.81 
 " style="fill: none; stroke: #a8620a; stroke-linecap: square"/>
      </g>
      <g id="text_26">
-      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="426.33077" y="37.61" transform="rotate(-0 426.33077 37.61)">Bandit, best baseline</text>
+      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="430.33077" y="33.61" transform="rotate(-0 430.33077 33.61)">Bandit, best baseline</text>
      </g>
      <g id="line2d_36">
-      <path d="M 407.93077 46.169375 
-L 415.13077 46.169375 
-L 422.33077 46.169375 
+      <path d="M 411.93077 42.169375 
+L 419.13077 42.169375 
+L 426.33077 42.169375 
 " style="fill: none; stroke-dasharray: 3.84,2.16; stroke-dashoffset: 0; stroke: #009d9a; stroke-width: 1.2"/>
      </g>
      <g id="text_27">
-      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="426.33077" y="48.969375" transform="rotate(-0 426.33077 48.969375)">TuRBO continued</text>
+      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="430.33077" y="44.969375" transform="rotate(-0 430.33077 44.969375)">TuRBO continued</text>
      </g>
     </g>
     <g id="line2d_37">
@@ -3804,7 +3796,7 @@ L 506.99952 152.390547
      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(355.514263 211.651172)">Write a Newton method that steps to the</text>
      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif" transform="translate(355.514263 221.273047)">fitted minimum.</text>
     </g>
-    <g id="patch_16">
+    <g id="patch_15">
      <path d="M 350.514263 224.390547 
 Q 350.514263 192.690547 350.514263 160.990547 
 " style="fill: none; stroke: #9a9a9a; stroke-width: 0.6; stroke-linecap: round"/>
@@ -3812,13 +3804,13 @@ Q 350.514263 192.690547 350.514263 160.990547
    </g>
   </g>
   <g id="subfigure_2">
-   <g id="patch_17">
+   <g id="patch_16">
     <path d="M 516.45327 240.287002 
 L -1 240.287002 
 " style="fill: none"/>
    </g>
    <g id="panel_c">
-    <g id="patch_18">
+    <g id="patch_17">
      <path d="M 40.179375 384.620145 
 L 201.034531 384.620145 
 L 201.034531 255.287242 
@@ -6481,12 +6473,12 @@ L 192.445178 255.287242
 z
 " clip-path="url(#p916627245d)" style="fill: #9a9a9a; stroke: #ffffff; stroke-width: 0.5; stroke-linejoin: miter"/>
     </g>
-    <g id="patch_19">
+    <g id="patch_18">
      <path d="M 40.179375 384.620145 
 L 40.179375 255.287242 
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
     </g>
-    <g id="patch_20">
+    <g id="patch_19">
      <path d="M 40.179375 384.620145 
 L 201.034531 384.620145 
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
@@ -6496,7 +6488,7 @@ L 201.034531 384.620145
     </g>
    </g>
    <g id="panel_d">
-    <g id="patch_21">
+    <g id="patch_20">
      <path d="M 307.675011 384.620145 
 L 468.530167 384.620145 
 L 468.530167 255.287242 
@@ -8701,12 +8693,12 @@ L 475.557819 285.614288
 L 475.557819 275.142965 
 " style="fill: none; stroke: #9a9a9a; stroke-width: 0.4; stroke-linecap: square"/>
     </g>
-    <g id="patch_22">
+    <g id="patch_21">
      <path d="M 307.675011 384.620145 
 L 307.675011 255.287242 
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
     </g>
-    <g id="patch_23">
+    <g id="patch_22">
      <path d="M 307.675011 384.620145 
 L 468.530167 384.620145 
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
@@ -10026,4 +10018,4 @@ z
  </defs>
 </svg>
 
-<!-- phdstyle sha256=d8e3e76ba6bc8961b5ffd9ab3e5d6798ce1c90e93cc8b400511a222d516f3727 -->
+<!-- phdstyle sha256=d9ddb35edf5269fc4f556d384eedb7831364c671f8da6a9a868c2f634f6416ec -->

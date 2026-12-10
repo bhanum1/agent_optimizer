@@ -154,7 +154,7 @@ With only half the budget, the agent reached a lower scaled regret than every ba
     \textbf{a}, Acceleration over random search to a top-1\% MOF, per mode; error bars are propagated standard errors.
     \textbf{b}, Regret against cumulative model cost; mean over seeds with a band of one standard error.
     \textbf{c}, Share of picks per batch in the grey-box mode, smoothed over three batches.
-    A pick is exploitative if it is among the 10\% of unsampled MOFs nearest the best MOF found before its batch (Euclidean distance over 26 min--max-scaled descriptors), otherwise shared if at least three of the five seeds picked it, and otherwise exploratory.
+    A pick is exploitative if it is among the 10\% of unsampled MOFs nearest the best MOF found before its batch (Euclidean distance over 26 min--max-scaled descriptors), otherwise prior-based if at least three of the five seeds picked it, and otherwise exploratory.
     The black line is the best CO$_2$ uptake found so far, mean over seeds (right axis).
     }
     \label{fig5}

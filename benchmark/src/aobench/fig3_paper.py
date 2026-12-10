@@ -2,7 +2,7 @@
 
   python -m aobench.fig3_paper --out benchmark/figures/fig3/fig3_paper
 
-House style (phdstyle 0.4, all text one size): panel b has its own boxed legend in the corner its
+House style (phdstyle 0.4, all text one size): panel b has its own unboxed legend in the corner its
 curves leave empty; panel c names its families on its right axis, and panel d drops a line from
 each budget's end dot to the x axis, ticked every 0.1, and names each baseline beside its dot.
 
@@ -143,9 +143,7 @@ def campaign(ax, task, agent, base, decisions):
     ax.set_xticks([0, 100, 200, 300])
     ax.set_xlabel("Evaluations")
     ax.set_ylabel(r"Regret $\downarrow$")
-    leg = ax.legend(loc="upper right", handlelength=1.8, frameon=True, fancybox=False, framealpha=1,
-                    borderpad=0.5)
-    leg.get_frame().set(edgecolor=INK, linewidth=0.5)
+    ax.legend(loc="upper right", handlelength=1.8, frameon=False)
 
 
 def reasoning(ax, decisions):
