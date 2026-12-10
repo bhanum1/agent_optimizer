@@ -1701,9 +1701,22 @@ L 65.591938 207.84
 L 58.247937 207.84 
 L 54.575938 207.84 
 z
-" clip-path="url(#pf0efa00b02)" style="fill: #799e55"/>
+" clip-path="url(#pf0efa00b02)" style="fill: #009d9a"/>
    </g>
    <g id="patch_15">
+    <path d="M 58.247937 181.704 
+L 234.503937 181.704 
+Q 238.175937 181.704 238.175937 180.12 
+L 238.175937 167.448 
+Q 238.175937 165.864 234.503937 165.864 
+L 58.247937 165.864 
+Q 54.575938 165.864 54.575938 167.448 
+L 54.575938 180.12 
+Q 54.575938 181.704 58.247937 181.704 
+z
+" style="fill: #ffffff; stroke: #6929c4; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
     <path d="M 58.247937 201.504 
 L 234.503937 201.504 
 Q 238.175937 201.504 238.175937 199.92 
@@ -1806,28 +1819,34 @@ z
      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="29.097188" y="247.44" transform="rotate(-90 29.097188 247.44)">Picks (%)</text>
     </g>
    </g>
-   <g id="patch_16">
+   <g id="patch_17">
     <path d="M 54.575938 287.04 
 L 54.575938 207.84 
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_17">
+   <g id="patch_18">
     <path d="M 54.575938 287.04 
 L 238.175937 287.04 
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_29">
-    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="146.375937" y="195.699" transform="rotate(-0 146.375937 195.699)">LLM designs optimizers</text>
+    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="60.083938" y="175.95025" transform="rotate(-0 60.083938 175.95025)">Cheapest Lunch</text>
    </g>
    <g id="text_30">
-    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="146.375937" y="179.934" transform="rotate(-0 146.375937 179.934)">Cheapest Lunch (best: 8.96 ± 0.25 mol/kg)</text>
+    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="232.667937" y="175.899" transform="rotate(-0 232.667937 175.899)">Best found 8.96 mol/kg</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="146.375937" y="195.699" transform="rotate(-0 146.375937 195.699)">LLM designs optimizers</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="49.067937" y="195.75025" transform="rotate(-0 49.067937 195.75025)">Approach</text>
    </g>
    <g id="letter_c">
-    <text style="font-weight: 700; font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.715938" y="181.84" transform="rotate(-0 22.715938 181.84)">c</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.715938" y="171.84" transform="rotate(-0 22.715938 171.84)">c</text>
    </g>
   </g>
   <g id="panel_p4">
-   <g id="patch_18">
+   <g id="patch_19">
     <path d="M 266.975937 287.04 
 L 450.575937 287.04 
 L 450.575937 207.84 
@@ -2013,9 +2032,22 @@ L 277.991938 207.84
 L 270.647938 207.84 
 L 266.975937 207.84 
 z
-" clip-path="url(#p02df050444)" style="fill: #799e55"/>
+" clip-path="url(#p02df050444)" style="fill: #009d9a"/>
    </g>
-   <g id="patch_19">
+   <g id="patch_20">
+    <path d="M 270.647938 181.704 
+L 446.903937 181.704 
+Q 450.575937 181.704 450.575937 180.12 
+L 450.575937 167.448 
+Q 450.575937 165.864 446.903937 165.864 
+L 270.647938 165.864 
+Q 266.975937 165.864 266.975937 167.448 
+L 266.975937 180.12 
+Q 266.975937 181.704 270.647938 181.704 
+z
+" style="fill: #ffffff; stroke: #a8620a; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
     <path d="M 270.647938 201.504 
 L 446.903937 201.504 
 Q 450.575937 201.504 450.575937 199.92 
@@ -2035,7 +2067,7 @@ z
        <use xlink:href="#ma739e58c76" x="266.975937" y="287.04" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
-     <g id="text_31">
+     <g id="text_33">
       <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="266.975937" y="299.54" transform="rotate(-0 266.975937 299.54)">0</text>
      </g>
     </g>
@@ -2045,7 +2077,7 @@ z
        <use xlink:href="#ma739e58c76" x="312.875937" y="287.04" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
-     <g id="text_32">
+     <g id="text_34">
       <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="312.875937" y="299.54" transform="rotate(-0 312.875937 299.54)">25</text>
      </g>
     </g>
@@ -2055,7 +2087,7 @@ z
        <use xlink:href="#ma739e58c76" x="358.775937" y="287.04" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
-     <g id="text_33">
+     <g id="text_35">
       <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="358.775937" y="299.54" transform="rotate(-0 358.775937 299.54)">50</text>
      </g>
     </g>
@@ -2065,7 +2097,7 @@ z
        <use xlink:href="#ma739e58c76" x="404.675937" y="287.04" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
-     <g id="text_34">
+     <g id="text_36">
       <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="404.675937" y="299.54" transform="rotate(-0 404.675937 299.54)">75</text>
      </g>
     </g>
@@ -2075,7 +2107,7 @@ z
        <use xlink:href="#ma739e58c76" x="450.575937" y="287.04" style="stroke: #000000; stroke-width: 0.6"/>
       </g>
      </g>
-     <g id="text_35">
+     <g id="text_37">
       <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="450.575937" y="299.54" transform="rotate(-0 450.575937 299.54)">100</text>
      </g>
     </g>
@@ -2106,24 +2138,27 @@ z
      </g>
     </g>
    </g>
-   <g id="patch_20">
+   <g id="patch_22">
     <path d="M 266.975937 287.04 
 L 266.975937 207.84 
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="patch_21">
+   <g id="patch_23">
     <path d="M 266.975937 287.04 
 L 450.575937 287.04 
 " style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="text_36">
+   <g id="text_38">
+    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="272.483937" y="175.95025" transform="rotate(-0 272.483937 175.95025)">LLM optimizer</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="445.067937" y="175.899" transform="rotate(-0 445.067937 175.899)">Best found 8.20 mol/kg</text>
+   </g>
+   <g id="text_40">
     <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="358.775937" y="195.7265" transform="rotate(-0 358.775937 195.7265)">LLM selects every batch</text>
    </g>
-   <g id="text_37">
-    <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="358.775937" y="179.934" transform="rotate(-0 358.775937 179.934)">LLM optimizer (best: 8.20 ± 0.50 mol/kg)</text>
-   </g>
    <g id="p4_legend">
-    <g id="patch_22">
+    <g id="patch_24">
      <path d="M 457.919937 266.810937 
 L 523.628687 266.810937 
 L 523.628687 228.069062 
@@ -2131,18 +2166,18 @@ L 457.919937 228.069062
 z
 " style="fill: #ffffff; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter"/>
     </g>
-    <g id="patch_23">
+    <g id="patch_25">
      <path d="M 461.919937 238.069062 
 L 474.719937 238.069062 
 L 474.719937 232.469062 
 L 461.919937 232.469062 
 z
-" style="fill: #799e55; stroke: #799e55; stroke-linejoin: miter"/>
+" style="fill: #009d9a; stroke: #009d9a; stroke-linejoin: miter"/>
     </g>
-    <g id="text_38">
+    <g id="text_41">
      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="478.719937" y="238.069062" transform="rotate(-0 478.719937 238.069062)">Exploratory</text>
     </g>
-    <g id="patch_24">
+    <g id="patch_26">
      <path d="M 461.919937 249.784062 
 L 474.719937 249.784062 
 L 474.719937 244.184062 
@@ -2150,10 +2185,10 @@ L 461.919937 244.184062
 z
 " style="fill: #4961aa; stroke: #4961aa; stroke-linejoin: miter"/>
     </g>
-    <g id="text_39">
+    <g id="text_42">
      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="478.719937" y="249.784062" transform="rotate(-0 478.719937 249.784062)">Exploitative</text>
     </g>
-    <g id="patch_25">
+    <g id="patch_27">
      <path d="M 461.919937 261.451562 
 L 474.719937 261.451562 
 L 474.719937 255.851562 
@@ -2161,7 +2196,7 @@ L 461.919937 255.851562
 z
 " style="fill: #aa3155; stroke: #aa3155; stroke-linejoin: miter"/>
     </g>
-    <g id="text_40">
+    <g id="text_43">
      <text style="font-size: 8px; font-family: 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="478.719937" y="261.451562" transform="rotate(-0 478.719937 261.451562)">Shared</text>
     </g>
    </g>
@@ -2183,4 +2218,4 @@ z
  </defs>
 </svg>
 
-<!-- phdstyle sha256=5757d9d15e7bb995474592225e5295ac833234c53283c63f56a5544411d7aec2 -->
+<!-- phdstyle sha256=5835e28b603d147bbe4c582f8d8af47983276a3332c26258e68225cdbc1f227a -->

@@ -13,11 +13,11 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
     standard errors.
 (b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
     five seeds with a band of one standard error.
-(c) What each method picks, grey box, five seeds, side by side under the method's mean best
-    uptake and how it chooses. Each pick is, in this order: exploitative, if it is among the 10% of
-    unsampled MOFs nearest (Euclidean, 26 min-max-scaled descriptors) the best MOF found before its
-    batch; shared, if at least two other seeds of the same method also picked it, at any time;
-    exploratory otherwise. Shares per batch over the five seeds, smoothed over three batches.
+(c) What each method picks, grey box, five seeds, side by side under the method's best uptake
+    (mean over the five seeds) and its approach, how it chooses. Each pick is, in this order:
+    exploitative, if it is among the 10% of unsampled MOFs nearest (Euclidean, 26 min-max-scaled
+    descriptors) the best MOF found before its batch; shared, if at least two other seeds of the
+    same method also picked it, at any time; exploratory otherwise. Shares per batch over the five seeds, smoothed over three batches.
 """
 from __future__ import annotations
 
@@ -52,8 +52,9 @@ W, H = phdstyle.figsize("double", 1)[0], 4.6
 DESCRIPTORS = ["x6", "x14", "x61", "x69", "x77", "x85", "x89", "x96", "x98", "x137", "x143", "x165", "x184",
                "x206", "x208", "x231", "x260", "x280", "x281", "x284", "x294", "x334", "x367", "x374", "x378",
                "x80"]
+# The palette's next three hues in its order after the two method colours (violet, amber).
 KINDS = {"Shared": phdstyle.colors["raspberry"], "Exploitative": phdstyle.colors["blue"],
-         "Exploratory": phdstyle.colors["sage"]}  # stacked bottom to top
+         "Exploratory": phdstyle.colors["teal"]}  # stacked bottom to top
 HOW = {"CheapestLunch": "LLM designs optimizers", "LLM optimizer": "LLM selects every batch"}
 
 
@@ -182,13 +183,14 @@ def strategy(ax, kinds: np.ndarray, meth: str, best: np.ndarray):
     ax.set_xticks(range(0, 101, 25))
     ax.set_yticks([0, 50, 100])
     ax.set_xlabel("Evaluations")
-    col = METHODS[meth][1]
-    ax.add_artist(FancyBboxPatch((0, 1.08), 1, 0.2, boxstyle="round,pad=0,rounding_size=0.02", fc="white",
-                                 ec=col, lw=0.8, transform=ax.transAxes, clip_on=False))
+    # The method's name in a heavier box of its colour, how it picks in a lighter one below.
+    name, col = METHODS[meth]
+    for y0, lw in ((1.33, 1.6), (1.08, 0.8)):
+        ax.add_artist(FancyBboxPatch((0, y0), 1, 0.2, boxstyle="round,pad=0,rounding_size=0.02", fc="white",
+                                     ec=col, lw=lw, transform=ax.transAxes, clip_on=False))
+    ax.text(0.03, 1.43, name, ha="left", va="center", transform=ax.transAxes)
+    ax.text(0.97, 1.43, f"Best found {best.mean():.2f} mol/kg", ha="right", va="center", transform=ax.transAxes)
     ax.text(0.5, 1.18, HOW[meth], ha="center", va="center", transform=ax.transAxes)
-    se = best.std(ddof=1) / np.sqrt(len(best))
-    ax.text(0.5, 1.33, f"{METHODS[meth][0]} (best: {best.mean():.2f} ± {se:.2f} mol/kg)", ha="center",
-            va="bottom", transform=ax.transAxes)
 
 
 def main(argv=None):
@@ -222,6 +224,7 @@ def main(argv=None):
     for ax, meth in zip(axc, METHODS):
         strategy(ax, kinds[meth], meth, np.array(list(best[meth].values())))
     axc[0].set_ylabel("Picks (%)")
+    axc[0].text(-0.03, 1.18, "Approach", ha="right", va="center", transform=axc[0].transAxes)
     axc[1].set_yticklabels([])
 
     # Each panel names its own series, boxed in the corner its data leave empty.
@@ -235,7 +238,7 @@ def main(argv=None):
                   bbox_to_anchor=(1.04, 0.5), **{**box, "borderaxespad": 0}).get_frame().set(edgecolor=INK,
                                                                                             linewidth=0.5)
 
-    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=26 if k == "c" else 6))  # type: ignore[attr-defined]
+    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=36 if k == "c" else 6))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]
     phdstyle.save(fig, a.out)
     print(f"random search: {rnd.mean():.2f} +/- {rnd.std(ddof=1) / np.sqrt(len(rnd)):.2f} evaluations "
