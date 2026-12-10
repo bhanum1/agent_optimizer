@@ -75,7 +75,7 @@ WRAP = 43  # characters a line in panel b's text: the curve's width less the ste
 STEP = 46  # points from the step names to their sentences, the width of "Observe" and a gap
 # Panel b: decades of empty axis above the curves, a clear corner for the legend at the house size.
 HEADROOM = 4.5
-RING = dict(marker="o", mfc="none", mec=INK, mew=1.0, ls="", zorder=6, clip_on=False)
+RING = dict(marker="o", mfc="none", mec=phdstyle.secondary, mew=1.0, ls="", zorder=6, clip_on=False)
 
 
 def violins(ax, highlight):
