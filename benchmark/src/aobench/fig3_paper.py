@@ -71,11 +71,13 @@ BUDGETS = [RUNS / f"opus_high_b{b}" for b in (10, 20, 30, 40, 50)] + [RUNS / "op
 XLIM, XTICKS = (0, 1.03), [0, 0.2, 0.4, 0.6, 0.8, 1]  # panels c and d share their x axis
 MINOR = np.arange(0.1, 1, 0.2)  # minor ticks between the labelled ones: every 0.1 is marked
 XLABEL = "Fraction of full budget told"
-WRAP = 40  # characters a line in panel b's text: the curve's width less the step names' column
-NUM = 10  # points a decision's number takes left of its steps
+WRAP = 39  # characters a line in panel b's text: the curve's width less the step names' column
+NUM = 14  # points a decision's number takes left of its steps
 STEP = 46  # points from the step names to their sentences, the width of "Observe" and a gap
 # Panel b: decades of empty axis above the curves, a clear corner for the legend at the house size.
 HEADROOM = 4.5
+# A decision's number, in a teal ring like the decision's own, beside its ring and its text.
+BADGE = dict(ha="center", va="center", bbox=dict(boxstyle="circle,pad=0.2", fc="white", ec=phdstyle.secondary, lw=0.8))
 RING = dict(marker="o", mfc="none", mec=phdstyle.secondary, mew=1.0, ls="", zorder=6, clip_on=False)
 
 
@@ -137,8 +139,8 @@ def campaign(ax, task, agent, base, decisions):
     for d in decisions:
         ax.plot([d["after"]], [agent[d["after"] - 1]], ms=7, **RING)
     for i, d in enumerate(decisions, 1):  # the number that heads the same decision's text below
-        ax.annotate(str(i), (d["after"], agent[d["after"] - 1]), xytext=(0, 9), textcoords="offset points",
-                    ha="center", va="bottom")
+        ax.annotate(str(i), (d["after"], agent[d["after"] - 1]), xytext=(0, 11), textcoords="offset points",
+                    **BADGE)
     lo, top = np.log10(fig3.FLOOR), np.ceil(max(agent.max(), b.max()))
     ax.set_xlim(0, budget)
     ax.set_ylim(lo - 0.5, top + HEADROOM)
@@ -172,7 +174,8 @@ def reasoning(ax, decisions):
     rule(0, color=REF, lw=0.6)
     y = top = 0.8 * line
     for i, d in enumerate(decisions, 1):
-        at(str(i), 0, y)
+        ax.annotate(str(i), (0, 1), xytext=(NUM / 2 - 2, -y - 0.35 * line), xycoords="axes fraction",
+                    textcoords="offset points", in_layout=False, **BADGE)
         for key in ("observe", "reason", "design"):
             body = textwrap.fill(d[key], WRAP)
             at(key.capitalize(), NUM, y)
