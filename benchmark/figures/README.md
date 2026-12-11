@@ -23,9 +23,9 @@ compared on the same instances. To redraw them from the run folders:
 .venv/bin/python -m aobench.figures --runs benchmark/runs/main benchmark/runs/sonnet_medium --out benchmark/figures/sonnet_medium --seeds 3
 ```
 
-`fig1/` is Figure 1 of the paper, a hand-drawn schematic (the standard and agent loops; fixed optimizers on three landscapes; the agent's sequences), restyled to the house fonts and palette by hand: edit the SVG, then export the PDF with Inkscape.
+`fig1/` is Figure 1 of the paper, a hand-drawn schematic (the standard and agent loops; fixed optimizers on three landscapes; the agent's sequences), restyled to the house fonts and palette by hand: edit the SVG, then export the PDF with Inkscape. The campaign curves are the completed 24-hour logs of the authors' reproduction package (updated 11 December 2026).
 
-`fig6/` is Figure 6 of the paper (the prompt and campaign resources; four record tasks, literature milestones then the campaign), the authors' figure restyled to the house fonts and palette by hand: edit the SVG, then export the PDF with Inkscape.
+`fig6/` is Figure 6 of the paper (the prompt and campaign resources; four record tasks, literature milestones then the campaign), the authors' figure restyled to the house fonts and palette by hand: edit the SVG, then export the PDF with Inkscape. The campaign curves are the completed 24-hour logs of the authors' reproduction package (updated 11 December 2026).
 
 `fig2/` is Figure 2 of the paper, against seeds 0–4, as SVG (the copy to edit by hand), PDF and PNG. The log₁₀ regret ratio is log₁₀ of
 a method's regret divided by the best method's on the same instance (0 = best). (a) A
