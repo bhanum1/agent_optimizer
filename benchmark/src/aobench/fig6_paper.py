@@ -6,9 +6,9 @@ Data in benchmark/records/: literature_results.csv (published results; rows with
 campaign_trajectories.csv (each campaign's incumbent improvements, elapsed seconds, and its reference,
 the previous best record), both from the authors' Figure 6 reproduction package.
 
-House style (phdstyle), two colours: Cheapest Lunch violet and the literature teal. The literature's
+House style (phdstyle), two colours: Cheapest Lunch violet and the literature amber. The literature's
 last milestone is the previous best, so the prompt's <previous_best>, the dashed line at zero gap and
-the record's value are teal too.
+the record's value are amber too.
 
 (a) The prompt a user gives Cheapest Lunch, and the fixed resources of every campaign.
 (b) Gap to the previous best (objective minus record; lower is better) per task: the literature's
@@ -33,7 +33,7 @@ from matplotlib.patches import FancyBboxPatch  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 DATA = Path("benchmark/records")
-OURS, LIT = phdstyle.primary, phdstyle.secondary
+OURS, LIT = phdstyle.primary, phdstyle.colors["amber"]
 INK, REF = phdstyle.neutral["text"], phdstyle.neutral["reference"]
 SIZE = phdstyle.palette["fonts"]["size"]
 W, H = phdstyle.figsize("double", 1)[0], 5.7
