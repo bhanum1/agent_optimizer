@@ -15,7 +15,7 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
     five seeds with a band of one standard error.
 (c) What each method picks, grey box, five seeds, side by side under the method's name and
     its approach, how it chooses; over Cheapest Lunch, the optimizer blocks of one of those seeds
-    (seed 1, exploration/optimizer_blocks.csv), named above the panel. Each pick is, in this order:
+    (seed 1, exploration/optimizer_blocks.csv; a method refitted is one block), named inside the panel. Each pick is, in this order:
     exploitative, if it is among the 10% of unsampled MOFs nearest (Euclidean, 26 min-max-scaled
     descriptors) the best MOF found before its batch; prior-based, if at least two other seeds of the
     same method also picked it, at any time; exploratory otherwise. Shares per batch over the five seeds, smoothed over three batches.
@@ -48,7 +48,7 @@ MODES = {"Black box": ("Black box", "-"), "Gray box": ("Grey box", "--")}
 INK, REF, GRID = phdstyle.neutral["text"], phdstyle.neutral["reference"], phdstyle.neutral["grid"]
 F = phdstyle.palette["fonts"]
 SIZE = F["size"]  # one size for all text; only the panel letters are bold
-W, H = phdstyle.figsize("double", 1)[0], 4.85
+W, H = phdstyle.figsize("double", 1)[0], 4.6
 # Panel c's 26 descriptors (the exploration export's x1..x26) as columns of the full MAT-5 table.
 DESCRIPTORS = ["x6", "x14", "x61", "x69", "x77", "x85", "x89", "x96", "x98", "x137", "x143", "x165", "x184",
                "x206", "x208", "x231", "x260", "x280", "x281", "x284", "x294", "x334", "x367", "x374", "x378",
@@ -57,8 +57,8 @@ DESCRIPTORS = ["x6", "x14", "x61", "x69", "x77", "x85", "x89", "x96", "x98", "x1
 KINDS = {"Prior-based": phdstyle.colors["raspberry"], "Exploitative": phdstyle.colors["blue"],
          "Exploratory": phdstyle.colors["teal"]}  # stacked bottom to top
 # Each block named by what it fits, from its key; the acquisition is the same qLogEI in all but the last.
-BLOCK_NAMES = {"kmeans_init": "k-means\ninit.", "gp_rank_qlogei": "Rank\nGP", "gp_rank_qlogei_2": "Rank\nGP",
-               "gp_sub11_qlogei": "11-feature\nGP", "gp_ens_ml_all_qlogei": "2-GP\nensemble",
+BLOCK_NAMES = {"kmeans_init": "k-means\ninit.", "gp_rank_qlogei": "Rank GP", "gp_rank_qlogei_2": "Rank GP",
+               "gp_sub11_qlogei": "Subset\nGP", "gp_ens_ml_all_qlogei": "2-GP\nensemble",
                "gp_ens3_exploit_ucb": "3-GP\nUCB"}
 HOW = {"CheapestLunch": "LLM designs optimizers", "LLM optimizer": "LLM selects every batch"}
 
@@ -178,7 +178,13 @@ def picks(evaluations: Path, pool: Path) -> dict[str, np.ndarray]:
 
 def blocks(path: Path) -> list[tuple[float, float, str]]:
     """Cheapest Lunch's optimizer blocks in its seed-1 grey-box run: (first, last evaluation, name)."""
-    return [(float(r["x_start"]), float(r["x_end"]), BLOCK_NAMES[r["optimizer_key"]]) for r in _rows(path)]
+    spans = []
+    for r in _rows(path):
+        x0, x1, name = float(r["x_start"]), float(r["x_end"]), BLOCK_NAMES[r["optimizer_key"]]
+        if spans and spans[-1][2] == name:  # the same method refitted: one block
+            x0 = spans.pop()[0]
+        spans.append((x0, x1, name))
+    return spans
 
 
 def strategy(ax, kinds: np.ndarray, meth: str, spans=()):
@@ -197,11 +203,12 @@ def strategy(ax, kinds: np.ndarray, meth: str, spans=()):
     for x0, x1, name in spans:
         if x0 > 0:
             ax.axvline(x0, color=INK, lw=0.5, ls=(0, (2, 2)), zorder=3)
-        ax.text((x0 + x1) / 2, 1.03, name, ha="center", va="bottom", linespacing=1.1,
-                transform=ax.get_xaxis_transform())
+        # Inside the panel's top, over the exploratory share, in white so it reads on the fill.
+        ax.text((x0 + x1) / 2, 0.96, name, ha="center", va="top", linespacing=1.1, color="white",
+                transform=ax.get_xaxis_transform(), zorder=4)
     name = METHODS[meth][0]
-    ax.text(0.5, 1.42, name, ha="center", va="bottom", fontweight="bold", transform=ax.transAxes)
-    ax.text(0.5, 1.4, HOW[meth], ha="center", va="top", transform=ax.transAxes)
+    ax.text(0.5, 1.2, name, ha="center", va="bottom", fontweight="bold", transform=ax.transAxes)
+    ax.text(0.5, 1.18, HOW[meth], ha="center", va="top", transform=ax.transAxes)
 
 
 def main(argv=None):
@@ -219,8 +226,8 @@ def main(argv=None):
     def inches(x, y, w, h):
         return fig.add_axes((x / W, y / H, w / W, h / H))
 
-    axa = inches(0.55, 3.0, 1.75, 1.45)
-    axb = inches(3.0, 3.0, W - 3.05, 1.45)
+    axa = inches(0.55, 2.75, 1.75, 1.45)
+    axb = inches(3.0, 2.75, W - 3.05, 1.45)
     axc = [inches(0.55, 0.7, 3.05, 1.1), inches(3.95, 0.7, 3.05, 1.1)]
 
     rnd = random_search(a.pool, a.random_seeds)
@@ -245,7 +252,7 @@ def main(argv=None):
     fig.legend(handles=[Patch(color=c, label=k) for k, c in reversed(KINDS.items())], loc="lower center",
                bbox_to_anchor=(0.5, 0), ncols=3, **{**box, "borderaxespad": 0.2})
 
-    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=40 if k == "c" else 6))  # type: ignore[attr-defined]
+    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=26 if k == "c" else 6))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]
     phdstyle.save(fig, a.out)
     print(f"random search: {rnd.mean():.2f} +/- {rnd.std(ddof=1) / np.sqrt(len(rnd)):.2f} evaluations "
