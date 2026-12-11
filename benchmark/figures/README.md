@@ -107,7 +107,7 @@ violet and the LLM optimizer amber; black box is solid and grey box dashed. (a) 
 factor over random search to a top-1% MOF, per mode, five seeds per bar against 100
 random-search runs, simulated on `benchmark/graybox/pool/mat_5.csv` as `pool_random` draws them (seeds
 0–2 reproduce the three archived runs); (b) regret against cumulative model cost, mean over five seeds ± one
-standard error; (c) what each method picks over a grey-box run, five seeds, under its name and its approach, with the best uptake found so far (mean over seeds) on a second axis: a pick is exploitative if it is among the 10% of unsampled MOFs nearest the best found
+standard error; (c) what each method picks over a grey-box run, five seeds, under its name and its approach, with the optimizer blocks of one Cheapest Lunch seed (seed 1) marked and named: a pick is exploitative if it is among the 10% of unsampled MOFs nearest the best found
 so far (26 scaled descriptors), prior-based if at least three seeds picked it, and exploratory otherwise,
 in that order. The data is in `benchmark/batch/` (see its README); c also reads the full MAT-5
 descriptor table (`--descriptors`, by default the one `aobench.pool_task` uses).

@@ -14,7 +14,8 @@ comparator's colour in Figure 4; black box is a solid line and grey box a dashed
 (b) Regret (the pool's best uptake minus the best found) against cumulative model cost, mean over
     five seeds with a band of one standard error.
 (c) What each method picks, grey box, five seeds, side by side under the method's name and
-    its approach, how it chooses, with the best uptake found so far (mean over seeds) on a second axis. Each pick is, in this order:
+    its approach, how it chooses; over Cheapest Lunch, the optimizer blocks of one of those seeds
+    (seed 1, exploration/optimizer_blocks.csv), named above the panel. Each pick is, in this order:
     exploitative, if it is among the 10% of unsampled MOFs nearest (Euclidean, 26 min-max-scaled
     descriptors) the best MOF found before its batch; prior-based, if at least two other seeds of the
     same method also picked it, at any time; exploratory otherwise. Shares per batch over the five seeds, smoothed over three batches.
@@ -33,7 +34,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import phdstyle  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import FancyBboxPatch, Patch  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
 from scipy.spatial.distance import cdist  # noqa: E402
 
 from aobench.pool_task import DATA as POOL_DATA  # noqa: E402
@@ -47,7 +48,7 @@ MODES = {"Black box": ("Black box", "-"), "Gray box": ("Grey box", "--")}
 INK, REF, GRID = phdstyle.neutral["text"], phdstyle.neutral["reference"], phdstyle.neutral["grid"]
 F = phdstyle.palette["fonts"]
 SIZE = F["size"]  # one size for all text; only the panel letters are bold
-W, H = phdstyle.figsize("double", 1)[0], 4.6
+W, H = phdstyle.figsize("double", 1)[0], 4.85
 # Panel c's 26 descriptors (the exploration export's x1..x26) as columns of the full MAT-5 table.
 DESCRIPTORS = ["x6", "x14", "x61", "x69", "x77", "x85", "x89", "x96", "x98", "x137", "x143", "x165", "x184",
                "x206", "x208", "x231", "x260", "x280", "x281", "x284", "x294", "x334", "x367", "x374", "x378",
@@ -55,6 +56,10 @@ DESCRIPTORS = ["x6", "x14", "x61", "x69", "x77", "x85", "x89", "x96", "x98", "x1
 # The palette's next three hues in its order after the two method colours (violet, amber).
 KINDS = {"Prior-based": phdstyle.colors["raspberry"], "Exploitative": phdstyle.colors["blue"],
          "Exploratory": phdstyle.colors["teal"]}  # stacked bottom to top
+# Each block named by what it fits, from its key; the acquisition is the same qLogEI in all but the last.
+BLOCK_NAMES = {"kmeans_init": "k-means\ninit.", "gp_rank_qlogei": "Rank\nGP", "gp_rank_qlogei_2": "Rank\nGP",
+               "gp_sub11_qlogei": "11-feature\nGP", "gp_ens_ml_all_qlogei": "2-GP\nensemble",
+               "gp_ens3_exploit_ucb": "3-GP\nUCB"}
 HOW = {"CheapestLunch": "LLM designs optimizers", "LLM optimizer": "LLM selects every batch"}
 
 
@@ -171,19 +176,14 @@ def picks(evaluations: Path, pool: Path) -> dict[str, np.ndarray]:
     return out
 
 
-def best_so_far(evaluations: Path) -> dict[str, np.ndarray]:
-    """Grey box: method -> (seed, evaluation) array of the best uptake found up to each evaluation."""
-    runs = defaultdict(lambda: defaultdict(list))
-    for r in _rows(evaluations):
-        if r["mode"] == "Gray box":
-            runs[r["model"]][r["seed"]].append((int(r["evaluation"]), float(r["co2_uptake_mol_per_kg"])))
-    return {m: np.array([np.maximum.accumulate([u for _, u in sorted(v)]) for v in seeds.values()])
-            for m, seeds in runs.items()}
+def blocks(path: Path) -> list[tuple[float, float, str]]:
+    """Cheapest Lunch's optimizer blocks in its seed-1 grey-box run: (first, last evaluation, name)."""
+    return [(float(r["x_start"]), float(r["x_end"]), BLOCK_NAMES[r["optimizer_key"]]) for r in _rows(path)]
 
 
-def strategy(ax, kinds: np.ndarray, best: np.ndarray, meth: str) -> plt.Axes:
-    """One method's share of each kind of pick over the run, under how it chooses, and on a second
-    axis the best uptake found so far (mean over seeds)."""
+def strategy(ax, kinds: np.ndarray, meth: str, spans=()):
+    """One method's share of each kind of pick over the run, under its name and how it chooses;
+    `spans`, the optimizer blocks of one run, split by thin lines and named above the panel."""
     share = np.stack([(kinds == k).mean((0, 2)) for k in range(len(KINDS))]) * 100
     share = np.stack([np.convolve(np.pad(v, 1, mode="edge"), np.ones(3) / 3, "valid") for v in share])
     # Each batch's share at its middle, held flat to the run's two ends.
@@ -194,19 +194,14 @@ def strategy(ax, kinds: np.ndarray, best: np.ndarray, meth: str) -> plt.Axes:
     ax.set_xticks(range(0, 101, 25))
     ax.set_yticks([0, 50, 100])
     ax.set_xlabel("Evaluations")
-    up = ax.twinx()
-    up.step(np.arange(1, best.shape[1] + 1), best.mean(0), where="post", color=INK, lw=1.2)
-    up.set_ylim(0, 10)
-    up.set_yticks([0, 5, 10])
-    up.spines["right"].set_visible(True)
-    # The method's name in a heavier box of its colour, how it picks in a lighter one below.
-    name, col = METHODS[meth]
-    for y0, lw in ((1.33, 1.6), (1.08, 0.8)):
-        ax.add_artist(FancyBboxPatch((0, y0), 1, 0.2, boxstyle="round,pad=0,rounding_size=0.02", fc="white",
-                                     ec=col, lw=lw, transform=ax.transAxes, clip_on=False))
-    ax.text(0.5, 1.43, name, ha="center", va="center", transform=ax.transAxes)
-    ax.text(0.5, 1.18, HOW[meth], ha="center", va="center", transform=ax.transAxes)
-    return up
+    for x0, x1, name in spans:
+        if x0 > 0:
+            ax.axvline(x0, color=INK, lw=0.5, ls=(0, (2, 2)), zorder=3)
+        ax.text((x0 + x1) / 2, 1.03, name, ha="center", va="bottom", linespacing=1.1,
+                transform=ax.get_xaxis_transform())
+    name = METHODS[meth][0]
+    ax.text(0.5, 1.42, name, ha="center", va="bottom", fontweight="bold", transform=ax.transAxes)
+    ax.text(0.5, 1.4, HOW[meth], ha="center", va="top", transform=ax.transAxes)
 
 
 def main(argv=None):
@@ -224,24 +219,21 @@ def main(argv=None):
     def inches(x, y, w, h):
         return fig.add_axes((x / W, y / H, w / W, h / H))
 
-    axa = inches(0.55, 2.75, 1.75, 1.45)
-    axb = inches(3.0, 2.75, W - 3.05, 1.45)
-    axc = [inches(0.8, 0.4, 2.3, 1.1), inches(3.55, 0.4, 2.3, 1.1)]
+    axa = inches(0.55, 3.0, 1.75, 1.45)
+    axb = inches(3.0, 3.0, W - 3.05, 1.45)
+    axc = [inches(0.55, 0.7, 3.05, 1.1), inches(3.95, 0.7, 3.05, 1.1)]
 
     rnd = random_search(a.pool, a.random_seeds)
     acc = acceleration(a.data / "acceleration", rnd)
     bars(axa, acc)
     cost(axb, a.data / "cost")
     kinds = picks(a.data / "acceleration" / "evaluations.csv", a.descriptors)
-    best = best_so_far(a.data / "acceleration" / "evaluations.csv")
-    up = [strategy(ax, kinds[meth], best[meth], meth) for ax, meth in zip(axc, METHODS)]
-    # Both panels share both axes: picks named on the left of the first, uptake on the right of the second.
+    spans = blocks(a.data / "exploration" / "optimizer_blocks.csv")
+    for ax, meth in zip(axc, METHODS):
+        strategy(ax, kinds[meth], meth, spans if meth == "CheapestLunch" else ())
+    # Both panels share their axes: picks named on the left of the first only.
     axc[0].set_ylabel("Picks (%)")
     axc[1].set_yticklabels([])
-    up[0].set_yticklabels([])
-    up[1].set_ylabel("CO$_2$ uptake (mol/kg)")
-    for y, label in ((1.43, "Method"), (1.18, "Approach")):
-        axc[1].text(1.03, y, label, ha="left", va="center", transform=axc[1].transAxes)
 
     # Each panel names its own series, unboxed, in the corner its data leave empty.
     box = dict(frameon=False, handlelength=1.6, borderaxespad=0.6)
@@ -249,12 +241,11 @@ def main(argv=None):
     modes = [Line2D([], [], color=INK, ls=ls, lw=1.2, label=name) for name, ls in MODES.values()]
     for ax, handles, loc in ((axa, methods, "upper left"), (axb, methods + modes, "upper right")):
         ax.legend(handles=handles, loc=loc, **box)
-    # c's two panels share one key, beside them: neither has a corner the stacks leave empty.
-    axc[1].legend(handles=[Line2D([], [], color=INK, lw=1.2, label="Best found")]
-                  + [Patch(color=c, label=k) for k, c in reversed(KINDS.items())], loc="center left",
-                  bbox_to_anchor=(1.2, 0.5), **{**box, "borderaxespad": 0})
+    # c's two panels share one key, in a row under both: neither has a corner the stacks leave empty.
+    fig.legend(handles=[Patch(color=c, label=k) for k, c in reversed(KINDS.items())], loc="lower center",
+               bbox_to_anchor=(0.5, 0), ncols=3, **{**box, "borderaxespad": 0.2})
 
-    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=36 if k == "c" else 6))  # type: ignore[attr-defined]
+    fig._phd_letters = [(ax, ax.set_title(k, loc="left", fontsize=SIZE, fontweight="bold", pad=40 if k == "c" else 6))  # type: ignore[attr-defined]
                         for k, ax in (("a", axa), ("b", axb), ("c", axc[0]))]
     phdstyle.save(fig, a.out)
     print(f"random search: {rnd.mean():.2f} +/- {rnd.std(ddof=1) / np.sqrt(len(rnd)):.2f} evaluations "
