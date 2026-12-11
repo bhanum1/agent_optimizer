@@ -71,7 +71,8 @@ BUDGETS = [RUNS / f"opus_high_b{b}" for b in (10, 20, 30, 40, 50)] + [RUNS / "op
 XLIM, XTICKS = (0, 1.03), [0, 0.2, 0.4, 0.6, 0.8, 1]  # panels c and d share their x axis
 MINOR = np.arange(0.1, 1, 0.2)  # minor ticks between the labelled ones: every 0.1 is marked
 XLABEL = "Fraction of full budget told"
-WRAP = 43  # characters a line in panel b's text: the curve's width less the step names' column
+WRAP = 40  # characters a line in panel b's text: the curve's width less the step names' column
+NUM = 10  # points a decision's number takes left of its steps
 STEP = 46  # points from the step names to their sentences, the width of "Observe" and a gap
 # Panel b: decades of empty axis above the curves, a clear corner for the legend at the house size.
 HEADROOM = 4.5
@@ -135,6 +136,9 @@ def campaign(ax, task, agent, base, decisions):
         ax.plot([budget], [c[-1]], "o", ms=3, color=cf, zorder=4, clip_on=False)
     for d in decisions:
         ax.plot([d["after"]], [agent[d["after"] - 1]], ms=7, **RING)
+    for i, d in enumerate(decisions, 1):  # the number that heads the same decision's text below
+        ax.annotate(str(i), (d["after"], agent[d["after"] - 1]), xytext=(0, 9), textcoords="offset points",
+                    ha="center", va="bottom")
     lo, top = np.log10(fig3.FLOOR), np.ceil(max(agent.max(), b.max()))
     ax.set_xlim(0, budget)
     ax.set_ylim(lo - 0.5, top + HEADROOM)
@@ -167,20 +171,18 @@ def reasoning(ax, decisions):
 
     rule(0, color=REF, lw=0.6)
     y = top = 0.8 * line
-    for d in decisions:
+    for i, d in enumerate(decisions, 1):
+        at(str(i), 0, y)
         for key in ("observe", "reason", "design"):
             body = textwrap.fill(d[key], WRAP)
-            at(key.capitalize(), 0, y)
-            at(body, STEP, y)
+            at(key.capitalize(), NUM, y)
+            at(body, NUM + STEP, y)
             y += line + wrapped * body.count("\n")
     # One thin rule between the step names and their sentences, from the first line to the last.
     corner = OffsetFrom(ax, (0, 1), "points")
-    ax.annotate("", (STEP - 5, -top + 1), xycoords=corner, xytext=(STEP - 5, -(y - line + wrapped)),
+    ax.annotate("", (NUM + STEP - 5, -top + 1), xycoords=corner, xytext=(NUM + STEP - 5, -(y - line + wrapped)),
                 textcoords=corner, arrowprops={"arrowstyle": "-", "color": REF, "lw": 0.6, "shrinkA": 0,
                                                "shrinkB": 0})
-    # The decision's ring heads that rule, so the steps read as taken at the ringed evaluation.
-    ax.plot([0], [1], ms=7, transform=ax.transAxes + ScaledTranslation((STEP - 5) / 72, -(top - 1) / 72,
-            ax.figure.dpi_scale_trans), **RING)[0].set_in_layout(False)
 
 
 def flow(ax, cols):
