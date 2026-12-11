@@ -1,8 +1,192 @@
 \section{Methods}
-\subsection{CheapestLunch overview}
-\todo[inline]{Write.}
+\label{sec:methods}
 
-\subsection{Baseline}
-\todo[inline]{Write.}
+% DRAFT (Claude): whole section. Methods text describes what the code does; each fact has a source comment.
 
-\todo[inline]{Benchmark tasks: table of the six tasks (BBOB function, dimension, noise, budget, failure targeted), from SPECS in benchmark/src/aobench/tasks.py; Results 1 points here.}
+\subsection{Cheapest Lunch skill}
+\label{sec:methods-skill}
+% Source: skill/SKILL.md, skill/METHOD.md, skill/references/, skill/scripts/aoptcore/
+Cheapest Lunch is an agent skill: a set of instructions, a decision method and a command-line tool, \texttt{aopt}, that an LLM agent uses to run an optimization campaign.
+A campaign lives in a project folder that holds the problem definition, the evaluation history and a record of every decision.
+The problem is given as a structured file listing the variables with their types and bounds, the objective and its direction, any constraints, whether the objective is noisy, the evaluation budget and the number of evaluations that can run in parallel, together with a free-text description of the goal and any domain knowledge.
+Variables may be continuous (optionally on a logarithmic scale), integer, ordinal or categorical, or the search may be restricted to a finite file of candidates.
+A point is feasible when every constraint value is at most zero, and the optimizers always minimize, so a maximized objective is negated before they see it.
+
+The campaign proceeds in blocks.
+At each decision the agent is called afresh: it reads its notes from the previous call, the tail of the decision record and the problem statement, analyses the evaluation history however it sees fit, and decides the next block.
+A block is either an optimizer written by the agent, with its settings and the number of evaluations it may spend, or a list of points chosen directly.
+The agent is not given a library of optimizers; it writes each optimizer as a single Python file implementing a fixed interface (\texttt{ask}, \texttt{tell}, \texttt{save} and \texttt{load}), with NumPy, SciPy, PyTorch, BoTorch, GPyTorch, pycma and Py-BOBYQA available.
+An optimizer block may either continue the state of the previous block's optimizer or restart it on all data collected so far.
+Each decision produces three files: a machine-readable proposal, a short rationale appended to the decision record, and a rewritten notes file of at most about 80 lines, which is the agent's only memory between calls.
+The goal stated to the agent is the best feasible value once the budget is spent, and the whole budget is always used.
+
+The \texttt{aopt} tool validates each proposal before it is committed, then runs the block: it encodes the points, requests them from the optimizer one round at a time (or the whole block at once for batch methods), records the measurements, and saves and reloads the optimizer state between every measurement.
+Integer and ordinal variables are relaxed to continuous intervals and rounded on decoding, and categorical variables are one-hot encoded and decoded by the largest coordinate.
+A failed evaluation is counted against the budget and passed to the optimizer as a penalty value.
+An optimizer that raises an error loses its state, the block stops, and the next block must restart.
+Before committing a new optimizer, the agent can test it with a separate check that runs it on a synthetic quadratic, never the real objective, including a save and reload in a fresh process.
+
+\subsection{Agent harness and sandbox}
+\label{sec:methods-harness}
+% Source: benchmark/src/aobench/agent/{__init__,campaign,claude,sandbox,problem}.py
+For the synthetic benchmark (Figs.~\ref{fig2} and \ref{fig3}), the skill is driven by an automatic harness that plays the role of the user.
+Each campaign starts from a fresh workspace containing a copy of the skill and the problem files.
+The problem lists the variables as \texttt{x0}, \texttt{x1}, \dots{} in $[-5, 5]$, states whether the objective is noisy and gives the budget, and declares that the objective's identity is withheld.
+For each block, the harness makes one headless call to Claude Code, asking the agent to follow the decision method and telling it how many evaluations have been used and how many remain.
+It then commits the proposal, evaluates each requested point with the task, and writes the measured value back to the project, so the agent never evaluates the objective itself.
+
+The agent runs in an operating-system sandbox (Seatbelt on macOS, bubblewrap on Linux) that allows reading and writing only the workspace, the skill's Python environment and an empty home directory; the user's files, temporary directories and other processes are inaccessible.
+The code the agent writes is executed in the same sandbox.
+Claude Code is restricted to file and shell tools, without web search or web fetch, and starts with no user settings, memory or external tool servers.
+% Source: claude.py:49-58 has no network rule; the API needs network access.
+\todo[inline]{Network: the sandbox does not block the network (the agent needs the API). Say so, or state the policy if one was enforced.}
+Each call is limited to one hour, and a campaign ends early after three consecutive calls that add no evaluations; in that case the best value found is carried forward to the full budget.
+Calls that fail because the API is unreachable are retried with exponential back-off and do not count as failures.
+The harness logs every call's prompt, event stream, transcript, proposal and cost in US dollars.
+
+The discovery-task campaigns (Figs.~\ref{fig4} and \ref{fig5}) were run with a separate harness and an earlier version of the skill that also offered a library of optimizers.
+% Source: Mahyar-rajabi94/cheapest_lunch src/lunch_bench/bridge/core.py, agent/providers.py; benchmark/graybox/README.md
+In that harness the agent interacts with the campaign only through a single tool that runs commands in an isolated runtime, and the task data and evaluator are held by a separate trusted process.
+\todo[inline]{Mahyar: describe the discovery-task harness (isolation, the optimizer library in that skill version, the protocol variants), or confirm this summary.}
+
+\subsection{Synthetic benchmark}
+\label{sec:methods-benchmark}
+% Source: benchmark/src/aobench/tasks.py:63-86
+The synthetic benchmark contains six tasks from the BBOB suite\todo{cite: COCO/BBOB}, implemented with IOHexperimenter\todo{cite: IOHexperimenter}, each chosen to isolate one difficulty that defeats at least one baseline (Table~\ref{tab:tasks}).
+All tasks are minimized over $[-5, 5]^d$.
+Seed $s$ uses BBOB instance $s + 1$, so each seed is a different rotation and shift of the same function.
+Noise follows the multiplicative Gaussian model of the COCO noisy suite, $y = f_\mathrm{opt} + g \exp(\beta \xi) + 1.01 \times 10^{-8}$, where $g = f(x) - f_\mathrm{opt}$ and $\xi \sim \mathcal{N}(0, 1)$, applied when $g \geq 10^{-8}$.
+Every method, including the agent, sees only the noisy value, but performance is always scored on the noise-free value of the best observed point.
+Each method was run on five seeds per task.
+
+\begin{table}[h]
+    \centering
+    \small
+    \caption{Synthetic benchmark tasks. $d$: dimension; $\beta$: noise level.}
+    \label{tab:tasks}
+    \begin{tabular}{llrrrl}
+        \toprule
+        Task & BBOB function & $d$ & Budget & $\beta$ & Difficulty \\
+        \midrule
+        Ill-conditioned & $f_{10}$ ellipsoid & 5 & 1500 & 0 & condition number $10^6$ \\
+        Ill-conditioned, noisy & $f_{10}$ ellipsoid & 5 & 1500 & 0.01 & noise breaks finite differences \\
+        Noise-dominated & $f_{1}$ sphere & 5 & 1500 & 1 & noise as large as the gap \\
+        Plateaus & $f_{7}$ step ellipsoid & 5 & 1500 & 0 & zero gradient almost everywhere \\
+        Few evaluations & $f_{1}$ sphere & 10 & 300 & 0.01 & sample efficiency \\
+        Unstructured & $f_{21}$ Gallagher, 101 peaks & 2 & 60 & 0 & multimodality \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Baselines and adaptive methods}
+\label{sec:methods-baselines}
+% Source: benchmark/src/aobench/baselines/*.py; versions from pyproject.toml
+L-BFGS-B and COBYLA use SciPy\todo{cite: SciPy}; L-BFGS-B estimates gradients by forward finite differences, and COBYLA runs in the unit cube with an initial trust radius of 0.1.
+CMA-ES uses pycma\todo{cite: pycma} with an initial step size of one quarter of the box width and the default population size.
+These three local methods restart from a uniformly random point whenever they stop, with nothing carried over between restarts.
+GP-BO uses BoTorch\todo{cite: BoTorch}: a Gaussian process with the default RBF kernel, refitted by marginal likelihood after every evaluation, the log expected improvement acquisition function\todo{cite: LogEI}, and an initial design of $2d$ scrambled Sobol points.
+The Sobol reference samples a scrambled Sobol sequence.
+
+NGOpt is Nevergrad's algorithm selector\todo{cite: NGOpt/Nevergrad}, given the budget and told whether the task is noisy.
+The UCB bandit\todo{cite: UCB} chooses among five arms (CMA-ES, Sobol, COBYLA, L-BFGS-B and GP-BO), each built exactly as the corresponding baseline.
+Every arm is first given an initialization block of $\min(25, \lfloor B/5 \rfloor)$ evaluations, where $B$ is the budget; the remaining budget is spent in blocks of 25 evaluations, each assigned to the arm with the highest UCB1 index.
+The reward of a block is its progress on a logarithmic scale, clipped to $[0, 1]$.
+Arms keep their state while paused and resume where they stopped.
+RL-DAS\todo{cite: RL-DAS} uses the same arms, initialization and blocks, but the arm is drawn from a policy network trained with proximal policy optimization\todo{cite: PPO} on 18 BBOB functions not used in the benchmark, at instances other than those used for evaluation, with the log-regret area as the reward.
+
+\subsection{Evaluation metrics}
+\label{sec:methods-metrics}
+% Source: benchmark/src/aobench/run.py, fig2.py, fig3d.py
+The regret of a campaign after $n$ evaluations is $f(x^*_n) - f_\mathrm{opt}$, where $x^*_n$ is the best point observed so far and $f$ is the noise-free objective, floored at $10^{-8}$.
+The regret ratio of a method on one task instance is the difference between its $\log_{10}$ final regret and the lowest $\log_{10}$ final regret of any method on that instance.
+Regret ratios are averaged over seeds for each task and then over tasks; the standard error is taken over the six per-task means.
+For the anytime comparison (Fig.~\ref{fig2}d), the same ratio is computed at each fraction of the budget, against the best method at that fraction.
+The scaled regret (Fig.~\ref{fig3}d) maps each task's $\log_{10}$ regret linearly so that 1 is the median regret after the first evaluation and 0 is the lowest median final regret of any method on that task.
+\todo[inline]{Scaled regret: the zero point is currently taken over all methods loaded, including BOBYQA, SMAC and Shiwa, which the paper does not show (fig3d.py:44-45). Decide whether to keep.}
+
+\subsection{Decision analysis}
+\label{sec:methods-decisions}
+% Source: benchmark/src/aobench/{counterfactual,decision_auc,bandit_cf,ngopt_cf,families}.py
+To measure the effect of individual decisions, we compared each switch of optimizer with a counterfactual in which the previous optimizer continued to the end of the budget.
+For the agent, a decision is any block that does not continue the previous block's optimizer.
+Its counterfactual copies the campaign as it stood at the decision, removes all later blocks, and continues the most recent earlier optimizer from its saved state (or restarts it on the same data if no state was saved) to the end of the budget, with no further model calls.
+The noise sequence is replayed so that both branches see identical noise up to the decision.
+Decisions whose previous block was a list of points or a Sobol design have no counterfactual and are excluded.
+For the bandit and RL-DAS, a decision is a block whose arm differs from the previous one, excluding the initialization blocks; the counterfactual reruns the campaign with the same seed and keeps playing the previous arm after the switch.
+For NGOpt, a decision is a transition between the stages of its internal plan, and the counterfactual reruns it with that transition disabled.
+For each branch we computed the area under the $\log_{10}$ regret curve from the decision to the end of the budget, $\mathrm{AUC} = \sum_{i \geq n_0} (\log_{10} r_i + 8)$, so that the floor contributes zero, and report the reduction $1 - \mathrm{AUC}_\mathrm{agent} / \mathrm{AUC}_\mathrm{counterfactual}$.
+\todo[inline]{Seeds in Fig.~3a: the AUC tables pool seeds 0--9 for the bandit, NGOpt and RL-DAS and 0--5 for Opus high, not five seeds each (fig3\_paper.py:90-92). Fix the data or state it.}
+
+In the budget experiment (Fig.~\ref{fig3}c,d), the agent was told, and given, 10\%, 20\%, 30\%, 40\% or 50\% of each task's budget, on five seeds.
+To attribute evaluations to optimizer families, each optimizer the agent wrote was assigned by hand to one of: CMA-ES, trust-region Bayesian optimization, global Bayesian optimization, quadratic model, finite differences, local search, initial design, repeats, or other points.
+A family's share is the fraction of the campaign's evaluations spent in its blocks.
+
+\subsection{Discovery tasks and grey-box construction}
+\label{sec:methods-greybox}
+% Source: benchmark/graybox/{README,TASKS}.md; Mahyar-rajabi94/cheapest_lunch src/lunch_bench/{tasks/registry.py,bridge/core.py,bridge/context.py}
+The discovery tasks are finite pools of measured or simulated candidates, each described by a table of numeric descriptors (Table~\ref{tab:pools}).
+Each evaluation reveals the objective of one candidate, and candidates cannot be repeated.
+\todo[inline]{Cite the source dataset of each pool.}
+
+\begin{table}[h]
+    \centering
+    \small
+    \caption{Discovery tasks. Descriptors: number shown to the agent, after constant columns are removed.}
+    \label{tab:pools}
+    \begin{tabular}{lrrlr}
+        \toprule
+        Task & Candidates & Descriptors & Objective & Budget \\
+        \midrule
+        Binary mixtures & 5{,}595 & 350 & minimize viscosity (cP) & 250 \\
+        Superconductors & 21{,}263 & 81 & maximize critical temperature (K) & 250 \\
+        MOFs & 8{,}540 & 327 & maximize CO\textsubscript{2} uptake (mol/kg), 298 K, 0.15 bar & 100 \\
+        Cross-coupling reactions & 3{,}696 & 272 & maximize yield (\%) & 250 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+In both settings the agent receives the candidates as a table with anonymous columns $x_1, \dots, x_N$ containing only the descriptors, never the objective values, candidate identities or the source table, and the objective is always stated as minimizing $y$.
+In the black-box setting, the problem statement says only that the problem is anonymous and instructs the agent not to infer or search for its identity.
+In the grey-box setting, the agent also receives a description of the task, the meaning of $y$, and the name of the descriptor behind each column, and is instructed to use this context as a prior, never as a measurement, and not to search for the underlying dataset.
+The context is checked row by row against the task data before release and contains no identities or outcomes.
+The agent ran as Claude Opus 5.5 at high reasoning effort, on three seeds per setting (two for the grey-box reaction task).
+\todo[inline]{Fig.~4 caption says five seeds; the agent arms have three (two for rct\_1 grey box). Baselines and random search have five (three on MOFs).}
+
+The baselines are pool versions of GP-BO, scoring every unused candidate by log expected improvement, and TuRBO-1\todo{cite: TuRBO}, using Thompson sampling within a trust region; both start from ten random candidates.
+Random search samples the pool uniformly without replacement.
+A campaign succeeds when it evaluates a candidate in the top 1\% of the pool.
+The acceleration factor of a method is the mean number of evaluations random search needs to succeed divided by the method's mean; runs that never succeed are counted at the full budget.
+The best baseline is the one with the lowest mean on each task, chosen after the fact, and is floored at $1\times$.
+Standard errors are propagated from the two means.
+
+To compare the agent's reasoning between settings (Fig.~\ref{fig4}c), we took the rationale the agent wrote for each block in the decision record, with the proposal itself and the budget removed, from three seeds of each task and setting.
+The text was split into windows of 128 tokens with a stride of 64, embedded with OpenAI \texttt{text-embedding-3-large}\todo{cite: OpenAI embeddings}, and projected to two dimensions with t-SNE\todo{cite: t-SNE} (cosine distance, perplexity 30, PCA initialization).
+Each window is labelled observe, reason or design according to the field of the rationale most of its tokens come from: the evidence, the question and expected gain, or the decision and its settings.
+
+\subsection{Comparison with an LLM optimizer}
+\label{sec:methods-llm}
+% Source: benchmark/batch/{README.md,cost/README.md}; benchmark/src/aobench/fig5_paper.py
+In the comparison with an LLM optimizer (Fig.~\ref{fig5}), both methods optimized CO\textsubscript{2} uptake over the MOF pool in batches of four, for 100 evaluations, on five seeds, in both black-box and grey-box settings.
+The LLM optimizer is called once per batch and chooses the four MOFs itself.
+\todo[inline]{Mahyar: the LLM optimizer's model, prompt and what it sees per call; which model, effort and skill version Cheapest Lunch used here.}
+Model cost is the logged cost of each call; a call whose batch was rejected is charged but adds no evaluations.
+\todo[inline]{Cost: Cheapest Lunch uses its logged cost and the LLM optimizer an ``estimated list cost'' (cost/README.md:16); state which prices.}
+To classify the picks in Fig.~\ref{fig5}c, each MOF was described by 26 descriptors scaled to $[0, 1]$ over the pool.
+A pick is exploitative if it is among the 10\% of unsampled MOFs closest, in Euclidean distance, to the best MOF found before its batch; otherwise it is prior-based if at least two other seeds of the same method also picked it, and exploratory if not.
+
+\subsection{Improving on published records}
+\label{sec:methods-records}
+% Source: figure_6_reproduction package (README.md, data/literature_results.csv, data/campaigns/*/controller_log.jsonl)
+We applied Cheapest Lunch to four problems with published records, all minimized.
+\begin{itemize}[leftmargin=*, nosep]
+    \item \emph{Star discrepancy}: the star discrepancy of 100 points in the unit square; previous record 0.014916\todo{cite: Clément et al. 2025}.
+    \item \emph{Protein folding}: the energy of protein 2EWH (98 residues) in the three-dimensional off-lattice AB model; previous record $-257.0741$\todo{cite: Bošković and Brest 2020}.
+    \item \emph{Circle packing}: the radius of the smallest circular container that holds 60 circles of unequal integer radii, instance NR60-1 of Packomania; previous record 514.0972\todo{cite: Zhou et al. 2025}.
+    \item \emph{Cubature}: the number of nodes in a fully symmetric quadrature rule of degree 14 on the tetrahedron; previous record 181 nodes\todo{cite: Worku et al. 2024}.
+\end{itemize}
+\todo[inline]{Exact objective definitions and feasibility checks (AB-model parameters, discrepancy algorithm, overlap tolerance, positivity and interiority of cubature weights and nodes): not in the reproduction package.}
+Each campaign started from the published record and was given the task, the objective and the previous record, with fixed resources: 24 hours of wall-clock time, 32 CPUs with 32 GB of memory, and at most US\$100 of model cost.
+The agent ran as Claude Opus 5.5 at extra-high reasoning effort.
+Times are measured from the start of the campaign and include the agent's own time; the circle-packing campaign ran in two invocations, and the second is offset by the 403 s of the first.
+Gaps are measured against the published solution re-scored with the campaign's own objective.
+\todo[inline]{How were the final solutions verified independently? Which skill version and harness ran these campaigns?}
