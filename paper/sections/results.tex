@@ -2,10 +2,6 @@
 
 \subsection{Addressing the No Free Lunch Theorem}
 \label{sec:fig2}
-% Numbers: the table printed by
-%   python -m aobench.fig2 --runs benchmark/runs/main --agent benchmark/runs/opus_xhigh --seeds 5 \
-%       --out benchmark/figures/fig2 --extra "opus_high=Opus, high=benchmark/runs/opus_high"
-% Task definitions: benchmark/src/aobench/tasks.py (SPECS).
 
 The No Free Lunch theorem states that, averaged over all possible objective functions, no optimization algorithm outperforms any other~\cite{no_free_lunch}.
 For ay given problem, performance is instead determined by how well an algorithm's assumptions match the structure of the objective.
@@ -42,7 +38,7 @@ This advantage was maintained throughout the campaign rather than only at its en
     \caption{
     \small \textbf{Synthetic benchmark results}
     \textbf{(A)} A 2-D slice through the optimum of each task, with an inset showing the 1\% noise on the tasks that have noise.
-    \textbf{(B)} Every baseline and adaptive method's final regret ratio on each task averaged over seeds, with error bars showing the standard error.
+    \textbf{(B)} Every baseline and planner method's final regret ratio on each task averaged over seeds, with error bars showing $\pm 1$ standard error.
     \textbf{(C)} Comparison of the median, best case, and worst-case regret ratios across tasks for each method, averaged over seeds.
     \textbf{(D)} Regret ratio against the fraction of budget spent, averaged over tasks and seeds. Shaded regions show $\pm$ 1 standard error.
 }
@@ -56,18 +52,16 @@ We attribute the advantage of Cheapest Lunch over the adaptive methods to its ca
 NGOpt, the UCB bandit and RL-DAS choose from a fixed portfolio of optimizers according to rules, observed rewards or a learned policy.
 The agent, in contrast, can infer properties of the objective from the evaluation history and design an optimizer tailored to the problem it is currently solving.
 
-To quantify the quality of these design decisions, we compared each decision with a counterfactual in which it was not made.
-We define a decision as any point at which the agent replaced the optimizer it was running, whether with a new optimizer, with points it selected itself, or by restarting the current one.
-In the counterfactual, the optimizer running before the decision continues from the same state to the end of the budget.
+To evaluate the quality of these design decisions, we run a counterfactual branch, where the existing optimizer is continued from the same state to the end of the budget, and compare its performance to that of the agent's trajectory.
 For both trajectories, we computed the area under the curve (AUC) of the $\log_{10}$ simple regret from the decision to the end of the budget, and report the reduction $1 - \mathrm{AUC}_{\mathrm{agent}} / \mathrm{AUC}_{\mathrm{counterfactual}}$.
 A reduction of 0 indicates that the decision had no effect, and a reduction of 100\% that the regret reached its floor immediately after it (Methods).
 
-Well chosen decisions informed by reasoning should substantially reduce the regret AUC, whereas switches made without access to the problem's structure should have a smaller effect on average.
+Well chosen decisions informed by reasoning should substantially reduce the regret AUC, whereas switches made without access to the problem's structure should have a smaller effect.
 This structure is exactly what we observed (Fig.~\ref{fig3}a).
-The reduction in AUC was near 0\% for the UCB bandit, NGOpt and RL-DAS, indicating that their decisions had little effect on the campaign's outcome.
+The median reduction in AUC was near 0\% for the UCB bandit, NGOpt and RL-DAS, indicating that their decisions had little effect on the campaign's outcome.
 The median reduction was above 0 for all agentic systems, with 34\% for Opus 5.5 at extra-high reasoning effort, 18\% for Opus 5.5 at high effort and 6\% for Sonnet 5.5 at high effort.
 This comparison also isolates the effects of model capability and reasoning effort.
-Opus outperforms sonnet significantly at the same effort, and extra-high effort outperforms high effort for the same model. 
+Opus outperforms Sonnet significantly at the same effort, and Opus using extra-high effort outperforms Opus using high effort. 
 Decision quality therefore increases with both the capability of the underlying model and the reasoning budget it is given, suggesting that the approach will improve as language models do.
 
 Figure~\ref{fig3}b shows one such decision, on a ten-dimensional sphere with 1\% noise and a budget of 300 evaluations.
@@ -96,12 +90,11 @@ With only half the budget, the agent reached a lower scaled regret than every ba
     \caption{
     % DRAFT (Claude)
     \small \textbf{Design via reasoning.}
-    \textbf{(A)} Reduction in the area under the $\log_{10}$ regret curve achieved by each decision relative to its counterfactual.
-    Violins show the distribution and dots individual decisions; black bars span the interquartile range and ticks mark the labelled median; $n$ is the number of decisions.
+    \textbf{(A)} Reduction in the area under the $\log_{10}$ regret curve achieved by each decision relative to its counterfactual. Each violin contains $n$ dots, each representing a decision made by the method on the benchmark. Black bars and tick marks represent the interquartile range and median.
     Reductions below $-100$\% are clipped at $-100$\% as hollow triangles.
     The ringed decision is the one shown in (B).
     \textbf{(B)} Regret against evaluations for one Opus extra-high campaign (ten-dimensional sphere with 1\% noise, 300 evaluations), with the counterfactual of its decision at evaluation 120 (TuRBO continued, dashed) and the best baseline on this instance.
-    Below, the agent's reasoning for the decision, condensed from its log into what it observed, what it inferred (italic) and what it designed (bold).
+    Below, condensed logs of the agent's reasoning for this decision, organized into what it observed, reasoned, and designed.
     \textbf{(C)} Share of Opus high's evaluations in each optimizer family, by the fraction of the full budget it was told.
     \textbf{(D)} Scaled regret of Opus high against the fraction of the full budget spent, one curve per budget told. The shaded region shows $\pm 1$ standard error over five seeds for the full budget.
     Dots at the right show the final scaled regret of each baseline and adaptive method with the full budget.
@@ -122,22 +115,26 @@ With only half the budget, the agent reached a lower scaled regret than every ba
         height=0.95\textheight,
         keepaspectratio
     ]{figures/fig4.pdf}
-    % TODO: this caption was written for an earlier Figure 4; update it to the current panels.
     \caption{
+    % DRAFT (Claude)
     \small \textbf{Black-box and grey-box optimization.}
-    \textbf{(A)} Acceleration factor for discovering a top-1\% candidate for baseline optimizer, black-box agent, and gray-box agent, visualized across four applications.
-    Error bars represent ± 1 standard error.
-    \textbf{(B)} Chemistry guides the MOF search region.
-    Observations on metal identity, pore geometry, and baseline performance guide optimization decisions.
-    \textbf{(C)} Agent decisions result in immediate jumps in regret, showcasing the power of the gray-box methodology.
+    \textbf{(A)} The same request posed in two settings.
+    In the black-box setting the agent sees the variables as anonymous columns, as an optimizer does; in the grey-box setting it is also given their names and descriptions, as a domain expert would see them.
+    \textbf{(B)} Acceleration factor over random search to a top-1\% candidate for the best baseline optimizer, the black-box agent, and the grey-box agent on four discovery tasks.
+    The best baseline is the best classical optimizer on each task, chosen after the fact.
+    Error bars show $\pm 1$ standard error over five seeds.
+    \textbf{(C)} t-SNE embedding of the agent's decision logs on the same four tasks, coloured by setting.
+    Black-box reasoning forms a single, domain-agnostic optimization cloud, whereas grey-box reasoning separates into one cluster per task.
+    Decisions from a black-box run and two grey-box runs are traced as observe (1), reason (2) and design (3), each condensed from the log.
+    The black-box decision stays within the optimization cloud, but in grey-box decisions the observation and reasoning lie in the task's cluster and the design moves toward the optimization cloud.
     }
     \label{fig4}
 \end{figure}
 
 % DRAFT (Claude): working subsection title
-\subsection{Batched optimization}
+\subsection{Advantages Over LLM-as-Optimizer}
 \label{sec:fig5}
-% Figure~\ref{fig5}: Cheapest Lunch against an LLM picking every batch
+
 \todo[inline]{Write.}
 
 \begin{figure}[h]
@@ -149,13 +146,33 @@ With only half the budget, the agent reached a lower scaled regret than every ba
     ]{figures/fig5.pdf}
     \caption{
     % DRAFT (Claude): caption describing the panels
-    \small \textbf{Batched MOF campaign.}
-    Cheapest Lunch against an LLM optimizer that selects every batch itself, on MAT-5 (batches of four, 100 evaluations, five seeds).
-    \textbf{a}, Acceleration over random search to a top-1\% MOF, per mode; error bars are propagated standard errors.
-    \textbf{b}, Regret against cumulative model cost; mean over seeds with a band of one standard error.
-    \textbf{c}, Share of picks per batch in the grey-box mode, smoothed over three batches.
-    A pick is exploitative if it is among the 10\% of unsampled MOFs nearest the best MOF found before its batch (Euclidean distance over 26 min--max-scaled descriptors), otherwise prior-based if at least three of the five seeds picked it, and otherwise exploratory.
-    The black line is the best CO$_2$ uptake found so far, mean over seeds (right axis).
+    \small \textbf{Comparison to LLM-as-Optimizer}
+    Cheapest Lunch against an LLM optimizer that selects every batch itself, on MOF CO2 uptake optimization (batches of four, 100 evaluations, five seeds).
+    \textbf{a}, Acceleration over random search to a top-1\% MOF for LLM and Cheapest Lunch. Shown for both black-box and grey-box settings. Error bars are $\pm 1$  standard errors.
+    \textbf{b}, Regret against cumulative model cost. Mean over 5 seeds with a band of one standard error.
+    \textbf{c}, Picks made by each optimizer during the grey-box runs, smoothed over three batches.
+    A pick is exploitative if it is among the 10\% of unsampled MOFs nearest the current best MOF (Euclidean distance over 26 min--max-scaled descriptors). The remaining picks are classified as prior-based if at least three of the five seeds picked it, and exploratory if not. The different optimizers used by Cheapest Lunch are shown overlaid on the graph for seed 1.
     }
     \label{fig5}
+\end{figure}
+
+\subsection{Applying Cheapest Lunch to Public Records}
+\label{sec:fig6}
+
+\todo[inline]{Write.}
+
+\begin{figure}[h]
+    \centering
+        \includegraphics[
+        width=0.95\textwidth,
+        height=0.95\textheight,
+        keepaspectratio
+    ]{figures/fig6.pdf}
+    \caption{
+    \small \textbf{Improving on published records.}
+    \textbf{a}, A simplified version of the prompt given to Cheapest Lunch in each campaign, with the task, the objective and the previous best record filled in per task. The resources were fixed across all campaigns at 24 hours, 32 CPUs with 32 GB of RAM, and at most US\$100 of API cost.
+    \textbf{b}, Gap to the previous best record on four tasks, all minimized: the star discrepancy of 100 points in the unit square, the energy of protein 2EWH in the three-dimensional off-lattice AB model, the radius of a circular container that packs 60 unequal circles (NR60-1), and the number of nodes in a fully symmetric degree-14 rule for the tetrahedron.
+    On the left half of each panel is the published results that improved the record, by year of publication. Ont the right half is the best feasible solution found by Cheapest Lunch against real campaign time, on a log-scale axis in minutes.
+    }
+    \label{fig6}
 \end{figure}
