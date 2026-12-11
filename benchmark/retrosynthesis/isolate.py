@@ -1,0 +1,58 @@
+"""Launch an evaluator without the submitting user's home, credentials or network."""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from prepare_assets import FILES
+
+HERE = Path(__file__).resolve().parent
+
+
+def evaluate(assets, program, settings, output, targets, trial, workers, image=None):
+    mounts = [(HERE / "evaluate.py", "/app/evaluate.py"), (targets, "/app/targets.csv"),
+              (trial, "/app/trial.json"), (program, "/app/rescorer.py"),
+              (settings, "/app/settings.json")]
+    mounts.extend((assets / name, "/assets/" + name) for name in FILES)
+    command = ["/app/evaluate.py", "--assets", "/assets", "--targets", "/app/targets.csv",
+            "--trial", "/app/trial.json", "--rescorer", "/app/rescorer.py",
+            "--settings", "/app/settings.json", "--workers", str(workers), "--out", "/out"]
+    return isolated(mounts, output, command, image)
+
+
+def isolated(mounts, output, command, image):
+    output.mkdir(parents=True, exist_ok=True)
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": "/tmp",
+           "PYTHONHASHSEED": "0", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",
+           "MKL_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1",
+           "MPLCONFIGDIR": "/tmp/mpl", "XDG_CACHE_HOME": "/tmp/cache"}
+    if image:
+        engine = shutil.which("apptainer")
+        if not engine:
+            raise RuntimeError("The --image option needs Apptainer")
+        cmd = [engine, "exec", "--cleanenv", "--containall", "--no-home", "--net", "--network", "none",
+               "--no-mount", "hostfs,cwd,bind-paths", "--pwd", "/tmp"]
+        for key, val in env.items():
+            if key != "PATH":
+                cmd += ["--env", f"{key}={val}"]
+        for src, dst in mounts:
+            cmd += ["--bind", f"{src.resolve()}:{dst}:ro"]
+        cmd += ["--bind", f"{output.resolve()}:/out:rw", str(image.resolve()), "/opt/venv/bin/python"]
+    else:
+        engine = shutil.which("bwrap")
+        if not engine:
+            raise RuntimeError("Install bubblewrap with user namespaces enabled or supply --image")
+        cmd = [engine, "--die-with-parent", "--new-session", "--unshare-all", "--dev", "/dev",
+               "--proc", "/proc", "--tmpfs", "/tmp", "--chdir", "/tmp"]
+        for path in ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc/ld.so.cache", "/etc/alternatives",
+                     sys.base_prefix, sys.prefix]:
+            if Path(path).exists() and path not in cmd:
+                cmd += ["--ro-bind", path, path]
+        cmd += ["--dir", "/app", "--dir", "/assets"]
+        for src, dst in mounts:
+            cmd += ["--ro-bind", str(src.resolve()), dst]
+        cmd += ["--bind", str(output.resolve()), "/out", sys.executable]
+    with (output.parent / "evaluator.log").open("ab") as log:
+        return subprocess.run(cmd + command, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log).returncode

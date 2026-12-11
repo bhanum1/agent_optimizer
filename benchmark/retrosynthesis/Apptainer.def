@@ -1,0 +1,17 @@
+Bootstrap: docker
+From: python:3.11-slim-bookworm
+
+%files
+    pyproject.toml /opt/project/pyproject.toml
+    uv.lock /opt/project/uv.lock
+
+%post
+    apt-get update
+    apt-get install -y --no-install-recommends libgomp1 libxrender1 libxext6 libgl1
+    rm -rf /var/lib/apt/lists/*
+    pip install --no-cache-dir uv==0.12.13
+    cd /opt/project
+    UV_PROJECT_ENVIRONMENT=/opt/venv uv sync --frozen --no-dev --python /usr/local/bin/python
+    mkdir -p /app /assets /out
+    touch /app/evaluate.py /app/targets.csv /app/trial.json /app/rescorer.py /app/settings.json
+    touch /assets/uspto_model.onnx /assets/uspto_filter_model.onnx /assets/uspto_templates.csv.gz /assets/zinc_stock.hdf5
