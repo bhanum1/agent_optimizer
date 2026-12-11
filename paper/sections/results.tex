@@ -105,8 +105,23 @@ With only half the budget, the agent reached a lower scaled regret than every ba
 % DRAFT (Claude): working subsection title
 \subsection{Black-box and grey-box optimization}
 \label{sec:fig4}
-% Figure~\ref{fig4}: real discovery pools, with and without domain context
-\todo[inline]{Write.}
+% DRAFT (Claude): from the user's outline. Numbers from aobench.fig4a collect() on benchmark/graybox.
+Because the agent reasons in natural language, it can also reason about the scientific relationships behind a problem, not only about the shape of the data.
+LLMs encode a large body of scientific knowledge in their pretrained weights\todo{cite: scientific knowledge in LLMs}, and an optimizer that can draw on it would use the kind of intuition an expert scientist brings to a search: knowing which variables are likely to matter and where good candidates are likely to lie.
+Conventional optimizers cannot use this knowledge, since they see a problem only as a set of numeric variables.
+To test whether the agent uses such knowledge, we ran it on four discovery tasks, each a finite pool of measured or simulated candidates: minimizing the viscosity of binary mixtures, maximizing the critical temperature of superconductors, maximizing the CO\textsubscript{2} uptake of metal--organic frameworks (MOFs), and maximizing the yield of palladium-catalysed cross-coupling reactions (Methods).
+Each task was posed in two settings (Fig.~\ref{fig4}a).
+In the black-box setting, the agent saw only anonymous variable columns, as a conventional optimizer does; in the grey-box setting, it was also given a brief description of the problem, the name of each feature and what the target measures.
+
+The additional information was used effectively (Fig.~\ref{fig4}b).
+In the grey-box setting the agent reached a top-1\% candidate faster than the best baseline optimizer and than itself in the black-box setting on all four tasks, with acceleration factors over random search of 3.4 to 24.1$\times$, against 1.0 to 3.7$\times$ for the best baseline and 1.8 to 4.1$\times$ for the black-box agent.
+Averaged geometrically over tasks, the grey-box agent was 10.8$\times$ faster than random search, compared with 2.4$\times$ for the best baseline and 2.7$\times$ for the black-box agent.
+
+The settings also changed how the agent reasoned (Fig.~\ref{fig4}c).
+We embedded the rationale the agent recorded for each decision and projected the embeddings to two dimensions with t-SNE (Methods).
+In the black-box setting, the reasoning on all four tasks falls in a single cloud described in the standard language of optimization: surrogate models, trust regions, exploration and exploitation.
+In the grey-box setting, the reasoning separates into one cluster per task, in the language of each domain, and the agent solves the problem by reasoning about the underlying science as well.
+In the traced grey-box decisions, the agent's observations and reasoning lie in the task's cluster, and only the design of the next block moves toward the optimization cloud: the agent reasons as a domain scientist and then implements its conclusion as an optimizer.
 
 \begin{figure}[h]
     \centering
