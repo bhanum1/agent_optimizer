@@ -97,7 +97,7 @@ def trajectory(ax, lit, run, ref, label, scale, integer):
 
 def card(ax, name, goal, record):
     """The task as the prompt fills it in, in the empty top right of its panel."""
-    lines = [(name, TASK), *[(s, GOAL) for s in _wrap(goal, 27)], (record, BEST)]
+    lines = [(name, TASK), *[(s, GOAL) for s in _wrap(goal, 26)], (record, BEST)]
     x0, y1, dy = 0.44, 0.97, 0.085
     y0 = y1 - dy * len(lines) - 0.05
     ax.add_patch(FancyBboxPatch((x0, y0), 1.0 - x0, y1 - y0, transform=ax.transAxes,
@@ -120,15 +120,30 @@ def _wrap(s, n):
 
 
 def person(ax):
-    """A user at a desk: context, so the reference grey."""
-    ax.add_patch(Circle((0.55, 0.78), 0.11, color=REF))
-    ax.add_patch(Polygon([(0.38, 0.1), (0.42, 0.6), (0.68, 0.6), (0.72, 0.1)], color=REF))
-    ax.plot([0.0, 0.32], [0.1, 0.1], color=REF, lw=1.5, solid_capstyle="butt")
-    ax.plot([0.12, 0.2], [0.12, 0.55], color=REF, lw=3, solid_capstyle="butt")
-    for x, y, r in ((0.78, 0.98, 0.03), (0.86, 1.05, 0.045)):
+    """A user at a laptop, seen from the side: context, so the reference grey."""
+    kw = dict(color=REF, lw=0)
+    ax.add_patch(Circle((0.66, 0.86), 0.1, **kw))  # head
+    ax.add_patch(FancyBboxPatch((0.56, 0.3), 0.2, 0.42, boxstyle="round,pad=0,rounding_size=0.08", **kw))
+    ax.add_patch(FancyBboxPatch((0.56, 0.3), 0.36, 0.1, boxstyle="round,pad=0,rounding_size=0.04", **kw))  # thigh
+    ax.add_patch(FancyBboxPatch((0.84, 0.0), 0.08, 0.36, boxstyle="round,pad=0,rounding_size=0.04", **kw))  # shin
+    ax.plot([0.62, 0.42], [0.62, 0.5], color=REF, lw=4, solid_capstyle="round")  # arm to the keys
+    ax.plot([0.0, 0.48], [0.46, 0.46], color=INK, lw=1.2, solid_capstyle="round")  # desk
+    ax.plot([0.08, 0.08], [0.0, 0.46], color=INK, lw=1.2)
+    ax.plot([0.1, 0.4], [0.49, 0.49], color=INK, lw=1.6, solid_capstyle="round")  # laptop base
+    ax.plot([0.1, 0.02], [0.49, 0.86], color=INK, lw=1.6, solid_capstyle="round")  # laptop screen
+    for x, y, r in ((0.8, 1.05, 0.03), (0.88, 1.13, 0.045)):
         ax.add_patch(Circle((x, y), r, fc="white", ec=INK, lw=0.6))
-    ax.set(xlim=(0, 1), ylim=(0, 1.15), aspect="equal")
+    ax.set(xlim=(-0.05, 1.0), ylim=(-0.02, 1.2), aspect="equal")
     ax.set_axis_off()
+
+
+def _run(ax, x, y, parts):
+    """Coloured pieces of one line, each placed after the last at draw time, so spacing holds in every backend."""
+    t = None
+    for s, col, wt in parts:
+        kw = dict(color=col, fontweight=wt, va="baseline")
+        t = (ax.text(x, y, s, **kw) if t is None
+             else ax.annotate(s, xy=(1, y), xycoords=(t, "data"), **kw))
 
 
 def prompt(ax):
@@ -144,22 +159,13 @@ def prompt(ax):
             [("Objective is to ", INK, "normal"), ("<optimization_target>", GOAL, "bold"), (",", INK, "normal")],
             [("where the previous best record is ", INK, "normal"), ("<previous_best>", BEST, "bold"),
              (".", INK, "normal")]]
-    r = ax.figure.canvas.get_renderer()
     for i, row in enumerate(rows):
-        x, y = 1.2, 0.8 - 0.2 * i
-        for s, col, wt in row:
-            t = ax.text(x, y, s, color=col, fontweight=wt, va="center")
-            x = ax.transData.inverted().transform(t.get_window_extent(r).get_points())[1, 0]
-    res = [("<Campaign resources>", None), ("Time:", "24 hours"), ("Compute:", "32 CPUs, 32 GB RAM"),
-           ("API budget:", "US$100 maximum")]
-    for i, (k, v) in enumerate(res):
-        y = 0.8 - 0.2 * i
-        if v is None:
-            ax.text(5.0, y, k, color=RES, fontweight="bold", va="center")
-            continue
-        t = ax.text(5.0, y, k + " ", fontweight="bold", va="center")
-        x = ax.transData.inverted().transform(t.get_window_extent(r).get_points())[1, 0]
-        ax.text(x, y, v, va="center")
+        _run(ax, 1.2, 0.75 - 0.2 * i, row)
+    res = [[("<Campaign resources>", RES, "bold")], [("Time: ", INK, "bold"), ("24 hours", INK, "normal")],
+           [("Compute: ", INK, "bold"), ("32 CPUs, 32 GB RAM", INK, "normal")],
+           [("API budget: ", INK, "bold"), ("US$100 maximum", INK, "normal")]]
+    for i, row in enumerate(res):
+        _run(ax, 5.0, 0.75 - 0.2 * i, row)
 
 
 def main(argv=None):
@@ -193,6 +199,9 @@ def main(argv=None):
                loc="lower center", bbox_to_anchor=(0.5, 0), ncols=3, frameon=False)
     fig._phd_letters = [(axa, axa.set_title("a", loc="left", fontsize=SIZE, fontweight="bold")),  # type: ignore[attr-defined]
                         (axes[0], axes[0].set_title("b", loc="left", fontsize=SIZE, fontweight="bold", pad=10))]
+    # Helvetica's subset has no fi ligature glyph, so the PDF would drop it.
+    for t in fig.findobj(plt.Text):
+        t.set_fontfeatures(["-liga"])
     phdstyle.save(fig, a.out)
     print(f"wrote {a.out} (.svg, .pdf and .png)")
 
