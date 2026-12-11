@@ -178,6 +178,9 @@ def reasoning(ax, decisions):
     ax.annotate("", (STEP - 5, -top + 1), xycoords=corner, xytext=(STEP - 5, -(y - line + wrapped)),
                 textcoords=corner, arrowprops={"arrowstyle": "-", "color": REF, "lw": 0.6, "shrinkA": 0,
                                                "shrinkB": 0})
+    # The decision's ring heads that rule, so the steps read as taken at the ringed evaluation.
+    ax.plot([0], [1], ms=7, transform=ax.transAxes + ScaledTranslation((STEP - 5) / 72, -(top - 1) / 72,
+            ax.figure.dpi_scale_trans), **RING)[0].set_in_layout(False)
 
 
 def flow(ax, cols):
