@@ -51,6 +51,16 @@ def elf_interpreter(binary):
     return None
 
 
+def stack_root():
+    """The tree a relocated interpreter lives in, or None for a system one.
+
+    CVMFS installs python under <stack>/usr but keeps ld-linux in <stack>/lib64 and its own
+    ld.so.cache in <stack>/etc. Binding the prefix alone leaves the loader unable to resolve
+    even libgcc_s. Returns None for "/usr", whose parent is "/" and would defeat the sandbox."""
+    root = Path(sys.base_prefix).parent
+    return None if sys.base_prefix == "/usr" or str(root) == "/" else str(root)
+
+
 def evaluate(assets, program, settings, output, targets, trial, workers, image=None, share_net=False):
     mounts = [(HERE / "evaluate.py", "/app/evaluate.py"), (targets, "/app/targets.csv"),
               (trial, "/app/trial.json"), (program, "/app/rescorer.py"),
@@ -95,7 +105,8 @@ def isolated(mounts, output, command, image, share_net=False):
                "--proc", "/proc", "--tmpfs", "/tmp", "--chdir", "/tmp"]
         loader = elf_interpreter(os.path.realpath(sys.executable))
         for path in ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc/ld.so.cache", "/etc/alternatives",
-                     sys.base_prefix, sys.prefix, *interpreter_roots(), *filter(None, [loader])]:
+                     sys.base_prefix, sys.prefix, *interpreter_roots(),
+                     *filter(None, [loader, stack_root()])]:
             if Path(path).exists() and path not in cmd:
                 cmd += ["--ro-bind", path, path]
         cmd += ["--dir", "/app", "--dir", "/assets"]
