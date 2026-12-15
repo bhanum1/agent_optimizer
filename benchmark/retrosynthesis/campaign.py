@@ -41,7 +41,10 @@ suggest(history, step) to return one settings dictionary. history lists measured
 settings for this exact source across all blocks; step is zero-based within this block.
 The harness evaluates each point before asking suggest for its next one. You can write e.g.
 a scipy optimizer for weights and choose its search bounds and stopping block size (count).
-For a parameter-free program use [{}]. Choose the block size up to the remaining budget.
+For a parameter-free program use [{}]. Choose the block size up to the remaining budget, and
+weigh that choice against what it buys: a new algorithm costs one evaluation to learn something
+structural, while tuning weights spends several on a narrower question. The budget is the
+binding constraint, so decide how much of it each question deserves.
 Each call will see past block measurements and the source and target-level results of selected
 previous candidates. Distinct settings within one block share source. All scores come from
 executing code. Never assume results that were not measured."""
