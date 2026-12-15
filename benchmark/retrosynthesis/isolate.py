@@ -27,6 +27,30 @@ def interpreter_roots():
     return list(roots)
 
 
+def elf_interpreter(binary):
+    """The dynamic loader named in a binary's PT_INTERP header, or None if it is not an ELF.
+
+    Binding the interpreter's install roots is not always enough: Alliance's CVMFS Gentoo stack
+    keeps python under .../usr/bin but ld-linux under .../lib64, outside every root. A missing
+    loader makes execvp fail with ENOENT, which reads as though the binary itself were absent."""
+    with open(binary, "rb") as handle:
+        header = handle.read(64)
+        if header[:4] != b"\x7fELF" or header[4] != 2:
+            return None
+        order = "little" if header[5] == 1 else "big"
+        offset = int.from_bytes(header[32:40], order)
+        size = int.from_bytes(header[54:56], order)
+        count = int.from_bytes(header[56:58], order)
+        handle.seek(offset)
+        table = handle.read(size * count)
+        for index in range(count):
+            entry = table[index * size:(index + 1) * size]
+            if int.from_bytes(entry[0:4], order) == 3:  # PT_INTERP
+                handle.seek(int.from_bytes(entry[8:16], order))
+                return handle.read(int.from_bytes(entry[32:40], order)).rstrip(b"\0").decode()
+    return None
+
+
 def evaluate(assets, program, settings, output, targets, trial, workers, image=None, share_net=False):
     mounts = [(HERE / "evaluate.py", "/app/evaluate.py"), (targets, "/app/targets.csv"),
               (trial, "/app/trial.json"), (program, "/app/rescorer.py"),
@@ -69,8 +93,9 @@ def isolated(mounts, output, command, image, share_net=False):
         cmd = [engine, "--die-with-parent", "--new-session", "--unshare-all",
                *(["--share-net"] if share_net else []), "--dev", "/dev",
                "--proc", "/proc", "--tmpfs", "/tmp", "--chdir", "/tmp"]
+        loader = elf_interpreter(os.path.realpath(sys.executable))
         for path in ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc/ld.so.cache", "/etc/alternatives",
-                     sys.base_prefix, sys.prefix, *interpreter_roots()]:
+                     sys.base_prefix, sys.prefix, *interpreter_roots(), *filter(None, [loader])]:
             if Path(path).exists() and path not in cmd:
                 cmd += ["--ro-bind", path, path]
         cmd += ["--dir", "/app", "--dir", "/assets"]
