@@ -16,6 +16,12 @@ from isolate import evaluate
 HERE = Path(__file__).resolve().parent
 
 
+def cores_available():
+    """Cores this process may use; sched_getaffinity is Linux-only, so fall back for macOS."""
+    getter = getattr(os, "sched_getaffinity", None)
+    return len(getter(0)) if getter else (os.cpu_count() or 1)
+
+
 def pending(block):
     """Cases with settings but no finished evaluation, in order."""
     cases = []
@@ -32,7 +38,9 @@ def main():
     parser.add_argument("--targets", type=Path, default=HERE / "training_targets.csv")
     parser.add_argument("--trial", type=Path, default=HERE / "trial.json")
     parser.add_argument("--image", type=Path)
-    parser.add_argument("--cores", type=int, default=len(os.sched_getaffinity(0)))
+    parser.add_argument("--share-net", action="store_true",
+                        help="for batch nodes that cannot create a network namespace")
+    parser.add_argument("--cores", type=int, default=cores_available())
     args = parser.parse_args()
 
     source = args.block / "program.py"
@@ -47,7 +55,7 @@ def main():
 
     def one(case):
         code = evaluate(args.assets, source, case / "settings.json", case / "evaluation",
-                        args.targets, args.trial, workers, args.image)
+                        args.targets, args.trial, workers, args.image, args.share_net)
         (case / "exit-code").write_text(f"{code}\n")
         print(f"{case.name} exit {code}", flush=True)
         return code

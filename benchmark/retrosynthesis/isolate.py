@@ -27,7 +27,7 @@ def interpreter_roots():
     return list(roots)
 
 
-def evaluate(assets, program, settings, output, targets, trial, workers, image=None):
+def evaluate(assets, program, settings, output, targets, trial, workers, image=None, share_net=False):
     mounts = [(HERE / "evaluate.py", "/app/evaluate.py"), (targets, "/app/targets.csv"),
               (trial, "/app/trial.json"), (program, "/app/rescorer.py"),
               (settings, "/app/settings.json")]
@@ -35,10 +35,15 @@ def evaluate(assets, program, settings, output, targets, trial, workers, image=N
     command = ["/app/evaluate.py", "--assets", "/assets", "--targets", "/app/targets.csv",
             "--trial", "/app/trial.json", "--rescorer", "/app/rescorer.py",
             "--settings", "/app/settings.json", "--workers", str(workers), "--out", "/out"]
-    return isolated(mounts, output, command, image)
+    return isolated(mounts, output, command, image, share_net)
 
 
-def isolated(mounts, output, command, image):
+def isolated(mounts, output, command, image, share_net=False):
+    """share_net leaves the candidate on the host network namespace.
+
+    Only for batch nodes that refuse to create one: Trillium exhausts max_net_namespaces, and
+    both backends fail there. Those nodes have no route off the cluster, so the isolation lost
+    is from in-cluster services, not the internet. Everywhere else, keep the default."""
     output.mkdir(parents=True, exist_ok=True)
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": "/tmp",
            "PYTHONHASHSEED": "0", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",
@@ -48,7 +53,8 @@ def isolated(mounts, output, command, image):
         engine = shutil.which("apptainer")
         if not engine:
             raise RuntimeError("The --image option needs Apptainer")
-        cmd = [engine, "exec", "--cleanenv", "--containall", "--no-home", "--net", "--network", "none",
+        cmd = [engine, "exec", "--cleanenv", "--containall", "--no-home",
+               *([] if share_net else ["--net", "--network", "none"]),
                "--no-mount", "hostfs,cwd,bind-paths", "--pwd", "/tmp"]
         for key, val in env.items():
             if key != "PATH":
@@ -60,7 +66,8 @@ def isolated(mounts, output, command, image):
         engine = shutil.which("bwrap")
         if not engine:
             raise RuntimeError("Install bubblewrap with user namespaces enabled or supply --image")
-        cmd = [engine, "--die-with-parent", "--new-session", "--unshare-all", "--dev", "/dev",
+        cmd = [engine, "--die-with-parent", "--new-session", "--unshare-all",
+               *(["--share-net"] if share_net else []), "--dev", "/dev",
                "--proc", "/proc", "--tmpfs", "/tmp", "--chdir", "/tmp"]
         for path in ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc/ld.so.cache", "/etc/alternatives",
                      sys.base_prefix, sys.prefix, *interpreter_roots()]:

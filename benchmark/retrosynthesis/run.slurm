@@ -32,8 +32,11 @@ cp "$assets"/* "$staged"/
 opts=()
 [[ -n "$image" ]] && opts+=(--image "$image")
 
+# Compute nodes here exhaust max_net_namespaces, so neither sandbox backend can unshare the
+# network. They have no route off the cluster, so the candidate stays on the host network.
 exec .venv/bin/python -u run_block.py \
     --block "$block" \
     --assets "$staged" \
     --cores "${SLURM_CPUS_ON_NODE:-192}" \
+    --share-net \
     "${opts[@]}"
