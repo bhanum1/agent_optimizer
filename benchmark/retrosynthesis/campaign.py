@@ -160,11 +160,11 @@ def sync(source, destination):
 
 
 def cluster_evaluate(args, block, cases):
-    """Evaluate the given cases of one block in a single whole-node job.
+    """Evaluate the given candidates of one block, each on its own whole node.
 
-    Cases are independent once their settings exist, so a fixed block ships as one job and the
-    node is filled with all of them at once. An optimizer block arrives one case at a time,
-    because suggest() needs the previous result, so it pays a queue wait per case.
+    They are independent once their settings exist, so the block goes as one array job and
+    costs a single candidate's wall time however many it holds. An optimizer block instead
+    arrives one candidate at a time, because suggest() needs the previous result.
     """
     out_name = block.parent.name
     base = f"{args.remote_root}/benchmark/runs/retrosynthesis/{out_name}"
@@ -172,26 +172,28 @@ def cluster_evaluate(args, block, cases):
     sync(str(block) + "/", f"{args.remote_host}:{base}/{block.name}/")
 
     assets = f"{args.remote_root}/benchmark/runs/retrosynthesis/assets"
+    indices = ",".join(str(int(case.name.split("-")[1])) for case in cases)
     submit = (f"cd {shlex.quote(args.remote_root)}/benchmark/retrosynthesis && "
               f"sbatch --parsable --account={shlex.quote(args.account)} --time={args.walltime} "
+              f"--array={indices} "
               f"run.slurm {shlex.quote(base + '/' + block.name)} {shlex.quote(assets)}")
     job = remote(args, submit).split(";")[0]
-    print(f"{block.name}: job {job} for {len(cases)} case(s)", flush=True)
+    print(f"{block.name}: array {job}, {len(cases)} candidate(s), one node each", flush=True)
 
-    state = ""
-    while state not in FINISHED:
+    states = []
+    while not (states and all(s in FINISHED for s in states)):
         time.sleep(args.poll_seconds)
-        state = remote(args, f"sacct -j {job} -X --noheader --format=State%20").strip().split()
-        state = state[0] if state else ""
+        lines = remote(args, f"sacct -j {job} -X --noheader --format=State%30").splitlines()
+        states = [line.split()[0] for line in lines if line.strip()]
     sync(f"{args.remote_host}:{base}/{block.name}/", str(block) + "/")
-    if state != "COMPLETED":
-        raise RuntimeError(f"Job {job} ended {state}. Inspect {block} and the cluster job log.")
+    if any(s != "COMPLETED" for s in states):
+        raise RuntimeError(f"Array {job} ended {sorted(set(states))}. Inspect {block} and its logs.")
 
     codes = []
     for case in cases:
         path = case / "exit-code"
         if not path.is_file():
-            raise RuntimeError(f"Job {job} returned no exit code for {case.name}")
+            raise RuntimeError(f"Array {job} returned no exit code for {case.name}")
         codes.append(int(path.read_text().strip()))
     return codes
 
