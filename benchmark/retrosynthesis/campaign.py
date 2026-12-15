@@ -8,6 +8,8 @@ import hashlib
 import json
 import math
 import os
+import shlex
+import subprocess
 import time
 from pathlib import Path
 
@@ -137,6 +139,63 @@ def block_size(spec):
     return spec["count"] if "optimizer_source" in spec else len(spec["settings"])
 
 
+FINISHED = {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "NODE_FAIL", "OUT_OF_MEMORY",
+            "PREEMPTED", "BOOT_FAIL", "DEADLINE", "REVOKED"}
+
+
+def remote(args, command, check=True):
+    """Run one command on the cluster over the user's existing multiplexed connection."""
+    done = subprocess.run(["ssh", "-o", "BatchMode=yes", args.remote_host, command],
+                          capture_output=True, text=True)
+    if check and done.returncode != 0:
+        raise RuntimeError(f"ssh {args.remote_host}: {done.stderr.strip()}")
+    return done.stdout.strip()
+
+
+def sync(source, destination):
+    done = subprocess.run(["rsync", "-a", "-e", "ssh -o BatchMode=yes", source, destination],
+                          capture_output=True, text=True)
+    if done.returncode != 0:
+        raise RuntimeError(f"rsync failed: {done.stderr.strip()}")
+
+
+def cluster_evaluate(args, block, cases):
+    """Evaluate the given cases of one block in a single whole-node job.
+
+    Cases are independent once their settings exist, so a fixed block ships as one job and the
+    node is filled with all of them at once. An optimizer block arrives one case at a time,
+    because suggest() needs the previous result, so it pays a queue wait per case.
+    """
+    out_name = block.parent.name
+    base = f"{args.remote_root}/benchmark/runs/retrosynthesis/{out_name}"
+    remote(args, f"mkdir -p {shlex.quote(base)}")
+    sync(str(block) + "/", f"{args.remote_host}:{base}/{block.name}/")
+
+    assets = f"{args.remote_root}/benchmark/runs/retrosynthesis/assets"
+    submit = (f"cd {shlex.quote(args.remote_root)}/benchmark/retrosynthesis && "
+              f"sbatch --parsable --account={shlex.quote(args.account)} --time={args.walltime} "
+              f"run.slurm {shlex.quote(base + '/' + block.name)} {shlex.quote(assets)}")
+    job = remote(args, submit).split(";")[0]
+    print(f"{block.name}: job {job} for {len(cases)} case(s)", flush=True)
+
+    state = ""
+    while state not in FINISHED:
+        time.sleep(args.poll_seconds)
+        state = remote(args, f"sacct -j {job} -X --noheader --format=State%20").strip().split()
+        state = state[0] if state else ""
+    sync(f"{args.remote_host}:{base}/{block.name}/", str(block) + "/")
+    if state != "COMPLETED":
+        raise RuntimeError(f"Job {job} ended {state}. Inspect {block} and the cluster job log.")
+
+    codes = []
+    for case in cases:
+        path = case / "exit-code"
+        if not path.is_file():
+            raise RuntimeError(f"Job {job} returned no exit code for {case.name}")
+        codes.append(int(path.read_text().strip()))
+    return codes
+
+
 def history(blocks):
     results = []
     for block in blocks:
@@ -199,6 +258,18 @@ def run(args, trial, panel):
         spec = load(block / "block.json")
         source_file = block / "program.py"
         source_file.write_text(spec["source"])
+        if args.executor == "slurm" and "settings" in spec:
+            batch = []
+            for index, setting in enumerate(spec["settings"]):
+                case = block / f"case-{index:03d}"
+                case.mkdir(exist_ok=True)
+                if (case / "result.json").exists():
+                    continue
+                if not (case / "settings.json").exists():
+                    save(case / "settings.json", setting)
+                batch.append(case)
+            if batch:
+                cluster_evaluate(args, block, batch)
         for index in range(block_size(spec)):
             case = block / f"case-{index:03d}"
             case.mkdir(exist_ok=True)
@@ -230,7 +301,13 @@ def run(args, trial, panel):
                     setting = spec["settings"][index]
                 save(settings, setting)
             evaluation = case / "evaluation"
-            code = evaluate(args.assets, source_file, settings, evaluation, args.targets, args.trial, args.workers, args.image)
+            if args.executor == "slurm":
+                if not (case / "exit-code").is_file():
+                    cluster_evaluate(args, block, [case])
+                code = int((case / "exit-code").read_text().strip())
+            else:
+                code = evaluate(args.assets, source_file, settings, evaluation, args.targets,
+                                args.trial, args.workers, args.image)
             if code == 42:
                 result = {"status": "invalid", "error": "Candidate failed the evaluator contract"}
             elif code != 0:
@@ -256,7 +333,16 @@ def main():
     parser.add_argument("--image", type=Path, help="Apptainer image; otherwise use Linux bubblewrap")
     parser.add_argument("--targets", type=Path, default=HERE / "training_targets.csv")
     parser.add_argument("--trial", type=Path, default=HERE / "trial.json")
+    parser.add_argument("--executor", choices=["local", "slurm"], default="local",
+                        help="slurm runs each block as one whole-node job on a remote cluster")
+    parser.add_argument("--remote-host", help="ssh alias with a live ControlMaster")
+    parser.add_argument("--remote-root", help="checkout on the cluster, holding the staged assets")
+    parser.add_argument("--account", help="Slurm account to charge")
+    parser.add_argument("--walltime", default="00:30:00")
+    parser.add_argument("--poll-seconds", type=int, default=30)
     args = parser.parse_args()
+    if args.executor == "slurm" and not (args.remote_host and args.remote_root and args.account):
+        parser.error("--executor slurm needs --remote-host, --remote-root and --account")
     trial = load(args.trial)
     with args.targets.open() as f:
         panel = [r["id"] for r in csv.DictReader(f)]

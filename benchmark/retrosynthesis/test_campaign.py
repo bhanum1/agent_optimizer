@@ -19,7 +19,7 @@ class CoverageTrial(unittest.TestCase):
         self.panel = ["a", "b"]
         self.trial = {**c.load(c.HERE / "trial.json"), "successful_candidate_budget": 3}
         self.args = argparse.Namespace(out=self.out, trial=c.HERE / "trial.json", targets=self.targets,
-                                      assets=self.out, workers=2, image=None)
+                                      assets=self.out, workers=2, image=None, executor="local")
 
     def measurement(self, assets, program, settings, output, targets, trial, workers, image):
         output.mkdir(parents=True, exist_ok=True)
