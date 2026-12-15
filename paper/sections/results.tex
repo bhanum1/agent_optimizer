@@ -166,8 +166,11 @@ The LLM optimizer is also prone to relying on the knowledge in its pretrained we
 To compare the strategies of the two methods in the grey-box setting, we classified each pick into one of three categories (Fig.~\ref{fig5}c; Methods).
 A pick is exploitative if it lies close to the best MOF found so far in descriptor space, and prior-based if it is not exploitative but was picked in a majority of seeds, indicating that the model favours it regardless of the data; all other picks are exploratory.
 The two strategies differ markedly.
-In the first five batches, 66\% of Cheapest Lunch's picks were exploratory, against 20\% of the LLM optimizer's.
-Over the whole campaign, 25\% of the LLM optimizer's picks were prior-based, against 2\% of Cheapest Lunch's: the LLM optimizer returns to its favoured MOFs throughout the campaign, whereas Cheapest Lunch explores first and then exploits what it has learned.
+Cheapest Lunch follows the pattern expected of a well-designed optimizer: it begins by exploring the pool broadly, then shifts toward exploiting the region around the best MOFs it has found, while prior-based picks remain rare throughout.
+Its choices are thus driven by the data it collects rather than by preferences carried in the model's weights.
+The LLM optimizer behaves differently.
+It explores far less in the early part of the campaign, when exploration is most valuable, and instead relies heavily on its prior, picking the same MOFs again and again across seeds.
+Rather than learning the structure of the pool from its measurements, it spends a large share of its budget on candidates it favours regardless of the data.
 
 \begin{figure}[h]
     \centering
