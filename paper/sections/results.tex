@@ -194,7 +194,18 @@ Rather than learning the structure of the pool from its measurements, it spends 
 \subsection{Applying Cheapest Lunch to Public Records}
 \label{sec:fig6}
 
-\todo[inline]{Write.}
+% DRAFT (Claude): from the user's outline. Values from the authors' reproduction package (figure_6_reproduction, data/campaign_trajectories.csv and data/literature_results.csv).
+The benchmarks above measure performance against known optima.
+To test whether Cheapest Lunch is effective on problems whose optimum is unknown and that are under active study, we applied it to four problems with published records, each improved several times in recent years by specialized methods (Fig.~\ref{fig6}b): the star discrepancy of 100 points in the unit square, the energy of protein 2EWH in the three-dimensional off-lattice AB model, the packing of 60 unequal circles in the smallest circular container (NR60-1), and the smallest fully symmetric quadrature rule of degree 14 on the tetrahedron.
+For each problem, we gave the agent the context of the problem, the objective and the previous best record, and let it optimize for the whole campaign with fixed resources: 24 hours, 32 CPUs with 32 GB of memory and at most US\$100 of model cost (Fig.~\ref{fig6}a; Methods).
+Each campaign started from the published record.
+
+Cheapest Lunch improved on the previous record in all four problems.
+It reduced the star discrepancy from 0.014916\todo{cite: Clément et al. 2025} to 0.014224, by 4.6\%.
+It lowered the energy of 2EWH from $-257.07$\todo{cite: Bošković and Brest 2020} to $-268.77$, an improvement of 11.69, comparable to the 11.55 by which the previous record improved on its predecessor.
+It reduced the container radius for NR60-1 from 514.097\todo{cite: Zhou et al. 2025} to 513.746.
+And it found a degree-14 rule with 175 nodes, six fewer than the 181 of the previous best rule\todo{cite: Worku et al. 2024}.
+\todo[inline]{State how the four solutions were verified before calling them records.}
 
 \begin{figure}[h]
     \centering
