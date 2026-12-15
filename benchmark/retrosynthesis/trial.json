@@ -1,7 +1,7 @@
 {
   "phase": "coverage",
   "trials": 1,
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5",
   "effort": "xhigh",
   "successful_candidate_budget": 100,
   "targets_per_candidate": 72,
