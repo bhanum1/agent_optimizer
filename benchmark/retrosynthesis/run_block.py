@@ -22,6 +22,33 @@ def cores_available():
     return len(getter(0)) if getter else (os.cpu_count() or 1)
 
 
+def memory_gb():
+    """Memory this job may use, from Slurm if it said, else the machine's."""
+    allocated = os.environ.get("SLURM_MEM_PER_NODE")
+    if allocated:
+        return float(allocated) / 1024
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal:"):
+                return float(line.split()[1]) / (1024 * 1024)
+    except OSError:
+        pass
+    return 0.0
+
+
+def concurrency(cores, cases, per_worker_gb, fraction):
+    """Workers per case, capped by memory rather than cores.
+
+    Each worker holds the ONNX models and the ZINC stock, about 5 GB resident, so a 192-core
+    node runs out of memory long before it runs out of cores: filling every core once cost a
+    whole block to the OOM killer. The fraction leaves room for the staged assets, which sit
+    in the job's own RAM disk, and for the parent processes."""
+    budget = memory_gb() * fraction
+    allowed = int(budget // per_worker_gb) if budget else cores
+    total = max(1, min(cores, allowed))
+    return max(1, total // cases), total
+
+
 def pending(block):
     """Cases with settings but no finished evaluation, in order."""
     cases = []
@@ -41,6 +68,9 @@ def main():
     parser.add_argument("--share-net", action="store_true",
                         help="for batch nodes that cannot create a network namespace")
     parser.add_argument("--cores", type=int, default=cores_available())
+    parser.add_argument("--memory-per-worker-gb", type=float, default=6.0,
+                        help="resident set of one evaluator worker; measured near 5.3 GB")
+    parser.add_argument("--memory-fraction", type=float, default=0.8)
     args = parser.parse_args()
 
     source = args.block / "program.py"
@@ -50,8 +80,10 @@ def main():
     if not cases:
         print("nothing to do", flush=True)
         return
-    workers = max(1, args.cores // len(cases))
-    print(f"{len(cases)} cases x {workers} workers on {args.cores} cores", flush=True)
+    workers, total = concurrency(args.cores, len(cases), args.memory_per_worker_gb,
+                                 args.memory_fraction)
+    print(f"{len(cases)} cases x {workers} workers = {total} of {args.cores} cores "
+          f"({memory_gb():.0f} GB node, {args.memory_per_worker_gb} GB/worker)", flush=True)
 
     def one(case):
         code = evaluate(args.assets, source, case / "settings.json", case / "evaluation",
