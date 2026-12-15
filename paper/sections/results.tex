@@ -150,7 +150,24 @@ In the traced grey-box decisions, the agent's observations and reasoning lie in 
 \subsection{Advantages Over LLM-as-Optimizer}
 \label{sec:fig5}
 
-\todo[inline]{Write.}
+% DRAFT (Claude): from the user's outline. Numbers from aobench.fig5_paper (acceleration with 100 simulated random-search runs, picks) and benchmark/batch/cost/model_calls.csv (costs, calls).
+LLMs have already been used directly as optimizers\todo{cite: LLM as optimizer}: the model is given the evaluation history and asked which point to evaluate next.
+Cheapest Lunch differs in what the model produces.
+Instead of choosing points, it writes an optimizer, which then chooses the points on a mathematical basis: a surrogate model, a search distribution or a local model of the objective.
+We compared the two approaches on the MOF task, optimizing CO\textsubscript{2} uptake in batches of four MOFs with a budget of 100 evaluations, in both the black-box and grey-box settings (Methods).
+
+Cheapest Lunch reached a top-1\% MOF faster than the LLM optimizer in both settings (Fig.~\ref{fig5}a), with acceleration factors over random search of 1.64$\times$ in the black-box setting and 2.04$\times$ in the grey-box setting, against 1.02$\times$ and 1.42$\times$ for the LLM optimizer.
+It also did so at a much lower cost (Fig.~\ref{fig5}b).
+A campaign cost on average US\$1.03 (black box) and US\$1.53 (grey box) in model calls for Cheapest Lunch, against US\$8.48 and US\$9.26 for the LLM optimizer.
+The difference arises because each optimizer that Cheapest Lunch writes runs for many evaluations without further model calls: a campaign needed on average 5 to 6 calls, against 26 to 28 for the LLM optimizer, which needs at least one call per batch.
+The cost of the LLM optimizer therefore grows with the number of evaluations; here it cost six to eight times as much as Cheapest Lunch for worse performance, which would make it impractical for large campaigns.
+
+The LLM optimizer is also prone to relying on the knowledge in its pretrained weights rather than on the data.
+To compare the strategies of the two methods in the grey-box setting, we classified each pick into one of three categories (Fig.~\ref{fig5}c; Methods).
+A pick is exploitative if it lies close to the best MOF found so far in descriptor space, and prior-based if it is not exploitative but was picked in a majority of seeds, indicating that the model favours it regardless of the data; all other picks are exploratory.
+The two strategies differ markedly.
+In the first five batches, 66\% of Cheapest Lunch's picks were exploratory, against 20\% of the LLM optimizer's.
+Over the whole campaign, 25\% of the LLM optimizer's picks were prior-based, against 2\% of Cheapest Lunch's: the LLM optimizer returns to its favoured MOFs throughout the campaign, whereas Cheapest Lunch explores first and then exploits what it has learned.
 
 \begin{figure}[h]
     \centering
