@@ -11,6 +11,22 @@ from prepare_assets import FILES
 HERE = Path(__file__).resolve().parent
 
 
+def interpreter_roots():
+    """The install root of every symlink hop between the venv's python and the real binary.
+    uv links the venv interpreter through an unversioned alias directory that resolves to the
+    versioned one, and only the latter is sys.base_prefix. Binding just the two prefixes leaves
+    the alias missing inside the sandbox, so the link dangles and bwrap cannot exec python."""
+    roots, link, seen = {}, Path(sys.executable), set()
+    while link not in seen:
+        seen.add(link)
+        roots[str(link.parent.parent)] = None
+        if not link.is_symlink():
+            break
+        target = Path(os.readlink(link))
+        link = target if target.is_absolute() else link.parent / target
+    return list(roots)
+
+
 def evaluate(assets, program, settings, output, targets, trial, workers, image=None):
     mounts = [(HERE / "evaluate.py", "/app/evaluate.py"), (targets, "/app/targets.csv"),
               (trial, "/app/trial.json"), (program, "/app/rescorer.py"),
@@ -47,7 +63,7 @@ def isolated(mounts, output, command, image):
         cmd = [engine, "--die-with-parent", "--new-session", "--unshare-all", "--dev", "/dev",
                "--proc", "/proc", "--tmpfs", "/tmp", "--chdir", "/tmp"]
         for path in ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc/ld.so.cache", "/etc/alternatives",
-                     sys.base_prefix, sys.prefix]:
+                     sys.base_prefix, sys.prefix, *interpreter_roots()]:
             if Path(path).exists() and path not in cmd:
                 cmd += ["--ro-bind", path, path]
         cmd += ["--dir", "/app", "--dir", "/assets"]
