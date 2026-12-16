@@ -13,3 +13,4 @@ dist/
 /cheapestlunch_reasoning/
 benchmark/third_party/
 /sup_rct1_reasoning/
+vector.env
