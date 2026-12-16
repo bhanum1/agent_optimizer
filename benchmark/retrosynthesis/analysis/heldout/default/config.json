@@ -1,0 +1,20 @@
+{
+  "trial": {
+    "phase": "generalization",
+    "panel": "PaRoutes n=5 v2, 1000 of 10000 targets, seed 0",
+    "trials": 1,
+    "targets_per_candidate": 1000,
+    "iterations_per_target": 100,
+    "seconds_per_target": 600,
+    "maximum_reaction_steps": 6,
+    "candidate_objective": "mean Edison F_score",
+    "secondary_metric": "number of solved held-out targets",
+    "programs_are_frozen": true,
+    "no_tuning_on_this_panel": true,
+    "seed": 0
+  },
+  "target_sha256": "051760d2eb28fc7ff9031fd1968e304dc8575ba0563e6dffe070fd0a9eff4134",
+  "settings": {},
+  "candidate_sha256": "identity",
+  "evaluator_sha256": "35993450d3575cc0e025dff90df8cdd08521761f7a47abcd134d70bbe9b34f0a"
+}

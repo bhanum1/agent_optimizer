@@ -104,3 +104,7 @@ programs are frozen before they see this panel and nothing is tuned on it.
 
 Add `--rescorer` and `--settings` for a candidate, or `--rescorer "$RETRO_ROOT/edison.py"`
 for Edison's published Phase 3 program (Appendix D, Listing 1).
+
+The results of that comparison are in [analysis/heldout/RESULTS.md](analysis/heldout/RESULTS.md),
+with each arm's `summary.json` and the `config.json` that records the target, candidate and
+evaluator hashes. The per-target outputs stay in `$RETRO_ROOT/heldout/` and are not committed.
