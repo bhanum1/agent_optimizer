@@ -87,7 +87,7 @@ def credentials():
 
 
 def propose(trial, feedback, folder, key):
-    payload = {"model": trial["model"], "max_tokens": 16000, "thinking": {"type": "adaptive"},
+    payload = {"model": trial["model"], "max_tokens": 32000, "thinking": {"type": "adaptive"},
                "output_config": {"effort": trial["effort"]}, "system": CONTRACT,
                "messages": [{"role": "user", "content": json.dumps(feedback)}]}
     save(folder / "request.json", payload)
