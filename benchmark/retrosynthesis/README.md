@@ -82,3 +82,25 @@ Run it from the repository root, which has `phdstyle`:
 ```bash
 .venv/bin/python benchmark/retrosynthesis/analysis/overlay.py
 ```
+
+## The held-out panel
+
+`heldout_targets.csv` is 1,000 of the 10,000 PaRoutes n=5 v2 targets, the set the Edison
+report generalizes to. The source list is `targets_n5.txt` of Zenodo record 7341155
+(`sha256 dd5d37e6…`), and the draw is seed 0 of `prepare_heldout.py`, whose IDs carry the
+0-based line index so the panel rebuilds from the source list alone. The stock and models
+are the training ones: the report's held-out runs use the same public ZINC stock and
+generic USPTO policy.
+
+`heldout_trial.json` keeps the training search budget (100 MCTS iterations, 600 s cap, six
+steps), so the comparison is at matched iterations rather than matched wall-clock. The
+programs are frozen before they see this panel and nothing is tuned on it.
+
+```bash
+.venv/bin/python prepare_heldout.py <targets_n5.txt> heldout_targets.csv --count 1000
+.venv/bin/python evaluate.py --assets "$RETRO_ROOT/assets" --targets heldout_targets.csv \
+    --trial heldout_trial.json --out "$RETRO_ROOT/heldout/default" --workers 5
+```
+
+Add `--rescorer` and `--settings` for a candidate, or `--rescorer "$RETRO_ROOT/edison.py"`
+for Edison's published Phase 3 program (Appendix D, Listing 1).
