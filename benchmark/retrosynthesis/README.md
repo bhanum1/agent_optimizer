@@ -71,3 +71,14 @@ curl -fL https://advances.edisonscientific.com/papers/stock-aware-retrosynthesis
 These commands evaluate the default planner and **Edison’s final published program**. The latter serves as a final-performance reference. For a matched-budget comparison, use Edison’s Phase 1 trajectory at candidate 100 in Figure 1 and label any value read from the figure as approximate. The published 91% figure uses a separate 10,000-target held-out evaluation with a different search budget. This trial reports training-panel performance.
 
 The target IDs, tiers, heavy-atom counts and SMILES come from Appendix A. The optional extractor verifies the dated report and the reconstructed 1,070-line listing in Appendix D by SHA-256. AiZynthFinder 4.4.1 is pinned here. Search randomness uses a fixed per-target seed shared by every candidate. The paper’s default result of 5/72 is a calibration reference. [Edison technical report](https://advances.edisonscientific.com/papers/stock-aware-retrosynthesis.pdf) · [AiZynthFinder](https://github.com/MolecularAI/aizynthfinder)
+
+## Exploratory analysis
+
+`analysis/` is scratch work kept for reference, not a paper figure. `overlay.py` draws a
+finished campaign's trajectory over the AlphaEvolve and AGAE mean curves of the report's
+Figure 1, digitised into `edison_curves.json`. Values read from a figure are approximate.
+Run it from the repository root, which has `phdstyle`:
+
+```bash
+.venv/bin/python benchmark/retrosynthesis/analysis/overlay.py
+```
