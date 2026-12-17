@@ -5,8 +5,8 @@ cheaply as possible.
 
 ## What is measured
 
-Each target is an independent AiZynthFinder Monte Carlo tree search, with fixed
-expansion and filter models and a fixed stock of purchasable molecules. A target is
+Each target is an independent AiZynthFinder Monte Carlo tree search, with the fixed USPTO
+expansion and filter models and the ZINC stock of purchasable molecules. A target is
 solved when the search finds a route whose leaves are all in stock. Each search has a
 {iterations}-iteration limit, a {seconds}-second cap and at most {steps} expansion steps. Every
 search uses a fixed per-target seed, shared by every measurement.

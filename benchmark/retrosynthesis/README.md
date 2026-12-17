@@ -91,6 +91,20 @@ uv run --project ../.. python agent_campaign.py --out ../runs/retrosynthesis/<ru
     --assets ../runs/retrosynthesis/assets --memory-per-worker-gb 3
 ```
 
+With `--remote-host` the measurements go to a Slurm cluster through [run.slurm](run.slurm)
+instead, one whole node per candidate and one array job per listed block, while the agent keeps
+running on this machine: the compute nodes have no internet, so the model calls cannot happen
+there. An optimizer block stays serial, because `suggest()` needs the previous result. The block
+carries its own `targets.csv` and `trial.json`, so the panel is this campaign's, not the remote
+checkout's. The alias needs a live ControlMaster on the machine running the harness, and the
+cluster needs this project's `.venv` and the staged assets:
+
+```bash
+uv run --project ../.. python agent_campaign.py --out ../runs/retrosynthesis/<run> \
+    --remote-host trillium --remote-root /scratch/bhanum1/retro-campaign \
+    --account ctb-moosavi5 --walltime 00:30:00
+```
+
 ## Exploratory analysis
 
 `analysis/` is scratch work kept for reference, not a paper figure. `overlay.py` draws a

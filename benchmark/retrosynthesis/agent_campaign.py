@@ -2,6 +2,11 @@
 
     uv run python benchmark/retrosynthesis/agent_campaign.py --out <run dir> --assets <assets>
 
+Measurements run here by default. With --remote-host, --remote-root and --account they instead go to a
+Slurm cluster through run.slurm, one whole node per candidate and one array job per listed block, while
+the agent keeps running on this machine: the compute nodes have no internet, so the model calls cannot
+happen there.
+
 The loop and record are those of aobench.agent (the skill's harness): a fresh headless `claude -p` in a
 sandboxed workspace each call, reading METHOD.md, decisions.md and its own agent/context.md, and writing
 agent/proposal.json and agent/decision.md. What differs is the block: a program in work/ plus listed
@@ -14,7 +19,7 @@ Layout:
     <out>/workspaces/<id>/      the agent's workspace (/work in the Linux sandbox)
       METHOD.md PROBLEM.md targets.csv validate.py status.json data.csv decisions.md
       results/<id>.csv blocks/NNN_<label>.{py,json} agent/ work/
-    <out>/evals/NNN/            program.py and case-<id>/ (settings.json, evaluation/, exit-code) per block
+    <out>/evals/NNN/            program.py and case-NNN/ (settings.json, evaluation/, exit-code) per block
     <out>/calls.jsonl           one line per agent call: commit, cost, time, measurements
     <out>/calls/NNN/            prompt, event stream, transcript, the agent's outputs
     <out>/transcript.md         every call's reasoning, call after call
@@ -26,6 +31,7 @@ import csv
 import fcntl
 import hashlib
 import json
+import shlex
 import shutil
 import subprocess
 import sys
@@ -45,6 +51,8 @@ FIELDS = ["id", "block", "label", "program", "program_sha256", "settings", "stat
 TARGET_FIELDS = ["target", "solved", "fitness", "nodes", "iterations", "search_seconds", "first_solution_seconds"]
 INVALID = 42  # the evaluator's exit code for a program that broke the interface
 INVALID_RUN = 3  # invalid measurements in a row that end a block
+FINISHED = {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "NODE_FAIL", "OUT_OF_MEMORY",
+            "PREEMPTED", "BOOT_FAIL", "DEADLINE", "REVOKED"}
 PROMPT = """You are deciding the next block of a program search campaign. Read `METHOD.md` and follow it. \
 {used} of {budget} measurements are used; {remaining} remain. When `"$AOPT_PYTHON" validate.py` accepts your \
 proposal, stop: the harness commits the block and measures it, then calls you again.{note}"""
@@ -239,9 +247,13 @@ class ProgramCampaign:
         while True:
             rows = self.rows()
             mine = [r for r in rows if int(r["block"]) == record["block"]]
+            place = {r["id"]: i for i, r in enumerate(mine)}
             pending = [r for r in mine if r["status"] == "pending"]
             if pending:
-                row = pending[0]
+                # A listed block's points are independent, so on the cluster they go as one array job
+                # and cost a single candidate's wall time. An optimizer's points stay serial: suggest()
+                # needs the previous result.
+                batch = pending if self.on_cluster and "script" not in record else pending[:1]
             elif "script" in record and len(mine) < record["n_points"] and self.used() < self.budget:
                 point, error = self.suggest(record, len(mine))
                 if error:
@@ -250,11 +262,13 @@ class ProgramCampaign:
                     break
                 row = self.new_row(len(rows) + 1, record, point)
                 self.write_rows(rows + [row])
+                batch, place = [row], {row["id"]: len(mine)}
             else:
                 break
-            status = self.measure(record, row)
-            measured += status == "measured"
-            invalid_run = invalid_run + 1 if status == "invalid" else 0
+            statuses = self.measure(record, [(r, place[r["id"]]) for r in batch])
+            measured += statuses.count("measured")
+            for status in statuses:
+                invalid_run = invalid_run + 1 if status == "invalid" else 0
             if invalid_run >= INVALID_RUN:
                 messages.append(f"Block {record['block']} ended early: {INVALID_RUN} invalid measurements in a "
                                 f"row. The evaluator's reasons are not shown; check the program against PROBLEM.md.")
@@ -303,11 +317,19 @@ class ProgramCampaign:
             return None, f"the optimizer repeated settings already tried with this program: {json.dumps(point)}"
         return point, None
 
-    def measure(self, record, row):
-        case = self.out / "evals" / f"{record['block']:03d}" / f"case-{int(row['id']):04d}"
-        case.mkdir(parents=True, exist_ok=True)
-        save(case / "settings.json", json.loads(row["settings"]))
-        code = self.evaluate(case)
+    def measure(self, record, batch):
+        """Measure the given (row, index-in-block) points together. Returns their statuses, in order."""
+        cases = []
+        for row, index in batch:
+            case = self.out / "evals" / f"{record['block']:03d}" / f"case-{index:03d}"
+            case.mkdir(parents=True, exist_ok=True)
+            save(case / "settings.json", json.loads(row["settings"]))
+            cases.append(case)
+        codes = self.cluster_evaluate(record, cases) if self.on_cluster else [self.evaluate(c) for c in cases]
+        return [self.record_result(record, row, case, code)
+                for (row, _), case, code in zip(batch, cases, codes)]
+
+    def record_result(self, record, row, case, code):
         if code == INVALID:
             status, values = "invalid", {}
         elif code:
@@ -346,6 +368,57 @@ class ProgramCampaign:
         with open(case / "run.log", "a") as log:
             subprocess.run(command, cwd=HERE, stdout=log, stderr=log, check=True)
         return int((case / "exit-code").read_text())
+
+    @property
+    def on_cluster(self):
+        return bool(self.args.remote_host)
+
+    def remote(self, command):
+        """Run one command on the cluster over the user's existing multiplexed connection."""
+        done = subprocess.run(["ssh", "-o", "BatchMode=yes", self.args.remote_host, command],
+                              capture_output=True, text=True, check=False)
+        if done.returncode != 0:
+            raise RuntimeError(f"ssh {self.args.remote_host}: {done.stderr.strip()}")
+        return done.stdout.strip()
+
+    def cluster_evaluate(self, record, cases):
+        """Evaluate a block's candidates on the cluster, each on its own whole node, as one array job.
+
+        The panel and trial travel with the block, so the measurements stay pinned to this campaign's
+        definition rather than to whatever the remote checkout holds."""
+        block = cases[0].parent
+        shutil.copy(self.args.targets, block / "targets.csv")
+        shutil.copy(self.args.trial, block / "trial.json")
+        base = f"{self.args.remote_root}/benchmark/runs/retrosynthesis/{self.out.name}"
+        remote_block = f"{base}/{block.name}"
+        self.remote(f"mkdir -p {shlex.quote(base)}")
+        self.sync(f"{block}/", f"{self.args.remote_host}:{remote_block}/")
+        indices = ",".join(case.name.split("-")[1] for case in cases)
+        job = self.remote(
+            f"cd {shlex.quote(self.args.remote_root)}/benchmark/retrosynthesis && "
+            f"sbatch --parsable --account={shlex.quote(self.args.account)} --time={self.args.walltime} "
+            f"--array={indices} run.slurm {shlex.quote(remote_block)} "
+            f"{shlex.quote(self.args.remote_assets)}").split(";")[0]
+        print(f"block {record['block']}: array {job}, {len(cases)} candidate(s), one node each", flush=True)
+        states = []
+        while not (states and all(state in FINISHED for state in states)):
+            time.sleep(self.args.poll_seconds)
+            lines = self.remote(f"sacct -j {job} -X --noheader --format=State%30").splitlines()
+            states = [line.split()[0] for line in lines if line.strip()]
+        self.sync(f"{self.args.remote_host}:{remote_block}/", f"{block}/")
+        if any(state != "COMPLETED" for state in states):
+            raise RuntimeError(f"Array {job} ended {sorted(set(states))}. Inspect {block} and its logs, "
+                               f"then run again to resume.")
+        for case in cases:
+            if not (case / "exit-code").is_file():
+                raise RuntimeError(f"Array {job} returned no exit code for {case.name}")
+        return [int((case / "exit-code").read_text()) for case in cases]
+
+    def sync(self, source, destination):
+        done = subprocess.run(["rsync", "-a", "-e", "ssh -o BatchMode=yes", source, destination],
+                              capture_output=True, text=True, check=False)
+        if done.returncode != 0:
+            raise RuntimeError(f"rsync {source} -> {destination}: {done.stderr.strip()}")
 
     # ---- the campaign ----------------------------------------------------------------------------
     def run(self):
@@ -405,7 +478,7 @@ class ProgramCampaign:
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--assets", type=Path, help="staged assets; not needed with --remote-host")
     parser.add_argument("--targets", type=Path, default=HERE / "training_targets.csv")
     parser.add_argument("--trial", type=Path, default=HERE / "trial.json")
     parser.add_argument("--agent", choices=["claude", "fake"], default="claude")
@@ -418,10 +491,25 @@ def main():
                         help="this project's interpreter, which runs the evaluator")
     parser.add_argument("--memory-per-worker-gb", type=float, default=6.0)
     parser.add_argument("--image", type=Path, help="Apptainer image; otherwise bubblewrap")
+    parser.add_argument("--remote-host", help="ssh alias of a cluster with a live ControlMaster; "
+                                               "with it, blocks are measured there instead of locally")
+    parser.add_argument("--remote-root", help="the checkout on the cluster, holding run.slurm")
+    parser.add_argument("--remote-assets", help="staged assets on the cluster; "
+                                                "default <remote-root>/benchmark/runs/retrosynthesis/assets")
+    parser.add_argument("--account", help="Slurm account to charge")
+    parser.add_argument("--walltime", default="00:30:00")
+    parser.add_argument("--poll-seconds", type=int, default=30)
     parser.add_argument("--fresh", action="store_true", help="start again, discarding this run's workspace")
     args = parser.parse_args()
+    if args.remote_host and not (args.remote_root and args.account):
+        parser.error("--remote-host needs --remote-root and --account")
+    if args.remote_host and not args.remote_assets:
+        args.remote_assets = f"{args.remote_root}/benchmark/runs/retrosynthesis/assets"
+    if not (args.assets or args.remote_host):
+        parser.error("--assets is required when measuring locally")
     for name in ("assets", "targets", "trial"):
-        setattr(args, name, getattr(args, name).resolve())
+        if getattr(args, name) is not None:
+            setattr(args, name, getattr(args, name).resolve())
     args.retro_python = args.retro_python.absolute()  # resolving would follow the venv's link out of the venv
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / ".lock").open("a") as lock:

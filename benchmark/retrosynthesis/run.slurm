@@ -37,6 +37,11 @@ case_dir=$(printf "%s/case-%03d" "$block" "${SLURM_ARRAY_TASK_ID:?submit this sc
 opts=()
 [[ -n "$image" ]] && opts+=(--image "$image")
 
+# A block from the agent harness carries its own panel and trial, so its measurements stay pinned to
+# that campaign's definition rather than to whatever this checkout holds.
+[[ -f "$block/targets.csv" ]] && opts+=(--targets "$block/targets.csv")
+[[ -f "$block/trial.json" ]] && opts+=(--trial "$block/trial.json")
+
 # Compute nodes here exhaust max_net_namespaces, so neither sandbox backend can unshare the
 # network. They have no route off the cluster, so the candidate stays on the host network.
 exec .venv/bin/python -u run_candidate.py \

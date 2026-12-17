@@ -31,7 +31,9 @@ class FakeCampaign(unittest.TestCase):
         return argparse.Namespace(
             out=self.root / "run", assets=self.root, targets=self.targets, trial=a.HERE / "trial.json",
             agent="fake", model="claude-opus-5-5", effort="xhigh", budget=budget, call_timeout=60, max_calls=20,
-            retro_python=Path("/nonexistent"), memory_per_worker_gb=6.0, image=None, fresh=fresh)
+            retro_python=Path("/nonexistent"), memory_per_worker_gb=6.0, image=None, fresh=fresh,
+            remote_host=None, remote_root=None, remote_assets=None, account=None, walltime="00:30:00",
+            poll_seconds=1)
 
     def stub(self, campaign, case):
         settings = json.loads((case / "settings.json").read_text())
@@ -93,6 +95,23 @@ class FakeCampaign(unittest.TestCase):
         self.assertEqual(reason, "budget")
         self.assertEqual(len(campaign.rows()), 5)
         self.assertEqual((campaign.workspace / "decisions.md").read_text().count("## Block 1 "), 1)
+
+    def test_cluster_sends_a_listed_block_as_one_batch(self):
+        batches = []
+
+        def cluster(s, record, cases):
+            batches.append(len(cases))
+            return [self.stub(s, case) for case in cases]
+
+        args = self.args()
+        args.remote_host, args.remote_root, args.account = "cluster", "/scratch/x", "ctb-moosavi5"
+        args.remote_assets = "/scratch/x/assets"
+        campaign = a.ProgramCampaign(args)
+        with patch.object(a.ProgramCampaign, "cluster_evaluate", cluster):
+            self.assertEqual(campaign.run(), "budget")
+        # Block 1 lists two points, so they go together; block 2's optimizer stays one at a time.
+        self.assertEqual(batches, [2, 1, 1, 1])
+        self.assertEqual(sum(r["status"] == "measured" for r in campaign.rows()), 5)
 
     def test_validate_refuses_repeats_and_bad_proposals(self):
         campaign, _ = self.run_campaign(budget=2)
