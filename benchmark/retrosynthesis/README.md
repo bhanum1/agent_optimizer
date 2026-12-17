@@ -72,6 +72,25 @@ These commands evaluate the default planner and **Edison’s final published pro
 
 The target IDs, tiers, heavy-atom counts and SMILES come from Appendix A. The optional extractor verifies the dated report and the reconstructed 1,070-line listing in Appendix D by SHA-256. AiZynthFinder 4.4.1 is pinned here. Search randomness uses a fixed per-target seed shared by every candidate. The paper’s default result of 5/72 is a calibration reference. [Edison technical report](https://advances.edisonscientific.com/papers/stock-aware-retrosynthesis.pdf) · [AiZynthFinder](https://github.com/MolecularAI/aizynthfinder)
 
+## The agent harness
+
+`agent_campaign.py` runs the same search with the skill campaign's structure instead of one
+API call per block. Each call is a fresh `claude -p` (default `claude-opus-5-5`, extra-high
+effort) in the sandbox of `aobench.agent`, working in a workspace that holds
+[METHOD.md](METHOD.md), [PROBLEM.md](PROBLEM.md), `data.csv`, per-target `results/`, an
+append-only `decisions.md` and its own `agent/context.md`. It proposes a program in `work/`
+with listed settings or an optimizer, checks the proposal with `validate.py`, and the harness
+commits and measures it through `run_candidate.py`. `campaign.py` stays as the record of the
+earlier campaigns. Run it with the root project's environment; this project's `.venv` runs
+the evaluator:
+
+```bash
+cd benchmark/retrosynthesis
+uv run --project ../.. python -m unittest -q test_agent_campaign
+uv run --project ../.. python agent_campaign.py --out ../runs/retrosynthesis/<run> \
+    --assets ../runs/retrosynthesis/assets --memory-per-worker-gb 3
+```
+
 ## Exploratory analysis
 
 `analysis/` is scratch work kept for reference, not a paper figure. `overlay.py` draws a
