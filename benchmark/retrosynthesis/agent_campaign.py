@@ -397,6 +397,7 @@ class ProgramCampaign:
         job = self.remote(
             f"cd {shlex.quote(self.args.remote_root)}/benchmark/retrosynthesis && "
             f"sbatch --parsable --account={shlex.quote(self.args.account)} --time={self.args.walltime} "
+            f"{f'--partition={shlex.quote(self.args.partition)} ' if self.args.partition else ''}"
             f"--array={indices} run.slurm {shlex.quote(remote_block)} "
             f"{shlex.quote(self.args.remote_assets)}").split(";")[0]
         print(f"block {record['block']}: array {job}, {len(cases)} candidate(s), one node each", flush=True)
@@ -498,6 +499,7 @@ def main():
                                                 "default <remote-root>/benchmark/runs/retrosynthesis/assets")
     parser.add_argument("--account", help="Slurm account to charge")
     parser.add_argument("--walltime", default="00:30:00")
+    parser.add_argument("--partition", help="Slurm partition, e.g. debug for a test job")
     parser.add_argument("--poll-seconds", type=int, default=30)
     parser.add_argument("--fresh", action="store_true", help="start again, discarding this run's workspace")
     args = parser.parse_args()

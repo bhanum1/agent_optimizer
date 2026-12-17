@@ -33,7 +33,7 @@ class FakeCampaign(unittest.TestCase):
             agent="fake", model="claude-opus-5-5", effort="xhigh", budget=budget, call_timeout=60, max_calls=20,
             retro_python=Path("/nonexistent"), memory_per_worker_gb=6.0, image=None, fresh=fresh,
             remote_host=None, remote_root=None, remote_assets=None, account=None, walltime="00:30:00",
-            poll_seconds=1)
+            poll_seconds=1, partition=None)
 
     def stub(self, campaign, case):
         settings = json.loads((case / "settings.json").read_text())
