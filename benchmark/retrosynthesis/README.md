@@ -129,8 +129,15 @@ generic USPTO policy.
 steps), so the comparison is at matched iterations rather than matched wall-clock. The
 programs are frozen before they see this panel and nothing is tuned on it.
 
+A panel is spent once a program has been scored on it: the number it gave then informs what
+is built or chosen next, so a second program measured there is no longer held out. `--exclude`
+draws a disjoint panel from the same 10,000 targets, one per evaluation. Chain every panel
+already used; the IDs carry the source line, so disjointness is checkable from the CSVs alone.
+
 ```bash
 .venv/bin/python prepare_heldout.py <targets_n5.txt> heldout_targets.csv --count 1000
+.venv/bin/python prepare_heldout.py <targets_n5.txt> heldout_targets_2.csv \
+    --exclude heldout_targets.csv --count 1000
 .venv/bin/python evaluate.py --assets "$RETRO_ROOT/assets" --targets heldout_targets.csv \
     --trial heldout_trial.json --out "$RETRO_ROOT/heldout/default" --workers 5
 ```
