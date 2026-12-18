@@ -1,4 +1,6 @@
-# Held-out results: PaRoutes n=5 v2, 1000 targets, seed 0
+# Held-out results
+
+## PaRoutes n=5 v2, 1000 targets, seed 0
 
 Budget: 100 MCTS iterations, 600 s per-target cap, max 6 reaction steps.
 This is the *training* budget (edison.txt:272), not the 600 s wall-clock
@@ -34,3 +36,51 @@ arms:
 - ours      reference/ours_best.py, sha256 fed2fa30...
 - edison-p3 reference/edison_phase3.py, sha256 b53071e7...
 - default   identity rescorer (no reranking)
+
+
+## PubChem, 93,509 targets, seed 0
+
+A harder and much larger panel: 96,494 single-component targets built from a
+105,000-compound PubChem export (`prepare_pubchem.py`; export sha256
+d90ed3bb..., panel sha256 46012931...), unfiltered by synthetic accessibility,
+1-485 heavy atoms, median 24. Same budget as above: 100 MCTS iterations,
+600 s per-target cap, max 6 reaction steps. Panel split into 97 shards, one
+node each.
+
+| arm | solved | % | mean F_score | mean search (s) |
+|---|---|---|---|---|
+| edison  | 52,602 | 56.25 | 0.9380 | 20.42 |
+| ours    | 51,988 | 55.60 | 0.8975 | 37.02 |
+| default | 36,451 | 38.98 | 0.8290 |  9.56 |
+
+Scored on the 93,509 targets (94 shards) that all three arms completed.
+Three shards are excluded: case-082 failed in every arm, and edison also lost
+case-017 (OUT_OF_MEMORY) and case-086 (CANCELLED). The exclusion is applied to
+all arms alike, so the comparison is like-for-like; per-arm completed counts
+agree exactly at 93,509.
+
+**No paired statistics.** The per-target McNemar pass over ~280,000 JSON
+records was never completed; repeated attempts died with the SSH connection.
+The margins above are unpaired aggregates only.
+
+Both rescorers again beat default decisively (+16.6 and +17.3 coverage points).
+Edison leads ours by 0.65 points of coverage and 0.041 of mean F_score, the
+same direction as the PaRoutes result, where the gap was +1.1 points and did
+not reach significance at n=1000 (p = 0.108). The direction holding at 93x the
+sample size is consistent with that p-value having been an underpowered test of
+a real difference rather than noise around a tie, but without the paired test
+that remains an inference, not a measurement.
+
+Both arms implement the identical interface -- `rescore(actions, priors,
+molecules)`, same harness, same information -- so this compares two points in
+one policy class, not two classes. Ours came from a 100-candidate campaign and
+edison's from a much larger search, which is the simplest explanation of the
+gap.
+
+Absolute coverage is far below PaRoutes (56% vs 85%), as expected for an
+unfiltered panel.
+
+arms: same programs as above (ours sha256 fed2fa30..., edison sha256
+b53071e7...). The default arm here runs an explicit identity rescorer rather
+than omitting `--rescorer`, because the evaluator requires a `program.py`; the
+priors are unchanged but the code path is not literally the one used above.
