@@ -35,12 +35,15 @@ cp "$assets"/* "$staged"/
 case_dir=$(printf "%s/case-%03d" "$block" "${SLURM_ARRAY_TASK_ID:?submit this script as an array}")
 
 opts=()
-[[ -n "$image" ]] && opts+=(--image "$image")
+if [[ -n "$image" ]]; then opts+=(--image "$image"); fi
 
 # A block from the agent harness carries its own panel and trial, so its measurements stay pinned to
-# that campaign's definition rather than to whatever this checkout holds.
-[[ -f "$block/targets.csv" ]] && opts+=(--targets "$block/targets.csv")
-[[ -f "$block/trial.json" ]] && opts+=(--trial "$block/trial.json")
+# that campaign's definition rather than to whatever this checkout holds. A panel too large for one
+# node's wall time is sharded instead, and then each case carries the shard it evaluates.
+panel="$block/targets.csv"
+if [[ -f "$case_dir/targets.csv" ]]; then panel="$case_dir/targets.csv"; fi
+if [[ -f "$panel" ]]; then opts+=(--targets "$panel"); fi
+if [[ -f "$block/trial.json" ]]; then opts+=(--trial "$block/trial.json"); fi
 
 # Compute nodes here exhaust max_net_namespaces, so neither sandbox backend can unshare the
 # network. They have no route off the cluster, so the candidate stays on the host network.

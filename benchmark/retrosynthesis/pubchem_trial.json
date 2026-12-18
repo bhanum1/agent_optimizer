@@ -1,0 +1,14 @@
+{
+  "phase": "generalization",
+  "panel": "PubChem 105,000-compound export, 96,494 single-component targets",
+  "trials": 1,
+  "targets_per_candidate": 96494,
+  "iterations_per_target": 100,
+  "seconds_per_target": 600,
+  "maximum_reaction_steps": 6,
+  "candidate_objective": "mean Edison F_score",
+  "secondary_metric": "number of solved held-out targets",
+  "programs_are_frozen": true,
+  "no_tuning_on_this_panel": true,
+  "seed": 0
+}

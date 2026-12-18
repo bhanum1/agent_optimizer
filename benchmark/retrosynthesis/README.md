@@ -148,3 +148,31 @@ for Edison's published Phase 3 program (Appendix D, Listing 1).
 The results of that comparison are in [analysis/heldout/RESULTS.md](analysis/heldout/RESULTS.md),
 with each arm's `summary.json` and the `config.json` that records the target, candidate and
 evaluator hashes. The per-target outputs stay in `$RETRO_ROOT/heldout/` and are not committed.
+
+## The PubChem panel
+
+A second, harder held-out panel comes from a PubChem compound export rather than from
+PaRoutes: it is a distribution the rescorer was never evolved against, so it tests
+generalization rather than the matched comparison. The export carries InChI, not SMILES,
+and includes salts, mixtures and formulations, so `prepare_pubchem.py` keeps only the
+single-component compounds that round-trip InChI to SMILES and back at the same
+heavy-atom count, and drops the rest rather than stripping or repairing them. The CID
+becomes the panel id, so every target traces back to one PubChem row.
+
+96,494 of the exported 105,000 survive (53 unparsable, 8,453 multi-component, no duplicate
+structures), with 63% in the 20-40 heavy atom band of the training panel, a median of 24
+and a long tail to 485. `pubchem_trial.json` keeps the training search budget, as the
+PaRoutes panel does, so the comparison is at matched iterations.
+
+One node cannot hold 96,494 searches inside a sensible wall time, so `--shards` also writes
+the panel as numbered contiguous slices that concatenate back to it. Each shard is a panel
+in its own right and is evaluated as its own case: `run.slurm` prefers a `targets.csv`
+inside the case to the block's own, so an array of 97 cases, each holding one shard, runs
+the whole panel for one program.
+
+```bash
+.venv/bin/python prepare_pubchem.py <export.csv> "$RETRO_ROOT/pubchem/pubchem_targets.csv" --shards 97
+```
+
+Neither the panel nor its shards are committed: they are 16 MB of derived data that
+`prepare_pubchem.py` rebuilds from the export (`sha256 d90ed3bb…`) deterministically.
