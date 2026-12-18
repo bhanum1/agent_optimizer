@@ -113,6 +113,15 @@ class FakeCampaign(unittest.TestCase):
         self.assertEqual(batches, [2, 1, 1, 1])
         self.assertEqual(sum(r["status"] == "measured" for r in campaign.rows()), 5)
 
+    def test_array_spec_folds_indices_into_ranges(self):
+        # A spelled-out list of a few hundred indices is what sbatch rejected mid-campaign.
+        self.assertEqual(a.array_spec(range(230)), "0-229")
+        self.assertEqual(a.array_spec([0, 1, 2, 5, 6, 9]), "0-2,5-6,9")
+        self.assertEqual(a.array_spec([7]), "7")
+        self.assertEqual(a.array_spec([]), "")
+        with self.assertRaisesRegex(RuntimeError, "MaxArraySize"):
+            a.array_spec([0, a.MAX_ARRAY_INDEX + 1])
+
     def test_validate_refuses_repeats_and_bad_proposals(self):
         campaign, _ = self.run_campaign(budget=2)
         ws = campaign.workspace

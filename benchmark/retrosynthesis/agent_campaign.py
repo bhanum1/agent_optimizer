@@ -51,6 +51,7 @@ FIELDS = ["id", "block", "label", "program", "program_sha256", "settings", "stat
 TARGET_FIELDS = ["target", "solved", "fitness", "nodes", "iterations", "search_seconds", "first_solution_seconds"]
 INVALID = 42  # the evaluator's exit code for a program that broke the interface
 INVALID_RUN = 3  # invalid measurements in a row that end a block
+MAX_ARRAY_INDEX = 1000  # Slurm's MaxArraySize - 1 on Trillium
 FINISHED = {"COMPLETED", "FAILED", "CANCELLED", "TIMEOUT", "NODE_FAIL", "OUT_OF_MEMORY",
             "PREEMPTED", "BOOT_FAIL", "DEADLINE", "REVOKED"}
 PROMPT = """You are deciding the next block of a program search campaign. Read `METHOD.md` and follow it. \
@@ -73,6 +74,27 @@ FAKE_OPTIMIZER = """def suggest(history, step):
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def array_spec(indices):
+    """Slurm's --array value, consecutive indices folded into ranges.
+
+    A block can hold hundreds of candidates, and sbatch rejects the spelled-out list of their
+    indices ("parameter too long") well before MAX_ARRAY_INDEX binds."""
+    numbers = sorted(indices)
+    if numbers and numbers[-1] > MAX_ARRAY_INDEX:
+        raise RuntimeError(f"Case index {numbers[-1]} exceeds the cluster's MaxArraySize-1 "
+                           f"({MAX_ARRAY_INDEX}); this block is too large to submit as one array.")
+    spans, start, previous = [], None, None
+    for number in numbers:
+        if start is None or number != previous + 1:
+            if start is not None:
+                spans.append(f"{start}-{previous}" if previous > start else str(start))
+            start = number
+        previous = number
+    if start is not None:
+        spans.append(f"{start}-{previous}" if previous > start else str(start))
+    return ",".join(spans)
 
 
 def save(path, data):
@@ -393,7 +415,7 @@ class ProgramCampaign:
         remote_block = f"{base}/{block.name}"
         self.remote(f"mkdir -p {shlex.quote(base)}")
         self.sync(f"{block}/", f"{self.args.remote_host}:{remote_block}/")
-        indices = ",".join(case.name.split("-")[1] for case in cases)
+        indices = array_spec(int(case.name.split("-")[1]) for case in cases)
         job = self.remote(
             f"cd {shlex.quote(self.args.remote_root)}/benchmark/retrosynthesis && "
             f"sbatch --parsable --account={shlex.quote(self.args.account)} --time={self.args.walltime} "
