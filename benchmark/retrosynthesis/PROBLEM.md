@@ -20,6 +20,24 @@ is worth more when the search tree stays small.
 The budget is {budget} measured (program, settings) pairs. Invalid measurements do not
 use it.
 
+## What the program is for
+
+The {targets} targets in `targets.csv` are a training sample, not the goal. The program
+the campaign ends on is afterwards measured on a held-out panel of molecules it has never
+seen, from a different source, and that measurement is the result. The goal is a program
+that plans any molecule well.
+
+Fitness on these targets is therefore a proxy for that, and a gain that does not come from
+a rule about chemistry or about the search is not a gain. In particular, a program must
+not recognise a target: nothing may key on a molecule's identity - its SMILES, its
+formula, or any other label that names a molecule rather than describes it - and no
+settings may be stored per target. A held-out molecule matches no such key, so a program
+built that way is measured on the held-out panel as its fallback alone, and the campaign
+ends with less than it started with.
+
+Tuning against the measured targets is what the budget is for. Fitting them one at a time
+is not.
+
 ## The program
 
 The program replaces the search's expansion priors. It is a Python module defining
